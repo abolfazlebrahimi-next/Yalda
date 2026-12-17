@@ -257,7 +257,10 @@ export default function DuelPage() {
             <img src="/art/hero-girl-gamer.webp" alt="" />
           </div>
           <h1 className="h-display h-gold" style={{ fontSize: 24 }}>در جست‌وجوی حریف شایسته…</h1>
-          <p className="subtitle">{nickname} جان، شمشیرت را تیز کن؛ به‌محض پیدا شدن حریف واقعی، نبرد آغاز می‌شود.</p>
+          <p className="subtitle">
+            {nickname} جان، شمشیرت را تیز کن؛ اگر بازیکن آنلاینی نباشد، یکی از شخصیت‌های شاهنامه
+            به میدان می‌آید و هرچه امتیازش بالاتر باشد، سخت‌تر بازی می‌کند.
+          </p>
           <div className="tips-box">
             <p className="tip-line"><Star8 /> {TIPS[tipIdx]}</p>
           </div>

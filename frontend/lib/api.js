@@ -71,11 +71,11 @@ export function saveNickname(playerId, nickname) {
 
 export async function getLeaderboard(page = 1, size = 20) {
   try {
+    // the server is the source of truth: an empty table stays empty
     const data = await request(`/api/leaderboard?page=${page}&size=${size}`)
-    if (Array.isArray(data?.entries) && data.entries.length > 0) return data
-    return withMe(demoLeaderboard(page, size))   // empty server → show the demo table
+    return { ...data, demo: false }
   } catch {
-    return withMe(demoLeaderboard(page, size))   // no backend at all
+    return withMe(demoLeaderboard(page, size))   // backend unreachable → preview table
   }
 }
 
@@ -83,7 +83,8 @@ export async function getRoomInfo(code) {
   try {
     return await request(`/api/room/${encodeURIComponent(code)}`)
   } catch {
-    return { ok: true, exists: true, open: true, participants: 3, demo: true }
+    // never claim a room exists when the server could not answer
+    return { ok: false, offline: true, exists: false, open: false, participants: 0 }
   }
 }
 
@@ -91,15 +92,26 @@ export async function getMeta() {
   try {
     return await request('/api/meta')
   } catch {
-    return { ok: true, demo: true, players: demoLeaderboard(1, 1).total }
+    return { ok: false, offline: true, questionsPerMatch: 7 }
+  }
+}
+
+/** is the API reachable right now? (used by the connection banner) */
+export async function pingServer() {
+  try {
+    const data = await request('/api/health')
+    return { ok: true, ...data }
+  } catch {
+    return { ok: false, offline: true }
   }
 }
 
 export async function submitLead(payload) {
   try {
     return await request('/api/leads', { method: 'POST', body: JSON.stringify(payload) })
-  } catch {
-    return { ok: true, demo: true }
+  } catch (e) {
+    // let the form tell the player their number was NOT stored
+    return { ok: false, offline: true, error: e?.message || 'ارتباط با سرور برقرار نشد.' }
   }
 }
 
@@ -108,8 +120,8 @@ export async function submitLead(payload) {
 export async function adminGetQuestions(token) {
   try {
     return await request('/api/admin/questions', { headers: { 'x-admin-token': token } })
-  } catch {
-    return demoQuestionBank()
+  } catch (e) {
+    return { ...demoQuestionBank(), demo: true, error: e?.message || '' }
   }
 }
 
@@ -135,8 +147,8 @@ export async function adminUpdateQuestion(token, id, patch) {
       headers: { 'x-admin-token': token },
       body: JSON.stringify(patch),
     })
-  } catch {
-    return { ok: true, demo: true }
+  } catch (e) {
+    return { ok: false, demo: true, error: e?.message || 'ذخیره نشد.' }
   }
 }
 
@@ -147,15 +159,15 @@ export async function adminCreateQuestion(token, q) {
       headers: { 'x-admin-token': token },
       body: JSON.stringify(q),
     })
-  } catch {
-    return { ok: true, demo: true }
+  } catch (e) {
+    return { ok: false, demo: true, error: e?.message || 'ثبت نشد.' }
   }
 }
 
 export async function adminDeleteQuestion(token, id) {
   try {
     return await request(`/api/admin/questions/${id}`, { method: 'DELETE', headers: { 'x-admin-token': token } })
-  } catch {
-    return { ok: true, demo: true }
+  } catch (e) {
+    return { ok: false, demo: true, error: e?.message || 'حذف نشد.' }
   }
 }

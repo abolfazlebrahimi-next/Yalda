@@ -12,7 +12,8 @@ const ELO_K = 32
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // no 0/O/1/I/L
 
 // اگر تا این مدت حریفی پیدا نشد، یکی از شخصیت‌های شاهنامه روبه‌روی بازیکن می‌ایستد
-const BOT_FALLBACK_MS = 10000
+// how long a player waits in the queue before a character steps in (0 = never)
+const BOT_FALLBACK_MS = Math.max(0, parseInt(process.env.BOT_FALLBACK_MS || '10000', 10) || 0)
 
 // سختیِ بات از روی امتیازش تعیین می‌شود: امتیاز بالاتر = دقیق‌تر و سریع‌تر
 const BOT_CHARACTERS = [

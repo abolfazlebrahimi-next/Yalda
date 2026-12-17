@@ -289,10 +289,13 @@ class Engine {
       }
     }, QUEUE_TTL)
     // nobody showed up? one of the Shahnameh characters steps into the field
-    entry.botTimer = setTimeout(() => {
-      if (this.queue.get(playerId) === entry) settle(this.startBotDuel(playerId))
-    }, BOT_FALLBACK_MS)
-    if (entry.botTimer.unref) entry.botTimer.unref()
+    // (BOT_FALLBACK_MS=0 turns this off and keeps waiting for a real rival)
+    if (BOT_FALLBACK_MS > 0) {
+      entry.botTimer = setTimeout(() => {
+        if (this.queue.get(playerId) === entry) settle(this.startBotDuel(playerId))
+      }, BOT_FALLBACK_MS)
+      if (entry.botTimer.unref) entry.botTimer.unref()
+    }
     this.queue.set(playerId, entry)
 
     // try to pair immediately (insertion order = fair FIFO)
@@ -410,7 +413,7 @@ class Engine {
       index: m.index, totalQuestions: m.qids.length,
       phase: m.phase, phaseEndsAt: m.phaseEndsAt, serverTime: now(),
       me: { playerId: pid, nickname: me.nickname, avatar: me.avatar || null, score: me.score, correct: me.correct, wrong: me.wrong, answered: !!me.answered[m.qids[m.index]], connected: !me.disconnected, abandoned: me.abandoned },
-      opponent: { playerId: opp.playerId, nickname: opp.nickname, avatar: opp.avatar || null, elo: opp.elo || null, score: opp.score, correct: opp.correct, wrong: opp.wrong, answered: !!opp.answered[m.qids[m.index]], connected: !opp.disconnected, abandoned: opp.abandoned },
+      opponent: { playerId: opp.playerId, nickname: opp.nickname, avatar: opp.avatar || null, elo: opp.elo || null, isBot: !!opp.bot, score: opp.score, correct: opp.correct, wrong: opp.wrong, answered: !!opp.answered[m.qids[m.index]], connected: !opp.disconnected, abandoned: opp.abandoned },
     }
     if (m.phase === 'question') {
       const q = DB.getQuestion(m.qids[m.index])

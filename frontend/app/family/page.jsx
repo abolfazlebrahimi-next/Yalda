@@ -52,7 +52,12 @@ function FamilyPageInner() {
     const c = normalizeFaCode(params.get('code') || '')
     if (!c) return
     setCode(c)
-    getRoomInfo(c).then(r => { if (r.ok) setInfo(r) }).catch(() => {})
+    getRoomInfo(c)
+      .then(r => {
+        if (r.ok) setInfo(r)
+        else setError('برای بررسی کد دعوت باید سرور در دسترس باشد.')
+      })
+      .catch(() => setError('برای بررسی کد دعوت باید سرور در دسترس باشد.'))
   }, [params])
 
 

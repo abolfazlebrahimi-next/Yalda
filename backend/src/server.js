@@ -91,8 +91,8 @@ async function main() {
   app.get('/', (_req, res) => {
     res.json({
       ok: true,
-      service: 'شاهنامه‌باز · backend',
-      endpoints: ['/api/health', '/api/meta', '/api/leaderboard', '/api/admin/questions'],
+      service: 'هفت‌خوان یلدا · backend',
+      endpoints: ['/api/health', '/api/meta', '/api/leaderboard', '/api/session', '/api/leads', '/api/admin/questions'],
       realtime: '/socket.io',
     })
   })
@@ -107,7 +107,7 @@ async function main() {
   })
 
   server.listen(PORT, HOST, () => {
-    console.log(`[server] شاهنامه‌باز backend is up on http://${HOST}:${PORT} (${process.env.NODE_ENV || 'development'})`)
+    console.log(`[server] هفت‌خوان یلدا backend is up on http://${HOST}:${PORT} (${process.env.NODE_ENV || 'development'})`)
   })
 
   const shutdown = async (signal) => {

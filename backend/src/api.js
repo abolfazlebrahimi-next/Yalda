@@ -1,6 +1,6 @@
 // backend/src/api.js — REST endpoints (all game actions flow through Socket.IO)
 const DB = require('./db')
-const { QUESTIONS_PER_MATCH, QUESTION_TIME, SPEED_BONUS, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } = require('./constants')
+const { QUESTIONS_PER_MATCH, QUESTION_TIME, REVEAL_TIME, INTRO_TIME, SPEED_BONUS, MAX_ROOM_PLAYERS, MIN_ROOM_PLAYERS } = require('./constants')
 
 const faToEn = s => String(s || '')
   .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
@@ -109,7 +109,10 @@ function createApi(app, engine) {
   app.get('/api/meta', (_req, res) => {
     res.json({
       ok: true,
+      game: 'هفت‌خوان یلدا',
+      version: process.env.APP_VERSION || '2.1.0',
       questionTimeMs: QUESTION_TIME, speedBonus: SPEED_BONUS, questionsPerMatch: QUESTIONS_PER_MATCH,
+      revealTimeMs: REVEAL_TIME, introTimeMs: INTRO_TIME,
       maxRoomPlayers: MAX_ROOM_PLAYERS, minRoomPlayers: MIN_ROOM_PLAYERS,
       activeQuestions: DB.activeQuestionsCount(),
       publicBaseUrl: process.env.PUBLIC_BASE_URL || null,
@@ -247,6 +250,7 @@ function createApi(app, engine) {
     try { await DB.ping() } catch { db = 'down' }
     res.status(db === 'up' ? 200 : 503).json({
       ok: db === 'up',
+      game: 'هفت‌خوان یلدا',
       db,
       uptime: process.uptime(),
       questions: DB.activeQuestionsCount(),

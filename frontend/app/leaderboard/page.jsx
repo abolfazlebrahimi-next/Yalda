@@ -94,6 +94,13 @@ export default function LeaderboardPage() {
           )}
         </header>
 
+        {data?.demo && (
+          <div className="demo-banner">
+            <b>پیش‌نمایش آفلاین</b>
+            <span>سرور در دسترس نیست؛ جدول زیر نمونه است و نبردها ذخیره نمی‌شوند.</span>
+          </div>
+        )}
+
         {/* ---------------- podium ---------------- */}
         <div className="lb-stage">
           <div className="lb-podium">

@@ -1,0 +1,83 @@
+'use client'
+// lib/socket.js — socket.io singleton + React session hook (identity, reconnect, resume)
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { io } from 'socket.io-client'
+import { getIdentity } from './identity'
+
+let _socket = null
+
+export function getSocket() {
+  if (!_socket) {
+    _socket = io({
+      autoConnect: false,
+      reconnection: true,
+      reconnectionDelay: 700,
+      reconnectionDelayMax: 5000,
+      transports: ['websocket', 'polling'], // websocket first, graceful fallback on weak mobile networks
+    })
+  }
+  return _socket
+}
+
+export function closeSocket() {
+  if (_socket) { _socket.disconnect(); _socket = null }
+}
+
+/**
+ * Registers the persistent identity with the server and keeps the session alive.
+ * Returns { socket, connected, resumedMatchId, resumedRoomCode, serverTimeOffset }.
+ */
+export function useSession() {
+  const [connected, setConnected] = useState(false)
+  const [resume, setResume] = useState({ matchId: null, roomCode: null })
+  const offsetRef = useRef(0)
+  const replacedRef = useRef(false)
+  const [replaced, setReplaced] = useState(false)
+  const [stats, setStats] = useState(null)
+
+  useEffect(() => {
+    const socket = getSocket()
+    const identity = getIdentity()
+
+    const register = () => {
+      const id = getIdentity()
+      socket.emit('session:register', { playerId: id.playerId, nickname: id.nickname || 'قهرمان بی‌نام' })
+    }
+
+    socket.on('connect', register)
+    socket.on('disconnect', () => setConnected(false))
+    socket.on('session:ok', (payload) => {
+      offsetRef.current = (payload.serverTime || Date.now()) - Date.now()
+      setConnected(true)
+      setStats(payload.stats || null)
+      setResume({ matchId: payload.resumedMatchId || null, roomCode: payload.resumedRoomCode || null })
+      setReplaced(false)
+      if (payload.nickname && payload.nickname !== identity.nickname) {
+        // keep stored nickname in sync when server corrected it
+        try { const id = getIdentity(); id.nickname = payload.nickname; window.localStorage.setItem('shahnameh-baz.identity.v1', JSON.stringify(id)) } catch {}
+      }
+    })
+    socket.on('session:replaced', () => { replacedRef.current = true; setReplaced(true); socket.disconnect() })
+    socket.on('session:error', () => {})
+
+    if (!socket.connected) socket.connect()
+    else register()
+
+    return () => {
+      socket.off('connect', register)
+      socket.off('disconnect')
+      socket.off('session:ok')
+      socket.off('session:replaced')
+      socket.off('session:error')
+    }
+  }, [])
+
+  const emit = useCallback((event, payload, ack) => {
+    const socket = getSocket()
+    if (typeof payload === 'function') { socket.emit(event, undefined, payload); return }
+    if (ack) socket.emit(event, payload, ack)
+    else socket.emit(event, payload)
+  }, [])
+
+  return { socket: _socket, emit, connected, resume, offsetRef, replaced, stats }
+}

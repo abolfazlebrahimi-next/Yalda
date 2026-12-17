@@ -1,0 +1,880 @@
+// server/engine.js — server-authoritative real-time game engine (duel matchmaking + family rooms)
+const crypto = require('crypto')
+const DB = require('./db')
+const C = require('./constants')
+
+const QUESTION_TIME = C.QUESTION_TIME
+const REVEAL_TIME = C.REVEAL_TIME
+const INTRO_TIME = C.INTRO_TIME
+const QUEUE_TTL = C.QUEUE_TTL
+const DISCONNECT_GRACE = C.DISCONNECT_GRACE
+const QUESTIONS_PER_MATCH = C.QUESTIONS_PER_MATCH
+const MAX_ROOM_PLAYERS = C.MAX_ROOM_PLAYERS
+const MIN_ROOM_PLAYERS = C.MIN_ROOM_PLAYERS
+const ELO_K = C.ELO_K
+const SPEED_BONUS = C.SPEED_BONUS
+const CODE_ALPHABET = C.CODE_ALPHABET
+
+const now = () => Date.now()
+const uid = () => crypto.randomUUID()
+
+function genCode(existing) {
+  let code = ''
+  do {
+    code = Array.from({ length: 6 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('')
+  } while (existing.has(code))
+  return code
+}
+
+class Engine {
+  constructor(io) {
+    this.io = io
+    this.sessions = new Map()       // playerId -> { socket, playerId, nickname }
+    this.queue = new Map()          // playerId -> { joinedAt, timer }
+    this.matches = new Map()        // matchId -> match
+    this.rooms = new Map()          // code -> room
+    this.playerMatch = new Map()    // playerId -> matchId
+    this.playerRoom = new Map()     // playerId -> room code
+    this.rematch = new Map()        // matchId -> Set(playerId)
+    this.roomCodes = new Set()
+    this.loadActiveRooms()
+  }
+
+  // ---------- helpers ----------
+  safeStr(v, max = 40) {
+    if (typeof v !== 'string') return null
+    const t = v.trim().replace(/\s+/g, ' ').slice(0, max)
+    return t.length ? t : null
+  }
+  isId(v) {
+    return typeof v === 'string' && /^[a-zA-Z0-9-_]{8,64}$/.test(v)
+  }
+  emitToPlayer(playerId, event, payload) {
+    const s = this.sessions.get(playerId)
+    if (s && s.socket) s.socket.emit(event, payload)
+  }
+  disconnected(pid) {
+    return !this.sessions.has(pid)
+  }
+  loadActiveRooms() {
+    // resume family rooms that were left open (lobby/active) after a server restart
+    const rows = DB.db.prepare("SELECT * FROM family_rooms WHERE status IN ('lobby','active')").all()
+    const RESTORE_WINDOW_MS = 30 * 60 * 1000
+    let restored = 0
+    for (const r of rows) {
+      const createdMs = Date.parse(String(r.created_at).replace(' ', 'T') + 'Z') || 0
+      if (Date.now() - createdMs > RESTORE_WINDOW_MS) {
+        // stale room from before the restart — nobody can be waiting in it anymore
+        DB.db.prepare(`UPDATE family_rooms SET status = 'closed', finished_at = datetime('now') WHERE id = ?`).run(r.id)
+        continue
+      }
+      const parts = DB.db.prepare('SELECT * FROM room_participants WHERE room_id = ?').all(r.id)
+      const room = {
+        id: r.id, code: r.code, hostId: r.host_player_id, status: 'lobby',
+        qids: null, index: -1, phase: 'lobby', phaseEndsAt: 0, timer: null,
+        createdAt: now(),
+        parts: new Map(parts.map(p => [p.player_id, {
+          playerId: p.player_id, nickname: p.nickname, connected: false,
+          score: 0, correct: 0, wrong: 0, unanswered: 0, totalMs: 0,
+          answered: {}, isHost: p.player_id === r.host_player_id,
+        }])),
+        graceTimers: new Map(),
+        finishedAt: 0,
+      }
+      this.rooms.set(r.code, room)
+      this.roomCodes.add(r.code)
+      for (const p of parts) this.playerRoom.set(p.player_id, r.code)
+      restored++
+    }
+    if (restored) console.log(`[engine] restored ${restored} open family room(s)`)
+    this.startSweeper()
+  }
+
+  startSweeper() {
+    // periodic hygiene: close abandoned lobbies / dead active rooms, every 60s
+    if (this._sweeper) return
+    this._sweeper = setInterval(() => {
+      try { this.sweep() } catch (e) { console.error('[sweep]', e.message) }
+    }, 60000)
+    if (this._sweeper.unref) this._sweeper.unref()
+  }
+
+  sweep() {
+    for (const room of [...this.rooms.values()]) {
+      const live = [...room.parts.values()].filter(p => p.connected && !p.abandoned)
+      if (room.status === 'lobby' && live.length === 0) {
+        const idleMs = now() - (room.lastActivityAt || room.createdAt || now())
+        if (idleMs > 10 * 60 * 1000) { this.closeRoom(room); continue }
+      }
+      if (room.status === 'active' && live.length === 0) {
+        // everyone left mid-game: end the match and persist current standings
+        this.finishRoom(room)
+        continue
+      }
+      if (room.status === 'finished' && now() - (room.finishedAt || 0) > 30 * 60 * 1000) {
+        this.closeRoom(room); continue
+      }
+    }
+  }
+
+  // ---------- socket session ----------
+  register(socket, auth) {
+    const playerId = this.isId(auth && auth.playerId) ? auth.playerId : null
+    const nickname = this.safeStr(auth && auth.nickname, 24) || 'قهرمان بی‌نام'
+    if (!playerId) {
+      socket.emit('session:error', { code: 'bad_identity', message: 'شناسه بازیکن معتبر نیست.' })
+      return
+    }
+    // one live session per player: a reconnecting client replaces the old socket
+    const prev = this.sessions.get(playerId)
+    if (prev && prev.socket !== socket) {
+      try { prev.socket.emit('session:replaced', {}) } catch {}
+      try { prev.socket.disconnect(true) } catch {}
+    }
+    DB.upsertPlayer(playerId, nickname)
+    this.sessions.set(playerId, { socket, playerId, nickname })
+    socket.data.playerId = playerId
+    socket.data.nickname = nickname
+    socket.join(`player:${playerId}`)
+
+    const resumedMatchId = this.playerMatch.get(playerId) || null
+    const resumedRoomCode = this.playerRoom.get(playerId) || null
+    socket.emit('session:ok', {
+      playerId, nickname,
+      stats: DB.playerStats(playerId),
+      serverTime: now(),
+      resumedMatchId,
+      resumedRoomCode,
+    })
+    if (resumedMatchId && this.matches.has(resumedMatchId)) {
+      this.clearDisconnectGrace(resumedMatchId, playerId, 'match')
+      const m = this.matches.get(resumedMatchId)
+      const part = m.parts.get(playerId)
+      if (part && part.disconnected) {
+        part.disconnected = false
+        part.abandoned = false
+        this.broadcastMatchState(m)
+      }
+      this.emitMatchState(m, playerId)
+    } else if (resumedRoomCode && this.rooms.has(resumedRoomCode)) {
+      const room = this.rooms.get(resumedRoomCode)
+      const part = room.parts.get(playerId)
+      if (part) {
+        this.clearDisconnectGrace(room.code, playerId, 'room')
+        part.connected = true
+        DB.db.prepare('UPDATE room_participants SET connected = 1 WHERE room_id = ? AND player_id = ?').run(room.id, playerId)
+        this.broadcastRoomState(room)
+        this.emitRoomState(room, playerId)
+      }
+    }
+  }
+
+  unregister(socket) {
+    const playerId = socket.data.playerId
+    if (!playerId) return
+    const s = this.sessions.get(playerId)
+    if (s && s.socket !== socket) return // replaced by a newer session
+    this.sessions.delete(playerId)
+
+    // matchmaking queue: remove silently
+    this.removeFromQueue(playerId)
+
+    // active duel
+    const matchId = this.playerMatch.get(playerId)
+    if (matchId) {
+      const m = this.matches.get(matchId)
+      if (m && m.status === 'active') {
+        const part = m.parts.get(playerId)
+        if (part) {
+          part.disconnected = true
+          this.broadcastMatchState(m)
+          this.emitToPlayer(m.otherOf(playerId), 'duel:opponent_disconnected', { graceMs: DISCONNECT_GRACE })
+          const t = setTimeout(() => {
+            if (this.disconnected(playerId) && m.status === 'active' && this.playerMatch.get(playerId) === matchId) {
+              part.abandoned = true
+              // if BOTH players gone -> abort the match entirely
+              const others = [...m.parts.keys()].filter(p => p !== playerId)
+              if (others.every(p => m.parts.get(p).abandoned)) { this.abortMatch(m); return }
+              // if still in question phase, force reveal so the remaining player isn't stuck
+              if (m.phase === 'question') this.forceReveal(m)
+              this.broadcastMatchState(m)
+            }
+          }, DISCONNECT_GRACE)
+          m.graceTimers.set(playerId, t)
+        }
+      }
+    }
+
+    // family room
+    const code = this.playerRoom.get(playerId)
+    if (code) {
+      const room = this.rooms.get(code)
+      if (room) {
+        const part = room.parts.get(playerId)
+        if (part) {
+          if (room.status === 'lobby') {
+            part.connected = false
+            this.broadcastRoomState(room)
+            const t = setTimeout(() => {
+              if (this.disconnected(playerId) && room.status === 'lobby' && room.parts.has(playerId)) {
+                this.removeRoomParticipant(room, playerId)
+              }
+            }, 30000)
+            room.graceTimers.set(playerId, t)
+          } else if (room.status !== 'finished') {
+            part.connected = false
+            this.broadcastRoomState(room)
+            const t = setTimeout(() => {
+              if (this.disconnected(playerId) && room.status !== 'lobby' && room.parts.has(playerId)) {
+                part.abandoned = true
+                if (room.phase === 'question') this.forceRoomReveal(room)
+                this.broadcastRoomState(room)
+              }
+            }, DISCONNECT_GRACE)
+            room.graceTimers.set(playerId, t)
+          }
+        }
+      }
+    }
+  }
+
+  clearDisconnectGrace(key, playerId, kind) {
+    const holder = kind === 'match' ? this.matches.get(key) : this.rooms.get(key)
+    if (holder && holder.graceTimers && holder.graceTimers.has(playerId)) {
+      clearTimeout(holder.graceTimers.get(playerId))
+      holder.graceTimers.delete(playerId)
+    }
+  }
+
+  // ---------- matchmaking queue ----------
+  joinQueue(playerId) {
+    if (this.playerMatch.has(playerId)) return { ok: false, code: 'in_match', message: 'شما در میانه یک نبرد هستید.' }
+    const roomCode = this.playerRoom.get(playerId)
+    if (roomCode && this.rooms.has(roomCode)) return { ok: false, code: 'in_room', message: 'برای ورود به صف، ابتدا اتاق خانوادگی را ترک کنید.' }
+    if (this.queue.has(playerId)) return { ok: true, code: 'already', message: 'شما در حال حاضر در صف هستید.' }
+    if (DB.activeQuestionsCount() < 1) return { ok: false, code: 'no_questions', message: 'فعلاً سؤالی برای نبرد موجود نیست.' }
+
+    const entry = { joinedAt: now(), timer: null }
+    entry.timer = setTimeout(() => {
+      if (this.queue.get(playerId) === entry) {
+        this.queue.delete(playerId)
+        this.emitToPlayer(playerId, 'duel:queue_timeout', {})
+      }
+    }, QUEUE_TTL)
+    this.queue.set(playerId, entry)
+
+    // try to pair immediately (insertion order = fair FIFO)
+    const waiting = [...this.queue.keys()]
+    if (waiting.length >= 2) {
+      const [a, b] = waiting
+      this.queue.delete(a); clearTimeout(this.queue.get(a)?.timer)
+      this.queue.delete(b); clearTimeout(this.queue.get(b)?.timer)
+      this.createDuelMatch(a, b)
+    }
+    return { ok: true, code: 'queued' }
+  }
+
+  cancelQueue(playerId) {
+    const entry = this.queue.get(playerId)
+    if (entry) { clearTimeout(entry.timer); this.queue.delete(playerId) }
+    return { ok: true }
+  }
+  removeFromQueue(playerId) {
+    const entry = this.queue.get(playerId)
+    if (entry) { clearTimeout(entry.timer); this.queue.delete(playerId) }
+  }
+
+  // ---------- duel matches ----------
+  createDuelMatch(pidA, pidB) {
+    if (pidA === pidB) return
+    const sessA = this.sessions.get(pidA), sessB = this.sessions.get(pidB)
+    if (!sessA || !sessB) return // both must be live right now
+    const qids = DB.pickQuestions(QUESTIONS_PER_MATCH)
+    if (!qids.length) {
+      for (const p of [pidA, pidB]) this.emitToPlayer(p, 'error', { code: 'no_questions', message: 'فعلاً سؤالی برای نبرد موجود نیست.' })
+      return
+    }
+    const matchId = uid()
+    const m = {
+      id: matchId,
+      kind: 'duel',
+      status: 'active',
+      players: [pidA, pidB],
+      parts: new Map(),
+      qids,
+      index: -1,
+      phase: 'intro',
+      phaseEndsAt: now() + INTRO_TIME,
+      timer: null,
+      startedAt: now(),
+      createdAt: now(),
+      finishedAt: 0,
+      graceTimers: new Map(),
+    }
+    for (const [pid, sess] of [[pidA, sessA], [pidB, sessB]]) {
+      m.parts.set(pid, {
+        playerId: pid, nickname: sess.nickname,
+        score: 0, correct: 0, wrong: 0, unanswered: 0, totalMs: 0,
+        answered: {}, disconnected: false, abandoned: false,
+      })
+      this.playerMatch.set(pid, matchId)
+    }
+    m.otherOf = (pid) => m.players.find(p => p !== pid)
+    this.matches.set(matchId, m)
+
+    DB.db.prepare(`INSERT INTO matches (id, mode, status, question_ids, question_count) VALUES (?, 'duel', 'active', ?, ?)`)
+      .run(matchId, JSON.stringify(qids), qids.length)
+    const insPart = DB.db.prepare(`INSERT OR IGNORE INTO match_participants (match_id, player_id, nickname) VALUES (?, ?, ?)`)
+    for (const p of [pidA, pidB]) insPart.run(matchId, p, m.parts.get(p).nickname)
+
+    for (const pid of [pidA, pidB]) {
+      this.emitToPlayer(pid, 'duel:matched', { matchId, serverTime: now() })
+      this.emitMatchState(m, pid)
+    }
+    m.timer = setTimeout(() => this.advanceDuel(m), INTRO_TIME)
+  }
+
+  publicQuestion(q) {
+    return { id: q.id, question: q.question, options: q.options, category: q.category, difficulty: q.difficulty }
+  }
+
+  duelStateFor(m, pid) {
+    const me = m.parts.get(pid)
+    const opp = m.parts.get(m.otherOf(pid))
+    const base = {
+      matchId: m.id, kind: 'duel', status: m.status,
+      index: m.index, totalQuestions: m.qids.length,
+      phase: m.phase, phaseEndsAt: m.phaseEndsAt, serverTime: now(),
+      me: { playerId: pid, nickname: me.nickname, score: me.score, correct: me.correct, wrong: me.wrong, answered: !!me.answered[m.qids[m.index]], connected: !me.disconnected, abandoned: me.abandoned },
+      opponent: { playerId: opp.playerId, nickname: opp.nickname, score: opp.score, correct: opp.correct, wrong: opp.wrong, answered: !!opp.answered[m.qids[m.index]], connected: !opp.disconnected, abandoned: opp.abandoned },
+    }
+    if (m.phase === 'question') {
+      const q = DB.getQuestion(m.qids[m.index])
+      base.question = this.publicQuestion(q)
+      base.myOption = me.answered[q.id] ? me.answered[q.id].option : null
+    } else if (m.phase === 'reveal') {
+      const qid = m.qids[m.index]
+      const q = DB.getQuestion(qid)
+      const myAns = me.answered[qid], oppAns = opp.answered[qid]
+      base.question = { ...this.publicQuestion(q), correctIndex: DB.correctIndexOf(qid), explanation: q.explanation }
+      base.myOption = myAns ? myAns.option : null
+      base.opponentOption = oppAns ? oppAns.option : null
+      base.myPoints = myAns ? myAns.points : 0
+      base.opponentPoints = oppAns ? oppAns.points : 0
+    }
+    return base
+  }
+
+  emitMatchState(m, pid) { this.emitToPlayer(pid, 'duel:state', this.duelStateFor(m, pid)) }
+  broadcastMatchState(m) { for (const pid of m.players) this.emitMatchState(m, pid) }
+
+  advanceDuel(m) {
+    if (!m || m.status !== 'active') return
+    if (m.phase === 'intro') {
+      m.phase = 'question'; m.index = 0; m.phaseEndsAt = now() + QUESTION_TIME
+      this.broadcastMatchState(m)
+      m.timer = setTimeout(() => this.advanceDuel(m), QUESTION_TIME)
+    } else if (m.phase === 'question') {
+      this.forceReveal(m)
+    } else if (m.phase === 'reveal') {
+      // next question or finish
+      m.index += 1
+      if (m.index >= m.qids.length) { this.finishDuel(m); return }
+      m.phase = 'question'; m.phaseEndsAt = now() + QUESTION_TIME
+      this.broadcastMatchState(m)
+      m.timer = setTimeout(() => this.advanceDuel(m), QUESTION_TIME)
+    }
+  }
+
+  forceReveal(m) {
+    if (m.phase !== 'question' || m.status !== 'active') return
+    clearTimeout(m.timer)
+    const qid = m.qids[m.index]
+    for (const pid of m.players) {
+      const part = m.parts.get(pid)
+      if (!part.answered[qid]) {
+        part.answered[qid] = { option: null, timeMs: QUESTION_TIME, points: 0, correct: false, timedOut: true }
+        part.unanswered += 1
+      }
+    }
+    m.phase = 'reveal'; m.phaseEndsAt = now() + REVEAL_TIME
+    this.broadcastMatchState(m)
+    m.timer = setTimeout(() => this.advanceDuel(m), REVEAL_TIME)
+  }
+  forceRoomReveal(room) {
+    if (room.phase !== 'question' || room.status !== 'active') return
+    clearTimeout(room.timer)
+    const qid = room.qids[room.index]
+    for (const part of room.parts.values()) {
+      if (!part.answered[qid]) {
+        part.answered[qid] = { option: null, timeMs: QUESTION_TIME, points: 0, correct: false, timedOut: true }
+        part.unanswered += 1
+      }
+    }
+    room.phase = 'reveal'; room.phaseEndsAt = now() + REVEAL_TIME
+    this.broadcastRoomState(room)
+    room.timer = setTimeout(() => this.advanceRoom(room), REVEAL_TIME)
+  }
+
+  submitDuelAnswer(pid, payload) {
+    const matchId = this.playerMatch.get(pid)
+    if (!matchId) return { ok: false, code: 'no_match', message: 'نبرد فعالی ندارید.' }
+    const m = this.matches.get(matchId)
+    if (!m || m.status !== 'active') return { ok: false, code: 'no_match', message: 'نبرد فعالی ندارید.' }
+    if (payload && payload.matchId && payload.matchId !== matchId) return { ok: false, code: 'no_match', message: 'نبرد فعالی ندارید.' }
+    if (m.phase !== 'question') return { ok: false, code: 'not_accepting', message: 'زمان پاسخ به این سؤال به پایان رسیده است.' }
+    const qid = m.qids[m.index]
+    if (!payload || payload.questionId !== qid) return { ok: false, code: 'wrong_question', message: 'این سؤال مربوط به دور فعلی نیست.' }
+    const part = m.parts.get(pid)
+    if (!part || part.answered[qid]) return { ok: false, code: 'duplicate', message: 'شما قبلاً به این سؤال پاسخ داده‌اید.' }
+    const option = payload.option
+    if (!Number.isInteger(option) || option < 0 || option > 3) return { ok: false, code: 'bad_option', message: 'گزینه انتخاب‌شده معتبر نیست.' }
+    const elapsed = now() - (m.phaseEndsAt - QUESTION_TIME)
+    if (elapsed > QUESTION_TIME + 800) return { ok: false, code: 'late', message: 'پاسخ شما دیر رسید.' }
+
+    const isCorrect = DB.correctIndexOf(qid) === option
+    const remaining = Math.max(0, m.phaseEndsAt - now())
+    const points = isCorrect ? 100 + Math.round(SPEED_BONUS * (remaining / QUESTION_TIME)) : 0
+    const timeMs = Math.max(0, Math.min(elapsed, QUESTION_TIME))
+    part.answered[qid] = { option, timeMs, points, correct: isCorrect }
+    part.score += points
+    part.totalMs += timeMs
+    if (isCorrect) part.correct += 1; else part.wrong += 1
+    DB.db.prepare(`INSERT OR IGNORE INTO answers (match_id, player_id, question_id, option_index, correct, points, time_ms) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .run(matchId, pid, qid, option, isCorrect ? 1 : 0, points, timeMs)
+
+    // broadcast scores to both (opponent only learns that you answered, not what)
+    this.broadcastMatchState(m)
+
+    // if everyone alive answered, go to reveal immediately
+    const allAnswered = [...m.parts.values()].every(p => p.abandoned || p.answered[qid])
+    if (allAnswered) { clearTimeout(m.timer); this.forceReveal(m) }
+    return { ok: true }
+  }
+
+  finishDuel(m) {
+    if (m.status !== 'active') return
+    clearTimeout(m.timer)
+    m.status = 'finished'; m.phase = 'finished'; m.finishedAt = now()
+    const durationMs = m.finishedAt - m.startedAt
+    const [pidA, pidB] = m.players
+    const a = m.parts.get(pidA), b = m.parts.get(pidB)
+
+    // deterministic tie-break: score -> fewer unanswered (more participation) -> faster total answer time -> draw
+    let resultA, resultB, winnerId = null
+    if (a.abandoned && b.abandoned) { resultA = resultB = 'abandoned'; }
+    else if (a.score > b.score) { resultA = 'win'; resultB = 'loss'; winnerId = pidA }
+    else if (b.score > a.score) { resultA = 'loss'; resultB = 'win'; winnerId = pidB }
+    else if (a.unanswered !== b.unanswered) {
+      if (a.unanswered < b.unanswered) { resultA = 'win'; resultB = 'loss'; winnerId = pidA }
+      else { resultA = 'loss'; resultB = 'win'; winnerId = pidB }
+    } else if (a.totalMs !== b.totalMs) {
+      if (a.totalMs < b.totalMs) { resultA = 'win'; resultB = 'loss'; winnerId = pidA }
+      else { resultA = 'loss'; resultB = 'win'; winnerId = pidB }
+    } else { resultA = 'draw'; resultB = 'draw' }
+
+    // Elo + stats (server-side, transactional)
+    const stA = DB.playerStats(pidA), stB = DB.playerStats(pidB)
+    const eloA = stA?.elo ?? 1000, eloB = stB?.elo ?? 1000
+    const expectedA = 1 / (1 + 10 ** ((eloB - eloA) / 400))
+    const sA = resultA === 'win' ? 1 : resultA === 'draw' ? 0.5 : 0
+    const newEloA = Math.round(eloA + ELO_K * (sA - expectedA))
+    const newEloB = Math.round(eloB + ELO_K * ((1 - sA) - (1 - expectedA)))
+
+    const update = DB.db.prepare(`UPDATE players SET elo = ?, wins = wins + ?, losses = losses + ?, draws = draws + ?,
+      matches = matches + 1, total_points = total_points + ?, correct_answers = correct_answers + ?, total_answers = total_answers + ?, last_seen = datetime('now')
+      WHERE id = ?`)
+    const resRow = DB.db.prepare(`UPDATE match_participants SET score = ?, correct = ?, wrong = ?, unanswered = ?, total_answer_ms = ?, result = ? WHERE match_id = ? AND player_id = ?`)
+    const finMatch = DB.db.prepare(`UPDATE matches SET status = 'finished', winner_id = ?, duration_ms = ?, finished_at = datetime('now') WHERE id = ?`)
+    const tx = DB.db.transaction(() => {
+      finMatch.run(winnerId, durationMs, m.id)
+      resRow.run(a.score, a.correct, a.wrong, a.unanswered, a.totalMs, resultA, m.id, pidA)
+      resRow.run(b.score, b.correct, b.wrong, b.unanswered, b.totalMs, resultB, m.id, pidB)
+      for (const [pid, part, result, newElo] of [[pidA, a, resultA, newEloA], [pidB, b, resultB, newEloB]]) {
+        update.run(newElo, result === 'win' ? 1 : 0, result === 'loss' ? 1 : 0, result === 'draw' ? 1 : 0,
+          part.score, part.correct, part.correct + part.wrong, pid)
+      }
+    })
+    tx()
+
+    // clean up active mapping but keep match object briefly for result screens / rematch
+    for (const pid of m.players) this.playerMatch.delete(pid)
+    this.rematch.set(m.id, new Set())
+
+    const payloadFor = (pid) => {
+      const part = m.parts.get(pid), other = m.parts.get(m.otherOf(pid))
+      const stats = DB.playerStats(pid)
+      return {
+        matchId: m.id, durationMs,
+        winnerId,
+        me: { playerId: pid, nickname: part.nickname, score: part.score, correct: part.correct, wrong: part.wrong, unanswered: part.unanswered, result: resultA === undefined ? undefined : m.parts.get(pid) === part ? (pid === pidA ? resultA : resultB) : null, elo: stats?.elo ?? 1000, eloDelta: (stats?.elo ?? 1000) - (pid === pidA ? eloA : eloB) },
+        opponent: { playerId: m.otherOf(pid), nickname: other.nickname, score: other.score, correct: other.correct, wrong: other.wrong, unanswered: other.unanswered },
+        myResult: pid === pidA ? resultA : resultB,
+        newLeaderboardRank: this.rankOf(pid),
+        shareUrl: process.env.PUBLIC_BASE_URL || null,
+      }
+    }
+    this.emitToPlayer(pidA, 'duel:finished', payloadFor(pidA))
+    this.emitToPlayer(pidB, 'duel:finished', payloadFor(pidB))
+
+    setTimeout(() => {
+      this.matches.delete(m.id); this.rematch.delete(m.id); m.graceTimers.forEach(clearTimeout)
+    }, 180000)
+  }
+
+  abortMatch(m) {
+    if (m.status !== 'active') return
+    clearTimeout(m.timer)
+    m.status = 'aborted'; m.phase = 'aborted'
+    DB.db.prepare(`UPDATE matches SET status = 'aborted', finished_at = datetime('now') WHERE id = ?`).run(m.id)
+    for (const pid of m.players) {
+      this.playerMatch.delete(pid)
+      this.emitToPlayer(pid, 'duel:aborted', { message: 'نبرد به دلیل قطع‌شدن اتصال بازیکنان لغو شد.' })
+    }
+    setTimeout(() => this.matches.delete(m.id), 60000)
+  }
+
+  requestRematch(pid) {
+    const matchId = this.playerMatch.get(pid)
+    let m = null
+    if (matchId) m = this.matches.get(matchId)
+    if (!m) {
+      // maybe the finished match is still cached under its own id
+      for (const mm of this.matches.values()) {
+        if (mm.players.includes(pid) && mm.status === 'finished') { m = mm; break }
+      }
+    }
+    if (!m) return { ok: false, code: 'no_match', message: 'برای مسابقه دوباره، ابتدا نبرد را به پایان برسانید.' }
+    if (m.status === 'active') return { ok: false, code: 'in_progress', message: 'نبرد فعلی هنوز تمام نشده است.' }
+    const other = m.otherOf(pid)
+    if (this.disconnected(other)) return { ok: false, code: 'opponent_gone', message: 'حریف آنلاین نیست. از صفحه خانه، نبرد تازه‌ای آغاز کنید.' }
+    const set = this.rematch.get(m.id) || new Set()
+    if (set.has(pid)) return { ok: true, code: 'already_requested' }
+    set.add(pid); this.rematch.set(m.id, set)
+    if (set.has(other)) {
+      // both want it -> fresh match
+      set.clear()
+      if (!this.disconnected(pid) && !this.disconnected(other)) this.createDuelMatch(pid, other)
+    } else {
+      this.emitToPlayer(other, 'duel:rematch_request', { from: m.parts.get(pid).nickname, matchId: m.id })
+    }
+    return { ok: true, code: 'requested' }
+  }
+
+  rankOf(pid) {
+    const me = DB.playerStats(pid)
+    if (!me || me.matches === 0) return null
+    const better = DB.db.prepare(`SELECT COUNT(*) AS c FROM players WHERE matches > 0 AND
+      (elo > ? OR (elo = ? AND wins > ?) OR (elo = ? AND wins = ? AND total_points > ?))`)
+      .get(me.elo, me.elo, me.wins, me.elo, me.wins, me.totalPoints).c
+    return better + 1
+  }
+
+  // ---------- family rooms ----------
+  createRoom(hostPid, nickname) {
+    if (this.playerMatch.has(hostPid)) return { ok: false, code: 'in_match', message: 'شما در میانه یک نبرد هستید.' }
+    const existing = this.playerRoom.get(hostPid)
+    if (existing && this.rooms.has(existing)) {
+      const prev = this.rooms.get(existing)
+      if (prev.status !== 'closed') {
+        if (prev.hostId === hostPid) {
+          // dead room (nobody connected / everyone abandoned) -> auto-close and free the host
+          const anyoneLive = [...prev.parts.values()].some(p => p.connected && !p.abandoned)
+          if (anyoneLive) return { ok: false, code: 'already_hosting', message: 'شما یک اتاق فعال دارید.', roomCode: existing }
+          this.closeRoom(prev)
+        } else {
+          this.removeRoomParticipant(prev, hostPid) // auto-leave previous lobby when creating a new room
+        }
+      }
+    }
+    if (DB.activeQuestionsCount() < 1) return { ok: false, code: 'no_questions', message: 'فعلاً سؤالی برای بازی موجود نیست.' }
+    const code = genCode(this.roomCodes)
+    const roomId = uid()
+    const room = {
+      id: roomId, code, hostId: hostPid, status: 'lobby',
+      qids: null, index: -1, phase: 'lobby', phaseEndsAt: 0, timer: null,
+      createdAt: now(), finishedAt: 0, parts: new Map(), graceTimers: new Map(),
+    }
+    room.parts.set(hostPid, {
+      playerId: hostPid, nickname, connected: true, score: 0, correct: 0, wrong: 0, unanswered: 0, totalMs: 0, answered: {}, isHost: true, abandoned: false,
+    })
+    this.rooms.set(code, room); this.roomCodes.add(code); this.playerRoom.set(hostPid, code)
+    DB.db.prepare(`INSERT INTO family_rooms (id, code, host_player_id) VALUES (?, ?, ?)`).run(roomId, code, hostPid)
+    DB.db.prepare(`INSERT INTO room_participants (room_id, player_id, nickname, is_host) VALUES (?, ?, ?, 1)`).run(roomId, hostPid, nickname)
+    this.emitRoomState(room, hostPid)
+    return { ok: true, code }
+  }
+
+  joinRoom(pid, nickname, code) {
+    const clean = this.safeStr(code, 6)?.toUpperCase()
+    if (!clean || !/^[A-Z0-9]{6}$/.test(clean)) return { ok: false, code: 'bad_code', message: 'کد اتاق باید ۶ نویسه باشد.' }
+    if (this.playerMatch.has(pid)) return { ok: false, code: 'in_match', message: 'شما در میانه یک نبرد هستید.' }
+    const room = this.rooms.get(clean)
+    if (!room || room.status === 'closed') return { ok: false, code: 'not_found', message: 'اتاقی با این کد پیدا نشد. کد را دوباره بررسی کنید.' }
+    if (room.status !== 'lobby') return { ok: false, code: 'started', message: 'بازی این اتاق آغاز شده و امکان ورود نیست.' }
+
+    const current = this.playerRoom.get(pid)
+    if (current && current !== clean && this.rooms.has(current)) this.removeRoomParticipant(this.rooms.get(current), pid)
+
+    let part = room.parts.get(pid)
+    if (part) {
+      part.connected = true; part.abandoned = false
+      DB.db.prepare('UPDATE room_participants SET connected = 1 WHERE room_id = ? AND player_id = ?').run(room.id, pid)
+    } else {
+      if (room.parts.size >= MAX_ROOM_PLAYERS) return { ok: false, code: 'full', message: `اتاق پر است (حداکثر ${MAX_ROOM_PLAYERS} نفر).` }
+      part = { playerId: pid, nickname, connected: true, score: 0, correct: 0, wrong: 0, unanswered: 0, totalMs: 0, answered: {}, isHost: false, abandoned: false }
+      room.parts.set(pid, part)
+      DB.db.prepare(`INSERT INTO room_participants (room_id, player_id, nickname) VALUES (?, ?, ?)`).run(room.id, pid, nickname)
+    }
+    this.playerRoom.set(pid, clean)
+    this.broadcastRoomState(room)
+    this.emitRoomState(room, pid)
+    return { ok: true, code: clean }
+  }
+
+  leaveRoom(pid, notify = true) {
+    const code = this.playerRoom.get(pid)
+    if (!code) return { ok: false, code: 'not_in_room' }
+    const room = this.rooms.get(code)
+    this.playerRoom.delete(pid)
+    if (!room) return { ok: true }
+    const wasHost = room.hostId === pid
+    if (room.status === 'lobby') {
+      this.removeRoomParticipant(room, pid)
+    } else if (room.status !== 'finished') {
+      const part = room.parts.get(pid)
+      if (part) {
+        part.connected = false; part.abandoned = true
+        DB.db.prepare('UPDATE room_participants SET connected = 0 WHERE room_id = ? AND player_id = ?').run(room.id, pid)
+        if (room.phase === 'question') this.forceRoomReveal(room)
+        this.broadcastRoomState(room)
+      }
+    }
+    if (notify) this.emitToPlayer(pid, 'room:left', {})
+    return { ok: true, wasHost }
+  }
+
+  removeRoomParticipant(room, pid) {
+    room.parts.delete(pid)
+    room.graceTimers.has(pid) && clearTimeout(room.graceTimers.get(pid)) && room.graceTimers.delete(pid)
+    DB.db.prepare('DELETE FROM room_participants WHERE room_id = ? AND player_id = ?').run(room.id, pid)
+    this.playerRoom.delete(pid)
+    if (room.hostId === pid) {
+      const nextHost = [...room.parts.values()].find(p => p.connected)
+      if (nextHost) {
+        room.hostId = nextHost.playerId; nextHost.isHost = true
+        DB.db.prepare('UPDATE family_rooms SET host_player_id = ? WHERE id = ?').run(nextHost.playerId, room.id)
+        DB.db.prepare('UPDATE room_participants SET is_host = 1 WHERE room_id = ? AND player_id = ?').run(room.id, nextHost.playerId)
+      } else {
+        this.closeRoom(room)
+        return
+      }
+    }
+    if (room.parts.size === 0) { this.closeRoom(room); return }
+    this.broadcastRoomState(room)
+  }
+
+  closeRoom(room) {
+    room.status = 'closed'
+    clearTimeout(room.timer)
+    DB.db.prepare(`UPDATE family_rooms SET status = 'closed', finished_at = datetime('now') WHERE id = ?`).run(room.id)
+    for (const pid of room.parts.keys()) {
+      if (this.playerRoom.get(pid) === room.code) this.playerRoom.delete(pid)
+      this.emitToPlayer(pid, 'room:closed', { message: 'اتاق خانوادگی بسته شد.' })
+    }
+    this.rooms.delete(room.code); this.roomCodes.delete(room.code)
+  }
+
+  roomStateFor(room, pid) {
+    const me = room.parts.get(pid)
+    const participants = [...room.parts.values()].map(p => ({
+      playerId: p.playerId, nickname: p.nickname, connected: p.connected, isHost: p.playerId === room.hostId,
+      score: p.score, correct: p.correct, wrong: p.wrong, answered: room.phase === 'question' ? !!p.answered[room.qids?.[room.index]] : undefined,
+      abandoned: p.abandoned,
+    }))
+      .sort((a, b) => b.score - a.score || (a.unanswered || 0) - (b.unanswered || 0) || a.nickname.localeCompare(b.nickname, 'fa'))
+    const base = {
+      roomId: room.id, code: room.code, hostId: room.hostId, status: room.status,
+      phase: room.phase, index: room.index, totalQuestions: room.qids ? room.qids.length : QUESTIONS_PER_MATCH,
+      phaseEndsAt: room.phaseEndsAt, serverTime: now(),
+      minPlayers: MIN_ROOM_PLAYERS, maxPlayers: MAX_ROOM_PLAYERS,
+      participants,
+      me: me ? { playerId: pid, nickname: me.nickname, score: me.score, correct: me.correct, isHost: pid === room.hostId, connected: me.connected } : null,
+    }
+    if ((room.phase === 'question' || room.phase === 'reveal') && me) {
+      const qid = room.qids[room.index]
+      const q = DB.getQuestion(qid)
+      if (room.phase === 'question') {
+        base.question = this.publicQuestion(q)
+        base.myOption = me.answered[qid] ? me.answered[qid].option : null
+      } else {
+        base.question = { ...this.publicQuestion(q), correctIndex: DB.correctIndexOf(qid), explanation: q.explanation }
+        base.myOption = me.answered[qid] ? me.answered[qid].option : null
+        base.myPoints = me.answered[qid] ? me.answered[qid].points : 0
+      }
+    }
+    if (room.status === 'finished') {
+      base.results = [...room.parts.values()]
+        .sort((a, b) => b.score - a.score || a.correct - b.correct)
+        .map((p, i) => ({ rank: i + 1, playerId: p.playerId, nickname: p.nickname, score: p.score, correct: p.correct, wrong: p.wrong, unanswered: p.unanswered }))
+    }
+    return base
+  }
+  emitRoomState(room, pid) { this.emitToPlayer(pid, 'room:state', this.roomStateFor(room, pid)) }
+  broadcastRoomState(room) {
+    for (const pid of room.parts.keys()) this.emitRoomState(room, pid)
+    // also push to lobby watcher sockets (players on the join screen previewing the code)
+    this.io.to(`watch:${room.code}`).emit('room:state', this.roomStateFor(room, null) || null)
+  }
+
+  startRoom(hostPid) {
+    const code = this.playerRoom.get(hostPid)
+    const room = code && this.rooms.get(code)
+    if (!room) return { ok: false, code: 'not_in_room', message: 'شما در اتاقی نیستید.' }
+    if (room.hostId !== hostPid) return { ok: false, code: 'not_host', message: 'فقط میزبان می‌تواند بازی را شروع کند.' }
+    if (room.status !== 'lobby') return { ok: false, code: 'started', message: 'بازی این اتاق آغاز شده است.' }
+    const connectedCount = [...room.parts.values()].filter(p => p.connected).length
+    if (connectedCount < MIN_ROOM_PLAYERS) return { ok: false, code: 'not_enough', message: `حداقل ${MIN_ROOM_PLAYERS} نفر لازم است.` }
+    const qids = DB.pickQuestions(QUESTIONS_PER_MATCH)
+    if (!qids.length) return { ok: false, code: 'no_questions', message: 'فعلاً سؤالی برای بازی موجود نیست.' }
+    room.qids = qids; room.status = 'active'; room.phase = 'intro'; room.index = -1
+    room.startedAt = now(); room.phaseEndsAt = now() + INTRO_TIME
+    DB.db.prepare(`UPDATE family_rooms SET status = 'active', question_ids = ?, question_count = ? WHERE id = ?`).run(JSON.stringify(qids), qids.length, room.id)
+    // reset live stats
+    for (const part of room.parts.values()) {
+      part.score = 0; part.correct = 0; part.wrong = 0; part.unanswered = 0; part.totalMs = 0; part.answered = {}
+      part.abandoned = !part.connected
+    }
+    this.broadcastRoomState(room)
+    room.timer = setTimeout(() => this.advanceRoom(room), INTRO_TIME)
+    return { ok: true }
+  }
+
+  advanceRoom(room) {
+    if (!room || room.status !== 'active') return
+    if (room.phase === 'intro') {
+      room.phase = 'question'; room.index = 0; room.phaseEndsAt = now() + QUESTION_TIME
+      this.broadcastRoomState(room)
+      room.timer = setTimeout(() => this.advanceRoom(room), QUESTION_TIME)
+    } else if (room.phase === 'question') {
+      this.forceRoomReveal(room)
+    } else if (room.phase === 'reveal') {
+      room.index += 1
+      if (room.index >= room.qids.length) { this.finishRoom(room); return }
+      room.phase = 'question'; room.phaseEndsAt = now() + QUESTION_TIME
+      this.broadcastRoomState(room)
+      room.timer = setTimeout(() => this.advanceRoom(room), QUESTION_TIME)
+    }
+  }
+
+  submitRoomAnswer(pid, payload) {
+    const code = this.playerRoom.get(pid)
+    const room = code && this.rooms.get(code)
+    if (!room || room.status !== 'active') return { ok: false, code: 'no_room', message: 'بازی فعالی وجود ندارد.' }
+    const part = room.parts.get(pid)
+    if (!part || part.abandoned) return { ok: false, code: 'no_room', message: 'شما در این بازی شرکت‌کننده فعال نیستید.' }
+    if (room.phase !== 'question') return { ok: false, code: 'not_accepting', message: 'زمان پاسخ به این سؤال به پایان رسیده است.' }
+    const qid = room.qids[room.index]
+    if (!payload || payload.questionId !== qid) return { ok: false, code: 'wrong_question', message: 'این سؤال مربوط به دور فعلی نیست.' }
+    if (part.answered[qid]) return { ok: false, code: 'duplicate', message: 'شما قبلاً به این سؤال پاسخ داده‌اید.' }
+    const option = payload.option
+    if (!Number.isInteger(option) || option < 0 || option > 3) return { ok: false, code: 'bad_option', message: 'گزینه انتخاب‌شده معتبر نیست.' }
+    const elapsed = now() - (room.phaseEndsAt - QUESTION_TIME)
+    if (elapsed > QUESTION_TIME + 800) return { ok: false, code: 'late', message: 'پاسخ شما دیر رسید.' }
+
+    const isCorrect = DB.correctIndexOf(qid) === option
+    const remaining = Math.max(0, room.phaseEndsAt - now())
+    const points = isCorrect ? 100 + Math.round(SPEED_BONUS * (remaining / QUESTION_TIME)) : 0
+    const timeMs = Math.max(0, Math.min(elapsed, QUESTION_TIME))
+    part.answered[qid] = { option, timeMs, points, correct: isCorrect }
+    part.score += points; part.totalMs += timeMs
+    if (isCorrect) part.correct += 1; else part.wrong += 1
+
+    this.broadcastRoomState(room)
+    const allAnswered = [...room.parts.values()].every(p => p.abandoned || p.answered[qid])
+    if (allAnswered) { clearTimeout(room.timer); this.forceRoomReveal(room) }
+    return { ok: true }
+  }
+
+  finishRoom(room) {
+    clearTimeout(room.timer)
+    room.status = 'finished'; room.phase = 'finished'; room.finishedAt = now()
+    const ranked = [...room.parts.values()]
+      .sort((a, b) => b.score - a.score || b.correct - a.correct || a.totalMs - b.totalMs)
+    DB.db.prepare(`UPDATE family_rooms SET status = 'finished', finished_at = datetime('now') WHERE id = ?`).run(room.id)
+    const ins = DB.db.prepare(`INSERT INTO room_results (room_id, room_code, player_id, nickname, score, correct, rank) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+    const tx = DB.db.transaction(() => {
+      ranked.forEach((p, i) => ins.run(room.id, room.code, p.playerId, p.nickname, p.score, p.correct, i + 1))
+    })
+    tx()
+    for (const part of room.parts.values()) {
+      DB.db.prepare('UPDATE room_participants SET score = ?, correct = ?, wrong = ?, unanswered = ? WHERE room_id = ? AND player_id = ?')
+        .run(part.score, part.correct, part.wrong, part.unanswered, room.id, part.playerId)
+    }
+    this.broadcastRoomState(room)
+  }
+
+  restartRoom(hostPid) {
+    const code = this.playerRoom.get(hostPid)
+    const room = code && this.rooms.get(code)
+    if (!room) return { ok: false, code: 'not_in_room', message: 'شما در اتاقی نیستید.' }
+    if (room.hostId !== hostPid) return { ok: false, code: 'not_host', message: 'فقط میزبان می‌تواند بازی را دوباره شروع کند.' }
+    if (room.status !== 'finished') return { ok: false, code: 'not_finished', message: 'بازی هنوز تمام نشده است.' }
+    room.status = 'lobby'; room.phase = 'lobby'; room.qids = null; room.index = -1
+    DB.db.prepare(`UPDATE family_rooms SET status = 'lobby', question_ids = NULL WHERE id = ?`).run(room.id)
+    DB.db.prepare(`DELETE FROM room_participants WHERE room_id = ?`).run(room.id)
+    const reIns = DB.db.prepare(`INSERT INTO room_participants (room_id, player_id, nickname, connected, is_host) VALUES (?, ?, ?, ?, ?)`)
+    const tx = DB.db.transaction(() => {
+      for (const part of room.parts.values()) {
+        part.score = 0; part.correct = 0; part.wrong = 0; part.unanswered = 0; part.answered = {}
+        reIns.run(room.id, part.playerId, part.nickname, part.connected ? 1 : 0, part.playerId === room.hostId ? 1 : 0)
+      }
+    })
+    tx()
+    this.broadcastRoomState(room)
+    return { ok: true }
+  }
+
+  watchRoom(socket, code) {
+    const clean = this.safeStr(code, 6)?.toUpperCase()
+    if (!clean) return { ok: false, code: 'bad_code' }
+    socket.join(`watch:${clean}`)
+    const room = this.rooms.get(clean)
+    if (room) socket.emit('room:state', this.roomStateFor(room, null))
+    return { ok: true, exists: !!room }
+  }
+
+  // ---------- socket wiring ----------
+  bind() {
+    this.io.on('connection', (socket) => {
+      socket.on('session:register', (auth, ack) => {
+        this.register(socket, auth || {})
+        if (typeof ack === 'function') ack({ ok: true })
+      })
+      socket.on('duel:queue:join', (_p, ack) => { const r = this.joinQueue(socket.data.playerId); if (typeof ack === 'function') ack(r) })
+      socket.on('duel:queue:cancel', (_p, ack) => { const r = this.cancelQueue(socket.data.playerId); if (typeof ack === 'function') ack(r) })
+      socket.on('duel:answer', (payload, ack) => {
+        const r = this.submitDuelAnswer(socket.data.playerId, payload || {})
+        if (typeof ack === 'function') ack(r)
+      })
+      socket.on('duel:rematch', (_p, ack) => { const r = this.requestRematch(socket.data.playerId); if (typeof ack === 'function') ack(r) })
+      socket.on('room:create', (_p, ack) => {
+        const r = this.createRoom(socket.data.playerId, socket.data.nickname || 'میزبان')
+        if (typeof ack === 'function') ack(r)
+      })
+      socket.on('room:join', (payload, ack) => {
+        const r = this.joinRoom(socket.data.playerId, socket.data.nickname || 'قهرمان', payload && payload.code)
+        if (typeof ack === 'function') ack(r)
+      })
+      socket.on('room:leave', (_p, ack) => { const r = this.leaveRoom(socket.data.playerId); if (typeof ack === 'function') ack(r) })
+      socket.on('room:start', (_p, ack) => { const r = this.startRoom(socket.data.playerId); if (typeof ack === 'function') ack(r) })
+      socket.on('room:restart', (_p, ack) => { const r = this.restartRoom(socket.data.playerId); if (typeof ack === 'function') ack(r) })
+      socket.on('room:answer', (payload, ack) => { const r = this.submitRoomAnswer(socket.data.playerId, payload || {}); if (typeof ack === 'function') ack(r) })
+      socket.on('room:watch', (payload, ack) => { const r = this.watchRoom(socket, payload && payload.code); if (typeof ack === 'function') ack(r) })
+
+      socket.on('disconnect', () => this.unregister(socket))
+    })
+  }
+}
+
+module.exports = { Engine }

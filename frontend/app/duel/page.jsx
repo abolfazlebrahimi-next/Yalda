@@ -12,6 +12,7 @@ import { ResultSheet } from '@/components/result-sheet'
 import { getIdentity, isSignedIn } from '@/lib/identity'
 import { faDigits, faNumber, heroTitle, formatDuration, DIFFICULTY_LABELS, khanLabel } from '@/lib/fa'
 import { createDemoBattle, pickRival, demoMe } from '@/lib/demo'
+import { siteUrl } from '@/lib/site'
 import { resolveAvatar } from '@/lib/avatars'
 import { Avatar } from '@/components/light'
 import { LightHead, TabBar } from '@/components/light'
@@ -206,7 +207,13 @@ export default function DuelPage() {
     nickname: result.me?.nickname,
     score: result.me?.score,
     title: heroTitle(result.me?.score || 0),
-    url: typeof window !== 'undefined' ? window.location.origin : '',
+    url: siteUrl(result.shareUrl),
+    // everything the card needs to look like the app (both characters + stats)
+    me: result.me,
+    opponent: result.opponent,
+    myResult: result.myResult,
+    avatar: myAvatar,
+    playerId: result.me?.playerId,
   } : null
 
   if (replaced) {
@@ -228,7 +235,10 @@ export default function DuelPage() {
       {demo && (
         <div className="demo-banner">
           <b>حالت نمایش بدون بک‌اند</b>
-          <span>حریفت یکی از شخصیت‌های شاهنامه است؛ هرچه امتیازش بالاتر، سخت‌تر بازی می‌کند.</span>
+          <span>
+            حریفت یکی از شخصیت‌های شاهنامه است؛ هرچه امتیازش بالاتر، سخت‌تر بازی می‌کند.
+            {process.env.NEXT_PUBLIC_SERVER_HINT ? ` (سرور: ${process.env.NEXT_PUBLIC_SERVER_HINT})` : ''}
+          </span>
         </div>
       )}
       {toast && <div className="pts-toast" key={toast.id}>{toast.text}</div>}

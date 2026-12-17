@@ -8,6 +8,7 @@ import { getSocket, useSession } from '@/lib/socket'
 import { CountdownRing, Confetti, NicknameGuard, OrnamentDivider } from '@/components/ui'
 import { WatermelonSlice, Star8, Crown, Lantern } from '@/components/art'
 import ShareCard from '@/components/ShareCard'
+import { siteUrl } from '@/lib/site'
 import { getIdentity, isSignedIn } from '@/lib/identity'
 import { faDigits, faNumber, normalizeFaCode, DIFFICULTY_LABELS, khanLabel } from '@/lib/fa'
 import { LightHead, TabBar } from '@/components/light'
@@ -239,8 +240,11 @@ export default function FamilyRoomPage() {
         payload={{
           mode: 'family',
           nickname: room.me?.nickname,
+          score: room.me?.score,
           ranks: room.results || [],
-          url: inviteLink,
+          url: siteUrl(),
+          avatar: getIdentity().avatar,
+          playerId: room.me?.playerId,
         }}
       />
     

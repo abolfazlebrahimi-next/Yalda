@@ -18,6 +18,10 @@ const nextConfig = {
   skipTrailingSlashRedirect: true,
   productionBrowserSourceMaps: false,
 
+  // the browser cannot see BACKEND_ORIGIN (it is a server-side rewrite target),
+  // so expose it as a hint: the offline banners print where they tried to connect.
+  env: { NEXT_PUBLIC_SERVER_HINT: backendOrigin },
+
   // `next build` (CI / verification) writes to a separate dir so it can never
   // clobber the running dev server's .next/dev state — that used to leave the
   // preview serving HTML whose CSS chunks 404'd.

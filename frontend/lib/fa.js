@@ -59,11 +59,22 @@ export function faToEn(s) {
     .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
 }
 
-export function shareText({ mode, nickname, score, title, url, ranks }) {
-  const u = url || ''
+export function shareText({ mode, score, title, url, ranks, myResult, opponent }) {
+  const link = url ? '\n' + url : ''
+  const tail = '\n\nبیا رکورد من رو بشکن!' + link + '\nهفت‌خوان یلدا | بازی. یادگیری. رشد'
+
   if (mode === 'family' && Array.isArray(ranks) && ranks.length) {
-    const lines = ranks.slice(0, 3).map(r => `${faDigits(r.rank)}. ${r.nickname} — ${faNumber(r.score)} امتیاز`).join('\n')
-    return `نبرد خانوادگی هفت‌خوان یلدا به پایان رسید!\n🏆 رتبه‌های نهایی:\n${lines}\n\nشب یلدا، وقت قهرمان شدنه! حالا نوبت توئه!\n${u}\nهفت‌خوان یلدا | بازی. یادگیری. رشد`
+    const lines = ranks.slice(0, 3)
+      .map(r => faDigits(r.rank) + '. ' + r.nickname + ' — ' + faNumber(r.score) + ' امتیاز')
+      .join('\n')
+    return 'نتیجهٔ اتاق خانوادگی هفت‌خوان یلدا:\n' + lines + tail
   }
-  return `من در نبرد هفت‌خوان یلدا شرکت کردم!\n🏆 عنوان: ${title}\n⚔️ امتیاز: ${faNumber(score)}\n🔥 حالا نوبت توئه!\n\nبیا رکورد من رو بشکن!\n${u}\nهفت‌خوان یلدا | بازی. یادگیری. رشد`
+
+  const head = myResult === 'win' ? 'امشب قهرمان شدم!'
+    : myResult === 'loss' ? 'امشب یه نبرد سخت داشتم.'
+      : 'نبردم مساوی شد.'
+  const rival = opponent && opponent.nickname
+    ? '\nحریف: ' + opponent.nickname + ' — ' + faNumber(opponent.score) + ' امتیاز'
+    : ''
+  return head + '\nعنوان: ' + (title || 'نوآموز میدان') + '\nامتیاز من: ' + faNumber(score) + rival + tail
 }

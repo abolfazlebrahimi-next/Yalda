@@ -9,6 +9,7 @@ import {
 } from '@/lib/api'
 import { faDigits, faNumber, CATEGORY_LIST, DIFFICULTY_LABELS } from '@/lib/fa'
 import { LightHead, TabBar } from '@/components/light'
+import ServerStatus from '@/components/ServerStatus'
 import { isOffline } from '@/lib/api'
 
 export default function AdminPage() {
@@ -77,6 +78,7 @@ export default function AdminPage() {
     return (
       <main className="lt page">
         <LightHead chip="پنل مدیریت" />
+        <ServerStatus />
         <div className="card ornate mt-16">
           <h1 className="h-display h-gold" style={{ fontSize: 22 }}>پنل مدیر هفت‌خوان یلدا</h1>
           <p className="subtitle" style={{ fontSize: 13 }}>توکن مدیر (متغیر محیطی ADMIN_TOKEN) را وارد کن.</p>
@@ -97,6 +99,7 @@ export default function AdminPage() {
     <main className="lt page wide">
       <LightHead chip="پنل مدیریت" />
       <h1 className="h-display h-gold" style={{ fontSize: 22 }}>پنل مدیر</h1>
+      <ServerStatus />
       {isOffline() && (
         <div className="demo-banner">
           <b>حالت نمایش بدون بک‌اند</b>

@@ -53,10 +53,7 @@ export function LightHead({ chip = 'یلدا ۱۴۰۵' }) {
   return (
     <header className="lm-head">
       <div className="lm-brand">
-        <span className="lm-mark">ش</span>
-        <span className="lm-partner" title="لوکو">
-          <img src="/art/luko.webp" alt="لوکو" width={26} height={26} />
-        </span>
+        <img className="lm-logo" src="/art/luko.webp" alt="شاهنامه‌باز" width={40} height={40} />
         <span className="lm-brand-name">
           <b>شاهنامه‌باز</b>
           <span>بازی. یادگیری. رشد</span>

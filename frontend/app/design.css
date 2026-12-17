@@ -75,17 +75,13 @@
   gap: 10px;
 }
 
-.lm-mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: var(--brand-red);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-weight: 900;
-  font-size: 17px;
-  box-shadow: 0 8px 18px rgba(196, 48, 63, 0.28);
+/* the app's simple logo mark (no letter tile any more) */
+.lm-logo {
+  width: 52px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 
 .lm-brand-name {
@@ -125,31 +121,6 @@
   display: inline-block;
 }
 
-/* partner brand — the Luko logo always sits beside our own mark */
-.lm-side {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.lm-partner {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 6px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 10px rgba(26, 27, 24, 0.05);
-}
-
-.lm-partner img {
-  display: block;
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
 
 
 /* ---------------------------------------------------------------- buttons */
@@ -1260,10 +1231,7 @@ body:has(.lp) ::selection { background: var(--brand-green); color: #fff; }
   height: 28px;
 }
 
-.lm-mark--sm {
-  width: 28px;
-  height: 28px;
-  border-radius: 10px;
-  font-size: 13px;
-  box-shadow: 0 5px 12px rgba(196, 48, 63, 0.24);
+.lm-logo--sm {
+  width: 42px;
+  height: 24px;
 }

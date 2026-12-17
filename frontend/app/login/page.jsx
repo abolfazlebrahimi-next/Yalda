@@ -150,10 +150,7 @@ export default function LoginPage() {
           ))}
         </div>
         <span className="auth-side">
-          <span className="lm-mark lm-mark--sm">ش</span>
-          <span className="lm-partner" title="لوکو">
-            <img src="/art/luko.webp" alt="لوکو" width={24} height={24} />
-          </span>
+          <img className="lm-logo lm-logo--sm" src="/art/luko.webp" alt="شاهنامه‌باز" width={30} height={30} />
           <span className="auth-step">مرحله {faDigits(step + 1)} از ۳</span>
         </span>
       </header>

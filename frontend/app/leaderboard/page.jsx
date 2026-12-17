@@ -1,20 +1,28 @@
 'use client'
-// app/leaderboard/page.jsx — screen 2: podium + minimal ranking list (global duel leaderboard)
+// app/leaderboard/page.jsx — تالار قهرمانان: سکوی سه‌نفره + شیت رتبه‌ها (طرح مرجع)
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { KidAvatar, avatarVariant, CrownTiny, GirlTrophy } from '@/components/characters'
-import { LightHead, TabBar } from '@/components/light'
+import { CrownTiny } from '@/components/characters'
+import { TabBar } from '@/components/light'
 import { getLeaderboard } from '@/lib/api'
 import { getIdentity } from '@/lib/identity'
+import { resolveAvatar } from '@/lib/avatars'
 import { faDigits, faNumber } from '@/lib/fa'
 
 const PAGE_SIZE = 20
+
+const SORTS = [
+  { key: 'elo', label: 'بیشترین امتیاز' },
+  { key: 'wins', label: 'بیشترین برد' },
+]
 
 export default function LeaderboardPage() {
   const [data, setData] = useState(null)
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [monthLabel, setMonthLabel] = useState('یلدا ۱۴۰۵')
+  const [sort, setSort] = useState('elo')
+  const [menu, setMenu] = useState(false)
 
   useEffect(() => {
     try {
@@ -30,145 +38,161 @@ export default function LeaderboardPage() {
       .finally(() => setLoading(false))
   }, [page])
 
-  const entries = data?.entries || []
-  const top3 = entries.slice(0, 3)
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
   const myId = useMemo(() => (typeof window !== 'undefined' ? getIdentity().playerId : ''), [])
+  const myAvatar = useMemo(() => resolveAvatar(undefined, myId), [myId])
 
-  const podium = [1, 0, 2].filter(i => top3[i])
+  const entries = useMemo(() => {
+    const list = [...(data?.entries || [])]
+    if (sort === 'wins') list.sort((a, b) => b.wins - a.wins || b.elo - a.elo)
+    return list
+  }, [data, sort])
+
+  const firstPage = page === 1
+  const top3 = firstPage ? entries.slice(0, 3) : []
+  const rest = firstPage ? entries.slice(3) : entries
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
+
+  const face = p => resolveAvatar(undefined, p.id)
 
   return (
-    <main className="lp">
-      <div className="lp-inner lp-fadein">
-        <LightHead chip={monthLabel} />
-
-        <div className="lm-title-row">
-          <div>
-            <h1>تالار قهرمانان</h1>
-            <p>{monthLabel} · جدول جهانی نبردها</p>
-          </div>
-          <Link href="/" className="lm-icon-btn" aria-label="بازگشت به خانه">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+    <main className="lb-page">
+      <section className="lb-card">
+        {/* ---------------- header ---------------- */}
+        <header className="lb-head">
+          <Link href="/" className="lb-round" aria-label="بستن">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </Link>
-        </div>
 
-        {/* ---- podium ---- */}
-        {podium.length > 0 && (
-          <div className="podium">
-            {podium.map(i => {
+          <div className="lb-head-title">
+            <h1>تالار قهرمانان</h1>
+            <span>{monthLabel}</span>
+            {data?.me && (
+              <em>رتبهٔ تو: {faDigits(data.me.rank)} از {faNumber(data.total)}</em>
+            )}
+          </div>
+
+          <button className={`lb-round ${menu ? 'is-on' : ''}`} aria-label="مرتب‌سازی" onClick={() => setMenu(v => !v)}>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <circle cx="6" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="18" cy="12" r="1.8" />
+            </svg>
+          </button>
+
+          {menu && (
+            <div className="lb-menu">
+              {SORTS.map(s => (
+                <button
+                  key={s.key}
+                  className={sort === s.key ? 'is-on' : ''}
+                  onClick={() => { setSort(s.key); setMenu(false) }}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </header>
+
+        {/* ---------------- podium ---------------- */}
+        <div className="lb-stage">
+          <div className="lb-podium">
+            {[1, 0, 2].filter(i => top3[i]).map(i => {
               const p = top3[i]
               const place = i + 1
-              const size = place === 1 ? 74 : 58
+              const av = face(p)
+              const up = p.wins >= p.losses
               return (
-                <div className="podium-slot" key={p.id}>
-                  <div className="podium-face">
-                    {place === 1 && <CrownTiny size={26} className="podium-crown" />}
-                    <div className={`podium-avatar ${place === 1 ? 'podium-avatar--first' : ''}`}>
-                      <KidAvatar size={size} variant={avatarVariant(p.id)} />
-                    </div>
+                <div className={`lbp lbp--${place}`} key={p.id}>
+                  <div className="lbp-face">
+                    {place === 1 && <CrownTiny size={30} className="lbp-crown" />}
+                    <span className="lbp-av" style={{ '--ring': av.ring, '--tint': av.bg }}>
+                      <img src={av.face} alt="" />
+                    </span>
+                    <b title={p.nickname}>{p.nickname}</b>
+                    <i>{faNumber(p.elo)} امتیاز</i>
+                    <span className={`lbp-badge ${up ? 'up' : 'down'}`}>{up ? '▲' : '▼'} {faDigits(up ? p.wins : p.losses)}</span>
                   </div>
-                  <span className="podium-name">{p.nickname}</span>
-                  <span className="podium-score">{faNumber(p.elo)} امتیاز</span>
-                  <div className={`podium-block podium-block--${place}`}>{faDigits(place)}</div>
+                  <div className="lbp-block">
+                    <span>{faDigits(place)}</span>
+                  </div>
                 </div>
               )
             })}
           </div>
-        )}
+        </div>
 
-        {data?.me && (
-          <div className="me-card">
-            <div>
-              <div className="k">رتبهٔ تو</div>
-              <div className="v">{faDigits(data.me.rank)} از {faNumber(data.total)}</div>
-            </div>
-            <div className="lb-chips">
-              <span className="lb-chip lb-chip--up">▲ {faDigits(data.me.wins)}</span>
-              <span className="lb-chip lb-chip--down">▼ {faDigits(data.me.losses)}</span>
-              <span className="lb-chip" style={{ background: '#fff', color: 'var(--ink-700)', border: '1px solid var(--line)' }}>
-                {faNumber(data.me.elo)}
-              </span>
-            </div>
-          </div>
-        )}
+        {/* ---------------- ranking sheet ---------------- */}
+        <div className="lb-sheet">
+          <span className="lb-grip" />
 
-        {/* ---- list ---- */}
-        {loading && !entries.length && (
-          <div className="lb-sheet">
-            {[0, 1, 2, 3, 4].map(i => (
-              <div className="lb-row" key={i} style={{ opacity: 0.4 - i * 0.05 }}>
-                <span className="lb-rank">{faDigits(i + 1)}</span>
-                <span className="lb-face" />
-                <span className="lb-who"><span className="lb-nick">…</span></span>
-                <span className="lb-score"><span className="lb-pts">—</span></span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!loading && entries.length === 0 && (
-          <div className="lp-empty">
-            <GirlTrophy size={132} />
-            <p>
-              هنوز نبردی ثبت نشده است. نخستین قهرمان تالار باش!
-            </p>
-            <Link href="/duel" className="lp-btn lp-btn--red lp-btn--sm" style={{ marginTop: 4 }}>
-              شروع نبرد
-            </Link>
-          </div>
-        )}
-
-        {entries.length > 0 && (
-          <div className="lb-sheet">
-            {entries.map((p, i) => {
-              const rank = (page - 1) * PAGE_SIZE + i + 1
-              const isMe = data?.me?.id === p.id || p.id === myId
-              return (
-                <div key={p.id} className={`lb-row ${isMe ? 'lb-row--me' : ''}`}>
-                  <span className={`lb-rank ${rank <= 3 ? 'lb-rank--top' : ''}`}>{faDigits(rank)}</span>
-                  <span className="lb-face"><KidAvatar size={40} variant={avatarVariant(p.id)} /></span>
-                  <span className="lb-who">
-                    <span className="lb-nick">{p.nickname}</span>
-                    <span className="lb-meta">
-                      {faDigits(p.wins)} برد · {faDigits(p.matches)} نبرد · {faDigits(p.winRate || 0)}٪
-                    </span>
-                  </span>
-                  <span className="lb-score">
-                    <span className="lb-pts">{faNumber(p.elo)}</span>
-                    <span className="lb-chips">
-                      <span className="lb-chip lb-chip--up">▲ {faDigits(p.wins)}</span>
-                      <span className="lb-chip lb-chip--down">▼ {faDigits(p.losses)}</span>
-                    </span>
-                  </span>
+          {loading && !entries.length && (
+            <div className="lb-rows">
+              {[0, 1, 2, 3].map(i => (
+                <div className="lbr" key={i} style={{ opacity: 0.45 - i * 0.07 }}>
+                  <span className="lbr-av" />
+                  <span className="lbr-who"><b>…</b><i>—</i></span>
+                  <span className="lbr-chip">—</span>
                 </div>
-              )
-            })}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
 
-        {totalPages > 1 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-            <button className="lp-btn lp-btn--outline lp-btn--sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
-              قبلی
-            </button>
-            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-500)' }}>
-              {faDigits(page)} از {faDigits(totalPages)}
-            </span>
-            <button className="lp-btn lp-btn--outline lp-btn--sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
-              بعدی
-            </button>
-          </div>
-        )}
+          {!loading && entries.length === 0 && (
+            <div className="lb-empty">
+              <img src={myAvatar.src} alt="" />
+              <p>هنوز نبردی ثبت نشده است. نخستین قهرمان تالار باش!</p>
+              <Link href="/duel" className="lp-btn lp-btn--red lp-btn--sm">شروع نبرد</Link>
+            </div>
+          )}
 
-        <p className="lp-note" style={{ margin: 0 }}>
-          رتبه‌بندی بر پایهٔ <b>Elo</b>، تعداد پیروزی و مجموع امتیاز است.
-          امتیازهای اتاق خانوادگی در این جدول اثری ندارند.
-        </p>
-      </div>
+          {entries.length > 0 && (
+            <div className="lb-rows">
+              {rest.length === 0 && entries.slice(0, 3).map((p, i) => (
+                <Row key={p.id} p={p} rank={i + 1} me={p.id === myId} face={face(p)} />
+              ))}
+              {rest.map((p, i) => (
+                <Row
+                  key={p.id}
+                  p={p}
+                  rank={firstPage ? i + 4 : (page - 1) * PAGE_SIZE + i + 1}
+                  me={p.id === myId}
+                  face={face(p)}
+                />
+              ))}
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="lb-pager">
+              <button className="lp-btn lp-btn--outline lp-btn--sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>قبلی</button>
+              <span>{faDigits(page)} از {faDigits(totalPages)}</span>
+              <button className="lp-btn lp-btn--outline lp-btn--sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>بعدی</button>
+            </div>
+          )}
+        </div>
+      </section>
 
       <TabBar active="board" />
     </main>
+  )
+}
+
+function Row({ p, rank, me, face }) {
+  const up = p.wins >= p.losses
+  return (
+    <div className={`lbr ${me ? 'is-me' : ''}`}>
+      <span className="lbr-rank">{faDigits(rank)}</span>
+      <span className="lbr-av" style={{ background: face.bg }}>
+        <img src={face.face} alt="" />
+      </span>
+      <span className="lbr-who">
+        <b>{p.nickname}{me ? ' · تو' : ''}</b>
+        <i>{faNumber(p.elo)} امتیاز · {faDigits(p.wins)} برد</i>
+      </span>
+      <span className={`lbr-chip ${up ? 'up' : 'down'}`}>
+        {faDigits(up ? p.wins : p.losses)} {up ? '▲' : '▼'}
+      </span>
+    </div>
   )
 }

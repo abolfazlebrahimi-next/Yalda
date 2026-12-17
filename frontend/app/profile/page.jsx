@@ -76,14 +76,12 @@ export default function ProfilePage() {
 
         {/* ---------------- hero ---------------- */}
         <section className="pf-hero" style={{ '--tint': avatar.bg, '--ring': avatar.ring }}>
-          <span className="pf-hero-glow" />
           <div className={`pf-av-wrap ${pop ? 'is-pop' : ''}`}>
             <Avatar avatar={avatar} size={104} className="pf-hero-av" />
-            {signed && <span className="pf-av-badge">✓</span>}
           </div>
 
           <h1>{name}</h1>
-          <p className="pf-hero-motto">{avatar.name} · {avatar.motto}</p>
+          <p className="pf-hero-motto">چهرهٔ {avatar.name} · {avatar.motto}</p>
 
           <div className="pf-hero-stats">
             <div><b>{stats ? faDigits(stats.rank) : '—'}</b><span>رتبه</span></div>

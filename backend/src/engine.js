@@ -18,6 +18,8 @@ const MIN_ROOM_PLAYERS = C.MIN_ROOM_PLAYERS
 const ELO_K = C.ELO_K
 const SPEED_BONUS = C.SPEED_BONUS
 const CODE_ALPHABET = C.CODE_ALPHABET
+const BOT_FALLBACK_MS = C.BOT_FALLBACK_MS
+const BOT_CHARACTERS = C.BOT_CHARACTERS
 
 const now = () => Date.now()
 const uid = () => crypto.randomUUID()
@@ -27,6 +29,18 @@ const settle = (p) => {
   if (p && typeof p.catch === 'function') p.catch(err => console.error('[engine] async error:', err && err.message ? err.message : err))
   return p
 }
+
+function pickBotFor(elo = 1000) {
+  // نزدیک‌ترین شخصیت به امتیاز بازیکن؛ کمی تصادفی تا همیشه یک نفر نباشد
+  const pool = BOT_CHARACTERS
+    .map(c => ({ ...c, gap: Math.abs(c.elo - elo) }))
+    .sort((a, b) => a.gap - b.gap)
+    .slice(0, 3)
+  return pool[Math.floor(Math.random() * pool.length)]
+}
+
+/** 0..1 — from the character's rating (820 → ~0, 1240 → 1) */
+const skillOf = elo => Math.max(0, Math.min(1, ((Number(elo) || 1000) - 820) / 420))
 
 function genCode(existing) {
   let code = ''
@@ -267,13 +281,18 @@ class Engine {
     if (this.queue.has(playerId)) return { ok: true, code: 'already', message: 'شما در حال حاضر در صف هستید.' }
     if (DB.activeQuestionsCount() < 1) return { ok: false, code: 'no_questions', message: 'فعلاً سؤالی برای نبرد موجود نیست.' }
 
-    const entry = { joinedAt: now(), timer: null }
+    const entry = { joinedAt: now(), timer: null, botTimer: null }
     entry.timer = setTimeout(() => {
       if (this.queue.get(playerId) === entry) {
         this.queue.delete(playerId)
         this.emitToPlayer(playerId, 'duel:queue_timeout', {})
       }
     }, QUEUE_TTL)
+    // nobody showed up? one of the Shahnameh characters steps into the field
+    entry.botTimer = setTimeout(() => {
+      if (this.queue.get(playerId) === entry) settle(this.startBotDuel(playerId))
+    }, BOT_FALLBACK_MS)
+    if (entry.botTimer.unref) entry.botTimer.unref()
     this.queue.set(playerId, entry)
 
     // try to pair immediately (insertion order = fair FIFO)
@@ -289,19 +308,36 @@ class Engine {
 
   cancelQueue(playerId) {
     const entry = this.queue.get(playerId)
-    if (entry) { clearTimeout(entry.timer); this.queue.delete(playerId) }
+    if (entry) { clearTimeout(entry.timer); if (entry.botTimer) clearTimeout(entry.botTimer); this.queue.delete(playerId) }
     return { ok: true }
   }
   removeFromQueue(playerId) {
     const entry = this.queue.get(playerId)
-    if (entry) { clearTimeout(entry.timer); this.queue.delete(playerId) }
+    if (entry) { clearTimeout(entry.timer); if (entry.botTimer) clearTimeout(entry.botTimer); this.queue.delete(playerId) }
+  }
+
+  /** pair a waiting player with one of our own characters (difficulty = its rating) */
+  async startBotDuel(playerId) {
+    if (!this.queue.has(playerId)) return null
+    if (this.playerMatch.has(playerId)) return null
+    if (!this.sessions.get(playerId)) { this.removeFromQueue(playerId); return null }
+    let myElo = 1000
+    try {
+      const st = await DB.playerStats(playerId)
+      myElo = st?.elo ?? 1000
+    } catch { /* rating is a nicety, never block the match */ }
+    const bot = pickBotFor(myElo)
+    this.removeFromQueue(playerId)
+    return this.createDuelMatch(playerId, bot.playerId, { bot })
   }
 
   // ---------- duel matches ----------
-  async createDuelMatch(pidA, pidB) {
+  async createDuelMatch(pidA, pidB, opts = {}) {
     if (pidA === pidB) return
+    const bot = opts.bot || null
+    if (bot && bot.playerId !== pidB) return
     const sessA = this.sessions.get(pidA), sessB = this.sessions.get(pidB)
-    if (!sessA || !sessB) return // both must be live right now
+    if (!sessA || (!sessB && !bot)) return // both must be live right now
     const qids = DB.pickQuestionIds(QUESTIONS_PER_MATCH)
     if (!qids.length) {
       for (const p of [pidA, pidB]) this.emitToPlayer(p, 'error', { code: 'no_questions', message: 'فعلاً سؤالی برای نبرد موجود نیست.' })
@@ -310,6 +346,7 @@ class Engine {
     const matchId = uid()
     const m = {
       id: matchId,
+      bots: new Set(bot ? [bot.playerId] : []),
       kind: 'duel',
       status: 'active',
       players: [pidA, pidB],
@@ -325,12 +362,18 @@ class Engine {
       graceTimers: new Map(),
     }
     for (const [pid, sess] of [[pidA, sessA], [pidB, sessB]]) {
+      const isBot = m.bots.has(pid)
       m.parts.set(pid, {
-        playerId: pid, nickname: sess.nickname,
+        playerId: pid,
+        nickname: isBot ? bot.nickname : sess.nickname,
+        avatar: isBot ? bot.avatar : null,
+        elo: isBot ? bot.elo : null,
+        skill: isBot ? skillOf(bot.elo) : null,
+        bot: isBot,
         score: 0, correct: 0, wrong: 0, unanswered: 0, totalMs: 0,
         answered: {}, disconnected: false, abandoned: false,
       })
-      this.playerMatch.set(pid, matchId)
+      if (!isBot) this.playerMatch.set(pid, matchId)
     }
     m.otherOf = (pid) => m.players.find(p => p !== pid)
     this.matches.set(matchId, m)
@@ -340,6 +383,7 @@ class Engine {
       [matchId, JSON.stringify(qids), qids.length]
     )
     for (const p of [pidA, pidB]) {
+      if (m.bots.has(p)) continue // bots have no player row — keep the FKs happy
       await DB.run(
         'INSERT IGNORE INTO match_participants (match_id, player_id, nickname) VALUES (?, ?, ?)',
         [matchId, p, m.parts.get(p).nickname]
@@ -347,6 +391,7 @@ class Engine {
     }
 
     for (const pid of [pidA, pidB]) {
+      if (m.bots.has(pid)) continue
       this.emitToPlayer(pid, 'duel:matched', { matchId, serverTime: now() })
       this.emitMatchState(m, pid)
     }
@@ -364,8 +409,8 @@ class Engine {
       matchId: m.id, kind: 'duel', status: m.status,
       index: m.index, totalQuestions: m.qids.length,
       phase: m.phase, phaseEndsAt: m.phaseEndsAt, serverTime: now(),
-      me: { playerId: pid, nickname: me.nickname, score: me.score, correct: me.correct, wrong: me.wrong, answered: !!me.answered[m.qids[m.index]], connected: !me.disconnected, abandoned: me.abandoned },
-      opponent: { playerId: opp.playerId, nickname: opp.nickname, score: opp.score, correct: opp.correct, wrong: opp.wrong, answered: !!opp.answered[m.qids[m.index]], connected: !opp.disconnected, abandoned: opp.abandoned },
+      me: { playerId: pid, nickname: me.nickname, avatar: me.avatar || null, score: me.score, correct: me.correct, wrong: me.wrong, answered: !!me.answered[m.qids[m.index]], connected: !me.disconnected, abandoned: me.abandoned },
+      opponent: { playerId: opp.playerId, nickname: opp.nickname, avatar: opp.avatar || null, elo: opp.elo || null, score: opp.score, correct: opp.correct, wrong: opp.wrong, answered: !!opp.answered[m.qids[m.index]], connected: !opp.disconnected, abandoned: opp.abandoned },
     }
     if (m.phase === 'question') {
       const q = DB.getQuestion(m.qids[m.index])
@@ -385,13 +430,14 @@ class Engine {
   }
 
   emitMatchState(m, pid) { this.emitToPlayer(pid, 'duel:state', this.duelStateFor(m, pid)) }
-  broadcastMatchState(m) { for (const pid of m.players) this.emitMatchState(m, pid) }
+  broadcastMatchState(m) { for (const pid of m.players) { if (!m.bots || !m.bots.has(pid)) this.emitMatchState(m, pid) } }
 
   async advanceDuel(m) {
     if (!m || m.status !== 'active') return
     if (m.phase === 'intro') {
       m.phase = 'question'; m.index = 0; m.phaseEndsAt = now() + QUESTION_TIME
       this.broadcastMatchState(m)
+      this.scheduleBots(m)
       m.timer = setTimeout(() => settle(this.advanceDuel(m)), QUESTION_TIME)
     } else if (m.phase === 'question') {
       this.forceReveal(m)
@@ -401,7 +447,38 @@ class Engine {
       if (m.index >= m.qids.length) { await this.finishDuel(m); return }
       m.phase = 'question'; m.phaseEndsAt = now() + QUESTION_TIME
       this.broadcastMatchState(m)
+      this.scheduleBots(m)
       m.timer = setTimeout(() => settle(this.advanceDuel(m)), QUESTION_TIME)
+    }
+  }
+
+  /** each bot thinks for a moment, then answers — accuracy follows its rating */
+  scheduleBots(m) {
+    if (!m.bots || !m.bots.size) return
+    const qid = m.qids[m.index]
+    for (const pid of m.bots) {
+      const part = m.parts.get(pid)
+      if (!part || part.answered[qid]) continue
+      const skill = part.skill ?? 0.5
+      const accuracy = Math.min(0.94, 0.3 + skill * 0.62)
+      const think = 1800 + Math.random() * (QUESTION_TIME - 3600) * (1.35 - skill)
+      const delay = Math.max(900, Math.min(QUESTION_TIME - 700, Math.round(think)))
+      const t = setTimeout(() => {
+        if (m.status !== 'active' || m.phase !== 'question' || m.qids[m.index] !== qid) return
+        const q = DB.getQuestion(qid)
+        const optionCount = q?.options?.length || 4
+        const correct = DB.correctIndexOf(qid)
+        const right = Math.random() < accuracy
+        let option = correct
+        if (!right) {
+          const others = Array.from({ length: optionCount }, (_, i) => i).filter(i => i !== correct)
+          option = others[Math.floor(Math.random() * others.length)]
+        }
+        settle(this.recordDuelAnswer(m, pid, option, { persist: false }))
+      }, delay)
+      part.botTimers = part.botTimers || []
+      part.botTimers.push(t)
+      if (t.unref) t.unref()
     }
   }
 
@@ -451,19 +528,31 @@ class Engine {
     const elapsed = now() - (m.phaseEndsAt - QUESTION_TIME)
     if (elapsed > QUESTION_TIME + 800) return { ok: false, code: 'late', message: 'پاسخ شما دیر رسید.' }
 
+    return this.recordDuelAnswer(m, pid, option, { persist: true, elapsed })
+  }
+
+  /** single place where an answer lands — used by real players and by the bots */
+  async recordDuelAnswer(m, pid, option, { persist = false, elapsed = null } = {}) {
+    if (!m || m.status !== 'active' || m.phase !== 'question') return { ok: false, code: 'not_accepting' }
+    const qid = m.qids[m.index]
+    const part = m.parts.get(pid)
+    if (!part || part.answered[qid]) return { ok: false, code: 'duplicate' }
+
     const isCorrect = DB.correctIndexOf(qid) === option
     const remaining = Math.max(0, m.phaseEndsAt - now())
     const points = isCorrect ? 100 + Math.round(SPEED_BONUS * (remaining / QUESTION_TIME)) : 0
-    const timeMs = Math.max(0, Math.min(elapsed, QUESTION_TIME))
+    const timeMs = Math.max(0, Math.min(elapsed ?? QUESTION_TIME - remaining, QUESTION_TIME))
     part.answered[qid] = { option, timeMs, points, correct: isCorrect }
     part.score += points
     part.totalMs += timeMs
     if (isCorrect) part.correct += 1; else part.wrong += 1
 
-    await DB.run(
-      'INSERT IGNORE INTO answers (match_id, player_id, question_id, option_index, correct, points, time_ms) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [matchId, pid, qid, option, isCorrect ? 1 : 0, points, timeMs]
-    )
+    if (persist) {
+      await DB.run(
+        'INSERT IGNORE INTO answers (match_id, player_id, question_id, option_index, correct, points, time_ms) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [m.id, pid, qid, option, isCorrect ? 1 : 0, points, timeMs]
+      )
+    }
 
     // broadcast scores to both (opponent only learns that you answered, not what)
     this.broadcastMatchState(m)
@@ -471,12 +560,13 @@ class Engine {
     // if everyone alive answered, go to reveal immediately
     const allAnswered = [...m.parts.values()].every(p => p.abandoned || p.answered[qid])
     if (allAnswered) { clearTimeout(m.timer); this.forceReveal(m) }
-    return { ok: true }
+    return { ok: true, points, correct: isCorrect }
   }
 
   async finishDuel(m) {
     if (m.status !== 'active') return
     clearTimeout(m.timer)
+    for (const part of m.parts.values()) (part.botTimers || []).forEach(clearTimeout)
     m.status = 'finished'; m.phase = 'finished'; m.finishedAt = now()
     const durationMs = m.finishedAt - m.startedAt
     const [pidA, pidB] = m.players
@@ -497,7 +587,7 @@ class Engine {
 
     // Elo + stats (server-side, transactional)
     const stA = await DB.playerStats(pidA), stB = await DB.playerStats(pidB)
-    const eloA = stA?.elo ?? 1000, eloB = stB?.elo ?? 1000
+    const eloA = stA?.elo ?? a.elo ?? 1000, eloB = stB?.elo ?? b.elo ?? 1000
     const expectedA = 1 / (1 + 10 ** ((eloB - eloA) / 400))
     const sA = resultA === 'win' ? 1 : resultA === 'draw' ? 0.5 : 0
     const newEloA = Math.round(eloA + ELO_K * (sA - expectedA))
@@ -506,12 +596,14 @@ class Engine {
     await DB.withTransaction(async (tx) => {
       await tx.run("UPDATE matches SET status = 'finished', winner_id = ?, duration_ms = ?, finished_at = CURRENT_TIMESTAMP WHERE id = ?", [winnerId, durationMs, m.id])
       for (const [pid, part, result] of [[pidA, a, resultA], [pidB, b, resultB]]) {
+        if (m.bots.has(pid)) continue
         await tx.run(
           'UPDATE match_participants SET score = ?, correct = ?, wrong = ?, unanswered = ?, total_answer_ms = ?, result = ? WHERE match_id = ? AND player_id = ?',
           [part.score, part.correct, part.wrong, part.unanswered, part.totalMs, result, m.id, pid]
         )
       }
       for (const [pid, part, result, newElo] of [[pidA, a, resultA, newEloA], [pidB, b, resultB, newEloB]]) {
+        if (m.bots.has(pid)) continue
         await tx.run(
           `UPDATE players SET elo = ?, wins = wins + ?, losses = losses + ?, draws = draws + ?,
              matches = matches + 1, total_points = total_points + ?, correct_answers = correct_answers + ?,
@@ -530,6 +622,7 @@ class Engine {
     // fresh stats + ranks after the write, so both clients see consistent numbers
     const post = new Map()
     for (const pid of m.players) {
+      if (m.bots.has(pid)) continue
       post.set(pid, { stats: await DB.playerStats(pid), rank: await this.rankOf(pid) })
     }
 
@@ -545,14 +638,16 @@ class Engine {
           wrong: part.wrong, unanswered: part.unanswered, result: myResult,
           elo: stats?.elo ?? 1000, eloDelta: (stats?.elo ?? 1000) - (pid === pidA ? eloA : eloB),
         },
-        opponent: { playerId: m.otherOf(pid), nickname: other.nickname, score: other.score, correct: other.correct, wrong: other.wrong, unanswered: other.unanswered },
+        opponent: { playerId: m.otherOf(pid), nickname: other.nickname, avatar: other.avatar || null, isBot: !!other.bot, score: other.score, correct: other.correct, wrong: other.wrong, unanswered: other.unanswered },
         myResult,
         newLeaderboardRank: post.get(pid).rank,
         shareUrl: process.env.PUBLIC_BASE_URL || null,
       }
     }
-    this.emitToPlayer(pidA, 'duel:finished', payloadFor(pidA))
-    this.emitToPlayer(pidB, 'duel:finished', payloadFor(pidB))
+    for (const pid of [pidA, pidB]) {
+      if (m.bots.has(pid)) continue
+      this.emitToPlayer(pid, 'duel:finished', payloadFor(pid))
+    }
 
     const timer = setTimeout(() => {
       this.matches.delete(m.id); this.rematch.delete(m.id); m.graceTimers.forEach(clearTimeout)
@@ -563,6 +658,7 @@ class Engine {
   async abortMatch(m) {
     if (m.status !== 'active') return
     clearTimeout(m.timer)
+    for (const part of m.parts.values()) (part.botTimers || []).forEach(clearTimeout)
     m.status = 'aborted'; m.phase = 'aborted'
     await DB.run("UPDATE matches SET status = 'aborted', finished_at = CURRENT_TIMESTAMP WHERE id = ?", [m.id])
     for (const pid of m.players) {
@@ -586,6 +682,13 @@ class Engine {
     if (!m) return { ok: false, code: 'no_match', message: 'برای مسابقه دوباره، ابتدا نبرد را به پایان برسانید.' }
     if (m.status === 'active') return { ok: false, code: 'in_progress', message: 'نبرد فعلی هنوز تمام نشده است.' }
     const other = m.otherOf(pid)
+    if (m.bots && m.bots.has(other)) {
+      const p = m.parts.get(other)
+      this.playerMatch.delete(pid)
+      this.matches.delete(m.id)
+      await this.createDuelMatch(pid, other, { bot: { playerId: other, nickname: p.nickname, avatar: p.avatar, elo: p.elo } })
+      return { ok: true, code: 'started' }
+    }
     if (this.disconnected(other)) return { ok: false, code: 'opponent_gone', message: 'حریف آنلاین نیست. از صفحه خانه، نبرد تازه‌ای آغاز کنید.' }
     const set = this.rematch.get(m.id) || new Set()
     if (set.has(pid)) return { ok: true, code: 'already_requested' }

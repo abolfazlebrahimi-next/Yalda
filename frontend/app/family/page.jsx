@@ -30,6 +30,7 @@ function FamilyPageInner() {
   const [busy, setBusy] = useState(false)
   const [info, setInfo] = useState(null) // room preview from ?code=
   const [demo, setDemo] = useState(false)
+  const [joinOpen, setJoinOpen] = useState(false) // the code field only opens on demand
 
   // the family room needs the realtime server; without it we run a local demo room
   useEffect(() => {
@@ -52,10 +53,6 @@ function FamilyPageInner() {
     getRoomInfo(c).then(r => { if (r.ok) setInfo(r) }).catch(() => {})
   }, [params])
 
-  useEffect(() => {
-    // if already in a room (refresh), jump straight into it
-    if (resume.roomCode) router.replace(`/family/${resume.roomCode}`)
-  }, [resume.roomCode])
 
   const createRoom = () => {
     setBusy(true); setError('')
@@ -126,29 +123,50 @@ function FamilyPageInner() {
         </div>
       )}
 
-      <div className="card ornate mt-16">
-        <div className="section-title"><SwordsIcon size={26} /> ساخت اتاق تازه</div>
-        <p className="hint">یک کد دعوت ۶ حرفی ساخته می‌شود؛ لینک و کد را برای خانواده بفرست. تا ۱۰ نفر می‌توانند بازی کنند.</p>
-        <button className="btn btn-gold btn-block mt-12" onClick={createRoom} disabled={busy || !connected}>
-          {connected ? 'ساخت اتاق خانوادگی' : 'در حال اتصال…'}
+      {/* دو انتخاب روشن: ساختن اتاق یا وارد شدن با کد دعوت — هیچ‌کدام خودکار نیست */}
+      <div className="fam-choices">
+        <button className="fam-choice fam-choice--create" onClick={createRoom} disabled={busy || !connected}>
+          <span className="fam-choice-ico"><SwordsIcon size={30} /></span>
+          <b>ساخت اتاق</b>
+          <span>یک کد دعوت ۶ نویسه‌ای می‌سازی و خانواده را خبر می‌کنی</span>
+        </button>
+        <button
+          className={`fam-choice fam-choice--join ${joinOpen ? 'is-open' : ''}`}
+          onClick={() => { setJoinOpen(v => !v); setError('') }}
+        >
+          <span className="fam-choice-ico"><DivanBook size={30} /></span>
+          <b>ورود با کد دعوت</b>
+          <span>کدی که برایت فرستاده‌اند را وارد کن</span>
         </button>
       </div>
 
-      <div className="card ornate mt-16">
-        <div className="section-title"><DivanBook size={26} /> پیوستن با کد دعوت</div>
-        <input
-          className="input center"
-          placeholder="کد ۶ نویسه‌ای اتاق"
-          dir="ltr"
-          maxLength={6}
-          value={code}
-          onChange={e => setCode(normalizeFaCode(e.target.value).slice(0, 6))}
-          onKeyDown={e => e.key === 'Enter' && joinRoom()}
-        />
-        <button className="btn btn-red btn-block mt-12" onClick={() => joinRoom()} disabled={busy || !connected}>
-          پیوستن به اتاق
-        </button>
-      </div>
+      {joinOpen && (
+        <div className="card ornate mt-16 fade-up fam-join">
+          <div className="section-title"><DivanBook size={26} /> کد دعوت اتاق</div>
+          <input
+            className="input center"
+            placeholder="کد ۶ نویسه‌ای اتاق"
+            dir="ltr"
+            maxLength={6}
+            autoFocus
+            value={code}
+            onChange={e => setCode(normalizeFaCode(e.target.value).slice(0, 6))}
+            onKeyDown={e => e.key === 'Enter' && joinRoom()}
+          />
+          <button className="btn btn-red btn-block mt-12" onClick={() => joinRoom()} disabled={busy || !connected}>
+            {busy ? 'در حال پیوستن…' : 'ورود به این اتاق'}
+          </button>
+        </div>
+      )}
+
+      {resume.roomCode && (
+        <div className="card ornate mt-16 fam-resume">
+          <p className="hint">یک اتاق خانواده از قبل باز است؛ اگر می‌خواهی به همان برگرد.</p>
+          <button className="btn btn-ghost btn-block mt-12" onClick={() => router.push(`/family/${resume.roomCode}`)}>
+            بازگشت به اتاق {normalizeFaCode(resume.roomCode)}
+          </button>
+        </div>
+      )}
 
       {error && <p className="error-text">{error}</p>}
       <Link href="/" className="small muted row center mt-16">بازگشت به خانه</Link>

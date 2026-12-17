@@ -18,6 +18,15 @@ export const CATEGORY_LIST = [
 ]
 
 // playful heroic titles by score (duel max ≈ 1300)
+/** هفت‌خوان: هر پرسش یک «خان» است */
+export const KHAN_ORDINALS = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم']
+
+/** «خان سوم» — index is 0-based */
+export function khanLabel(index) {
+  const word = KHAN_ORDINALS[index] || faDigits(index + 1)
+  return `خان ${word}`
+}
+
 export function heroTitle(score) {
   const s = Number(score) || 0
   if (s >= 1150) return 'قهرمان شاهنامه'

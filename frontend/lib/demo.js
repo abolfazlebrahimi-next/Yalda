@@ -38,6 +38,30 @@ export const DEMO_PLAYERS = raw.map(([id, nickname, elo, wins, losses, matches])
   correctAnswers: Math.round(elo / 12),
 }))
 
+/* --------------------------------------------------- the six Shahnameh rivals */
+// Offline stand-ins for the server-side bots: each one is a character from the
+// cast, and its rating decides how often — and how fast — it answers.
+export const DEMO_RIVALS = [
+  { id: 'rival-rostam', nickname: 'رستم دستان', avatar: 'thinker', elo: 1240, motto: 'پهلوانِ هفت‌خوان' },
+  { id: 'rival-sohrab', nickname: 'سهرابِ نیم‌روز', avatar: 'friend', elo: 1150, motto: 'جوانِ جویای نام' },
+  { id: 'rival-faranak', nickname: 'فرانک', avatar: 'champion', elo: 1060, motto: 'مهرِ مادر' },
+  { id: 'rival-shahrnaz', nickname: 'شهرناز', avatar: 'scholar', elo: 980, motto: 'بانویِ خردمند' },
+  { id: 'rival-zahhak', nickname: 'ضحاکِ مارشانه', avatar: 'gamer', elo: 900, motto: 'جادوگرِ فریبکار' },
+  { id: 'rival-kaveh', nickname: 'کاوهٔ آهنگر', avatar: 'yalda', elo: 820, motto: 'پرچمِ آزادی' },
+]
+
+/** close in rating to the player, with a little shuffle so it is not always the same face */
+export function pickRival(elo = 1000) {
+  const pool = DEMO_RIVALS
+    .map(r => ({ ...r, gap: Math.abs(r.elo - elo) }))
+    .sort((a, b) => a.gap - b.gap)
+    .slice(0, 3)
+  return pool[Math.floor(Math.random() * pool.length)]
+}
+
+/** 0..1 difficulty of a rival, straight from its rating (820 → 0 · 1240 → 1) */
+export const rivalSkill = elo => Math.max(0, Math.min(1, ((Number(elo) || 1000) - 820) / 420))
+
 export function demoLeaderboard(page = 1, size = 20) {
   const start = (page - 1) * size
   return {
@@ -129,7 +153,7 @@ const REVEAL_MS = 1700
  * Local duel: you vs one opponent. Emits states shaped exactly like the socket
  * payloads so the duel screen doesn't need to know it's offline.
  */
-export function createDemoBattle({ me, opponent, questionCount = 8, onState, onFinish }) {
+export function createDemoBattle({ me, opponent, questionCount = 7, onState, onFinish }) {
   const questions = shuffle(DEMO_QUESTIONS).slice(0, questionCount).map(prepare)
   const startAt = Date.now()
   const state = {
@@ -144,7 +168,11 @@ export function createDemoBattle({ me, opponent, questionCount = 8, onState, onF
     myPoints: 0,
     opponentPoints: 0,
     me: { playerId: me.id, nickname: me.nickname, score: 0, correct: 0, answered: 0, connected: true, abandoned: false },
-    opponent: { playerId: opponent.id, nickname: opponent.nickname, score: 0, correct: 0, answered: 0, connected: true, abandoned: false },
+    opponent: {
+      playerId: opponent.id, nickname: opponent.nickname,
+      avatar: opponent.avatar || null, elo: opponent.elo || 1000, isBot: true,
+      score: 0, correct: 0, answered: 0, connected: true, abandoned: false,
+    },
   }
 
   let timers = []
@@ -178,6 +206,8 @@ export function createDemoBattle({ me, opponent, questionCount = 8, onState, onF
       opponent: {
         playerId: opponent.id,
         nickname: opponent.nickname,
+        avatar: opponent.avatar || null,
+        isBot: true,
         score: theirs,
         correct: state.opponent.correct,
       },
@@ -215,10 +245,15 @@ export function createDemoBattle({ me, opponent, questionCount = 8, onState, onF
     emit()
   }
 
+  // the rival's difficulty follows its rating: strong characters answer more
+  // often and faster, weak ones miss and think slowly
+  const skill = rivalSkill(opponent.elo)
   const askOpponent = () => {
     const q = questions[state.index]
-    const accuracy = q.difficulty === 'hard' ? 0.5 : q.difficulty === 'medium' ? 0.62 : 0.74
-    const delay = 3000 + Math.random() * Math.max(2000, state.phaseEndsAt - Date.now() - 3500)
+    const tweak = q.difficulty === 'hard' ? -0.14 : q.difficulty === 'medium' ? -0.02 : 0.06
+    const accuracy = Math.min(0.95, Math.max(0.18, 0.28 + skill * 0.64 + tweak))
+    const think = 1900 + Math.random() * Math.max(1200, QUESTION_MS - 4000) * (1.35 - skill)
+    const delay = Math.max(900, Math.min(QUESTION_MS - 700, Math.round(think)))
     botPlan = { correct: Math.random() < accuracy, delay }
     botApplied = false
     later(applyBot, delay)
@@ -275,7 +310,7 @@ export function createDemoBattle({ me, opponent, questionCount = 8, onState, onF
  * Local family game: you + up to 4 relatives answering the same questions.
  * Returns a ranking when finished.
  */
-export function createDemoRoom({ me, members, questionCount = 8, onState, onFinish }) {
+export function createDemoRoom({ me, members, questionCount = 7, onState, onFinish }) {
   const bots = members.map((m, i) => ({
     id: m.id || `fam${i}`,
     nickname: m.nickname,

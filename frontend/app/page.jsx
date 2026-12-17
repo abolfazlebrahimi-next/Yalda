@@ -46,6 +46,7 @@ export default function LandingPage() {
             aria-label="چالش با دوستان"
           >
             <img className="art art--friends" src="/art/hero-girl-question.webp" alt="" width="1000" height="1000" />
+            <img className="tile-brand" src="/art/luko.webp" alt="لوکو" width={26} height={26} />
           </a>
           <button
             type="button"
@@ -73,7 +74,7 @@ export default function LandingPage() {
       <div className="home-body">
         <h1 className="intro-title">با بازی، دانش و مهارت بساز</h1>
         <p className="intro-lede">
-          ده پرسش شاهنامه در هر نبرد؛ با بازیکنان آنلاین بجنگ یا یک اتاق خانوادگی بساز و
+          هفت پرسش (هفت‌خوان) در هر نبرد؛ با بازیکنان آنلاین بجنگ یا یک اتاق خانوادگی بساز و
           رتبه‌ات را در تالار قهرمانان بالا ببر.
         </p>
 

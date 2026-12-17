@@ -5,7 +5,7 @@ import { getIdentity } from '@/lib/identity'
 import { createDemoRoom } from '@/lib/demo'
 import { resolveAvatar } from '@/lib/avatars'
 import { Avatar } from '@/components/light'
-import { faDigits, faNumber } from '@/lib/fa'
+import { faDigits, faNumber, khanLabel } from '@/lib/fa'
 
 const RELATIVES = [
   { id: 'fam-mom', nickname: 'مامان', accuracy: 0.78 },
@@ -38,7 +38,7 @@ export default function DemoFamily({ nickname }) {
     const engine = createDemoRoom({
       me: { id: me.current.playerId, nickname: nickname || 'تو' },
       members: RELATIVES,
-      questionCount: 8,
+      questionCount: 7,
       onState: s => { setRoom(s); setPhase('playing') },
       onFinish: r => { setRanking(r.ranking); setPhase('ranking') },
     })
@@ -74,7 +74,7 @@ export default function DemoFamily({ nickname }) {
           <div className="room-ticket">
             <p className="field-label center-text">کد دعوت</p>
             <p className="room-code">DEMO24</p>
-            <p className="hint center-text">۴ نفر آماده‌اند · ۸ پرسش شاهنامه</p>
+            <p className="hint center-text">۴ نفر آماده‌اند · هفت‌خوان شاهنامه</p>
           </div>
 
           <div className="participants">
@@ -105,7 +105,7 @@ export default function DemoFamily({ nickname }) {
     return (
       <div className="fade-up">
         <div className="row center" style={{ gap: 8 }}>
-          <span className="round-chip">دور {faDigits(room.index + 1)} از {faDigits(room.totalQuestions)}</span>
+          <span className="round-chip">{khanLabel(room.index)} <i>از {faDigits(room.totalQuestions)}</i></span>
           <span className="round-chip">{reveal ? 'پاسخ' : `${faDigits(left)} ثانیه`}</span>
         </div>
 

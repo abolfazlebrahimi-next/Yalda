@@ -9,7 +9,7 @@ import { CountdownRing, Confetti, NicknameGuard, OrnamentDivider } from '@/compo
 import { WatermelonSlice, Star8, Crown, Lantern } from '@/components/art'
 import ShareCard from '@/components/ShareCard'
 import { getIdentity, isSignedIn } from '@/lib/identity'
-import { faDigits, faNumber, normalizeFaCode, DIFFICULTY_LABELS } from '@/lib/fa'
+import { faDigits, faNumber, normalizeFaCode, DIFFICULTY_LABELS, khanLabel } from '@/lib/fa'
 import { LightHead, TabBar } from '@/components/light'
 
 const LETTERS = ['الف', 'ب', 'ج', 'د']
@@ -253,7 +253,7 @@ function FamilyGame({ room, offsetRef, onAnswer }) {
   const ranked = [...participants].sort((a, b) => b.score - a.score)
   return (
     <div className="fade-up">
-      <div className="row center"><span className="round-chip">دور {faDigits(index + 1)} از {faDigits(totalQuestions)}</span></div>
+      <div className="row center"><span className="round-chip">{khanLabel(index)} <i>از {faDigits(totalQuestions)}</i></span></div>
 
       <div className="row center mt-8 small muted">
         اتاق {room.code} — {faDigits(participants.length)} بازیکن

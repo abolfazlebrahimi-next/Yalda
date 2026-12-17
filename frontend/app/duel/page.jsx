@@ -10,15 +10,17 @@ import ShareCard from '@/components/ShareCard'
 import LeadForm from '@/components/LeadForm'
 import { ResultSheet } from '@/components/result-sheet'
 import { getIdentity, isSignedIn } from '@/lib/identity'
-import { faDigits, faNumber, heroTitle, formatDuration, DIFFICULTY_LABELS } from '@/lib/fa'
-import { createDemoBattle, DEMO_PLAYERS, demoMe } from '@/lib/demo'
+import { faDigits, faNumber, heroTitle, formatDuration, DIFFICULTY_LABELS, khanLabel } from '@/lib/fa'
+import { createDemoBattle, pickRival, demoMe } from '@/lib/demo'
+import { resolveAvatar } from '@/lib/avatars'
+import { Avatar } from '@/components/light'
 import { LightHead, TabBar } from '@/components/light'
 
 const LETTERS = ['الف', 'ب', 'ج', 'د']
 const TIPS = [
   'پاداش سرعت: سریع‌تر پاسخ بدهی، تا ۳۰ امتیاز اضافه می‌گیری.',
   'رستم برای نجات کی‌کاووس، راه هفت‌خوان را در پیش گرفت.',
-  'در هر نبرد ۱۰ پرسش مشترک بین تو و حریفت آمده است.',
+  'در هر نبرد هفت پرسش (هفت‌خوان) مشترک بین تو و حریفت آمده است.',
   'اگر به سؤالی پاسخ ندهی، آن سؤال بدون امتیاز ثبت می‌شود.',
   'سیمرغ پرنده‌ای افسانه‌ای بود که زال را در کوهستان بزرگ کرد.',
   'رتبه‌بندی جهانی با امتیاز Elo به‌روز می‌شود؛ پیروزی‌ها مهم‌تر از هر چیزند.',
@@ -28,6 +30,7 @@ export default function DuelPage() {
   const router = useRouter()
   const { emit, connected, resume, offsetRef, replaced } = useSession()
   const [nickname, setNickname] = useState(null)
+  const [myAvatar, setMyAvatar] = useState(null)
   const [view, setView] = useState('loading') // loading | nickname | queued | battle | result | aborted | timeout
   const [match, setMatch] = useState(null)          // duel:state
   const [result, setResult] = useState(null)        // duel:finished
@@ -45,6 +48,7 @@ export default function DuelPage() {
   // load identity — the duel needs a signed-in hero
   useEffect(() => {
     const id = getIdentity()
+    setMyAvatar(id.avatar || null)
     if (!isSignedIn(id)) { router.replace('/login?next=/duel'); return }
     if (id.nickname) setNickname(id.nickname)
     else setView('nickname')
@@ -64,21 +68,21 @@ export default function DuelPage() {
     setView('queued')
     const id = getIdentity()
     const start = setTimeout(() => {
-      let seed = 0
-      for (const ch of id.playerId) seed += ch.charCodeAt(0)
-      const opp = DEMO_PLAYERS[seed % DEMO_PLAYERS.length]
       const me = demoMe(id.playerId, nickname)
+      // a character from the cast steps in; the closer its rating to yours,
+      // the harder it plays
+      const opp = pickRival(me.elo)
       const engine = createDemoBattle({
         me,
         opponent: opp,
-        questionCount: 8,
+        questionCount: 7,
         onState: (s) => {
           setMatch(s)
           selectedRef.current = s.myOption
           setView(v => (v === 'result' || v === 'aborted' ? v : 'battle'))
           if (s.phase === 'reveal' && s.myPoints > 0) setToast({ id: Date.now(), text: `+${faNumber(s.myPoints)}` })
         },
-        onFinish: (p) => { setResult(p); setView('result'); setRematchSent(false) },
+        onFinish: (p) => { setResult({ ...p, me: { ...p.me, avatar: id.avatar || null } }); setView('result'); setRematchSent(false) },
       })
       demoRef.current = engine
       engine.start()
@@ -132,8 +136,10 @@ export default function DuelPage() {
     }
     const onMatched = () => { setView('battle'); try { sessionStorage.removeItem('duel_last_result') } catch {} }
     const onFinished = (p) => {
-      setResult(p)
-      try { sessionStorage.setItem('duel_last_result', JSON.stringify(p)) } catch {}
+      const id = getIdentity()
+      const withAvatars = { ...p, me: { ...p.me, avatar: p.me?.avatar || id?.avatar || null } }
+      setResult(withAvatars)
+      try { sessionStorage.setItem('duel_last_result', JSON.stringify(withAvatars)) } catch {}
       setView('result')
       setRematchSent(false)
     }
@@ -222,7 +228,7 @@ export default function DuelPage() {
       {demo && (
         <div className="demo-banner">
           <b>حالت نمایش بدون بک‌اند</b>
-          <span>حریف مصنوعی است و امتیازها ذخیره نمی‌شوند.</span>
+          <span>حریفت یکی از شخصیت‌های شاهنامه است؛ هرچه امتیازش بالاتر، سخت‌تر بازی می‌کند.</span>
         </div>
       )}
       {toast && <div className="pts-toast" key={toast.id}>{toast.text}</div>}
@@ -272,7 +278,7 @@ export default function DuelPage() {
         </div>
       )}
 
-      {view === 'battle' && match && <BattleView match={match} offsetRef={offsetRef} onAnswer={answer} />}
+      {view === 'battle' && match && <BattleView match={match} offsetRef={offsetRef} onAnswer={answer} myAvatar={myAvatar} />}
 
       {view === 'battle' && !match && (
         <div className="matchmaking">
@@ -313,16 +319,16 @@ export default function DuelPage() {
   )
 }
 
-function BattleView({ match, offsetRef, onAnswer }) {
+function BattleView({ match, offsetRef, onAnswer, myAvatar }) {
   const { phase, me, opponent, question, index, totalQuestions, phaseEndsAt } = match
   const showQuestion = phase === 'question' && question
   const isReveal = phase === 'reveal' && question
   return (
     <div className="fade-up">
-      <div className="row center"><span className="round-chip">دور {faDigits(index + 1)} از {faDigits(totalQuestions)}</span></div>
+      <div className="row center"><span className="round-chip">{khanLabel(index)} <i>از {faDigits(totalQuestions)}</i></span></div>
 
       <div className="battle-plaques">
-        <Plaque p={me} mine />
+        <Plaque p={me} mine avatarId={myAvatar} />
         <div className="vs-badge">VS</div>
         <Plaque p={opponent} />
       </div>
@@ -421,10 +427,10 @@ function OptionButton({ text, letter, onClick, disabled, selected, state, correc
   )
 }
 
-function Plaque({ p, mine }) {
+function Plaque({ p, mine, avatarId }) {
   return (
     <div className={`plaque ${p.connected === false ? 'offline' : ''}`}>
-      <div className={`avatar ${mine ? '' : 'gold'}`}>{(p.nickname || '؟').slice(0, 1)}</div>
+      <Avatar avatar={resolveAvatar(p.avatar || (mine ? avatarId : null), p.playerId)} size={46} className={mine ? '' : 'gold'} />
       <span className="nick">{p.nickname}</span>
       <span className="score">{faNumber(p.score)}</span>
       <span className="meta">

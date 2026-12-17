@@ -2,6 +2,7 @@
 // components/result-sheet.jsx — screen 3: the light result sheet (used by the duel page + design preview)
 import Link from 'next/link'
 import { faDigits, faNumber, formatDuration } from '@/lib/fa'
+import { resolveAvatar } from '@/lib/avatars'
 
 export function ResultSheet({
   me,
@@ -35,14 +36,10 @@ export function ResultSheet({
       <div className="res-sheet">
         <span className="res-kicker">{win ? 'نتیجهٔ نبرد' : 'کارنامهٔ نبرد'}</span>
 
-        <div className="res-art">
-          <img
-            className="res-art-img"
-            src={win ? '/art/hero-girl-gamer.webp' : '/art/hero-boy.webp'}
-            alt=""
-            width={win ? 760 : 501}
-            height={win ? 1013 : 719}
-          />
+        <div className="res-duel">
+          <Duelist side="me" player={me} tag={win ? 'برنده' : draw ? 'هم‌سنگ' : 'بازنده'} highlight={win} />
+          <span className={`res-vs ${win ? 'win' : draw ? 'draw' : ''}`}>VS</span>
+          <Duelist side="rival" player={opponent} tag={!win && !draw ? 'برنده' : draw ? 'هم‌سنگ' : 'بازنده'} highlight={!win && !draw} />
         </div>
 
         <h1 className="res-title">{title}</h1>
@@ -106,6 +103,20 @@ export function ResultSheet({
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+function Duelist({ player, tag, highlight, side }) {
+  const avatar = resolveAvatar(player?.avatar, player?.playerId)
+  return (
+    <div className={`res-duelist res-duelist--${side} ${highlight ? 'is-winner' : ''}`}>
+      <div className="res-duelist-frame">
+        <img src={avatar?.face} alt={player?.nickname || ''} width={126} height={126} />
+      </div>
+      <b className="res-duelist-name">{player?.nickname || 'پهلوانِ ناشناس'}</b>
+      <span className="res-duelist-score">{faNumber(player?.score ?? 0)}</span>
+      <span className={`res-duelist-tag ${highlight ? 'is-win' : ''}`}>{tag}</span>
     </div>
   )
 }

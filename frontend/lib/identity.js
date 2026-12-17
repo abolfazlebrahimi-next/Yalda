@@ -1,8 +1,22 @@
 'use client'
-// lib/identity.js — persistent lightweight identity (nickname only, no personal data)
+// lib/identity.js — persistent lightweight identity + onboarding profile
+//
+// Everything the player owns (device id, phone, name, avatar) lives in
+// localStorage. The id is what the server uses as a key, so signing out must
+// never throw it away — otherwise the Elo history of the device is lost.
 import { saveNickname as saveToServer } from './api'
 
 const KEY = 'shahnameh-baz.identity.v1'
+
+const EMPTY = {
+  playerId: '',
+  nickname: '',
+  firstName: '',
+  lastName: '',
+  phone: '',
+  avatar: '',
+  joinedAt: 0,
+}
 
 function makeId() {
   const hex = (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -11,29 +25,67 @@ function makeId() {
   return ('p' + hex).slice(0, 32)
 }
 
-export function getIdentity() {
-  if (typeof window === 'undefined') return { playerId: '', nickname: '' }
-  try {
-    const raw = window.localStorage.getItem(KEY)
-    if (raw) {
-      const id = JSON.parse(raw)
-      if (id && id.playerId) return id
-    }
-  } catch {}
-  const id = { playerId: makeId(), nickname: '' }
-  window.localStorage.setItem(KEY, JSON.stringify(id))
+function write(id) {
+  try { window.localStorage.setItem(KEY, JSON.stringify(id)) } catch {}
   return id
 }
 
+export function getIdentity() {
+  if (typeof window === 'undefined') return { ...EMPTY }
+  let id = null
+  try {
+    const raw = window.localStorage.getItem(KEY)
+    if (raw) id = JSON.parse(raw)
+  } catch {}
+  if (!id || !id.playerId) {
+    id = { ...EMPTY, playerId: makeId(), joinedAt: Date.now() }
+    write(id)
+  }
+  return { ...EMPTY, ...id }
+}
+
+/** merge any profile fields and persist them */
+export function saveProfile(patch = {}) {
+  const next = { ...getIdentity(), ...patch }
+  if (patch.firstName || patch.nickname) {
+    next.nickname = String((patch.nickname || patch.firstName || next.nickname) || '').trim().slice(0, 24)
+  }
+  if (!next.joinedAt) next.joinedAt = Date.now()
+  write(next)
+  if (next.nickname) saveToServer(next.playerId, next.nickname).catch(() => {})
+  return next
+}
+
 export function saveNickname(nickname) {
+  return saveProfile({ nickname })
+}
+
+export const fullName = id => [id?.firstName, id?.lastName].filter(Boolean).join(' ').trim()
+
+/** signed in = phone verified + a first name stored */
+export function isSignedIn(id = getIdentity()) {
+  return Boolean(id.phone && id.firstName)
+}
+
+/** keep the player id (server key + Elo) but forget the person */
+export function signOut() {
   const id = getIdentity()
-  id.nickname = String(nickname || '').trim().slice(0, 24)
-  window.localStorage.setItem(KEY, JSON.stringify(id))
-  // best-effort server sync (never blocks the game)
-  saveToServer(id.playerId, id.nickname).catch(() => {})
-  return id
+  write({
+    ...id,
+    firstName: '',
+    lastName: '',
+    phone: '',
+    nickname: '',
+    avatar: '',
+    signedOutAt: Date.now(),
+  })
 }
 
 export function clearIdentity() {
   if (typeof window !== 'undefined') window.localStorage.removeItem(KEY)
+}
+
+export const maskPhone = phone => {
+  const p = String(phone || '')
+  return p.length >= 11 ? `${p.slice(0, 4)}•••${p.slice(-3)}` : p
 }

@@ -1,7 +1,10 @@
 'use client'
 // components/light.jsx — shared chrome for the light, minimal red/green screens
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Spark } from './characters'
+import { getIdentity } from '@/lib/identity'
+import { resolveAvatar } from '@/lib/avatars'
 
 /* ------------------------------------------------------------------ icons */
 
@@ -65,16 +68,33 @@ const TABS = [
   { href: '/', label: 'خانه', Icon: HomeIcon, key: 'home' },
   { href: '/duel', label: 'نبرد', Icon: SwordsIconSmall, key: 'duel' },
   { href: '/family', label: 'خانواده', Icon: UsersIcon, key: 'family' },
-  { href: '/leaderboard', label: 'رتبه‌ها', Icon: TrophyIcon, key: 'board' },
+  { href: '/leaderboard', label: 'تالار', Icon: TrophyIcon, key: 'board' },
+  { href: '/profile', label: 'پروفایل', key: 'profile', avatar: true },
 ]
 
+/** character portrait in a tinted disc — used by the nav, profile and pickers */
+export function Avatar({ avatar, size = 40, className = '', style }) {
+  return (
+    <span
+      className={`av ${className}`}
+      style={{ width: size, height: size, background: avatar?.bg || '#F6F3EC', '--av-ring': avatar?.ring || 'var(--line-strong)', ...style }}
+    >
+      <img src={avatar?.face || avatar?.src || '/art/hero-boy.webp'} alt="" width={size} height={size} />
+    </span>
+  )
+}
+
 export function TabBar({ active = 'home' }) {
+  const [me, setMe] = useState(null)
+  useEffect(() => { setMe(getIdentity()) }, [])
+  const avatar = resolveAvatar(me?.avatar, me?.playerId)
+
   return (
     <nav className="lp-tabs" aria-label="ناوبری اصلی">
-      <div className="lp-tabs-inner">
-        {TABS.map(({ href, label, Icon, key }) => (
+      <div className="lp-tabs-inner lp-tabs-inner--5">
+        {TABS.map(({ href, label, Icon, key, avatar: isAvatar }) => (
           <Link key={key} href={href} className={`lp-tab ${active === key ? 'lp-tab--active' : ''}`}>
-            <Icon />
+            {isAvatar ? <Avatar avatar={avatar} size={22} className="av--nav" /> : <Icon />}
             <span>{label}</span>
           </Link>
         ))}

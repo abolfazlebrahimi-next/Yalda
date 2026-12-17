@@ -2,12 +2,13 @@
 // app/admin/page.jsx — lightweight admin: question bank editor + operational stats
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { TopBar } from '@/components/ui'
+import { } from '@/components/ui'
 import {
   adminGetQuestions, adminUpdateQuestion, adminCreateQuestion,
   adminDeleteQuestion, adminGetStats,
 } from '@/lib/api'
 import { faDigits, faNumber, CATEGORY_LIST, DIFFICULTY_LABELS } from '@/lib/fa'
+import { LightHead, TabBar } from '@/components/light'
 
 export default function AdminPage() {
   const [token, setToken] = useState('')
@@ -73,8 +74,8 @@ export default function AdminPage() {
 
   if (!authed) {
     return (
-      <main className="page">
-        <TopBar />
+      <main className="lt page">
+        <LightHead chip="پنل مدیریت" />
         <div className="card ornate mt-16">
           <h1 className="h-display h-gold" style={{ fontSize: 22 }}>پنل مدیر شاهنامه‌باز</h1>
           <p className="subtitle" style={{ fontSize: 13 }}>توکن مدیر (متغیر محیطی ADMIN_TOKEN) را وارد کن.</p>
@@ -92,7 +93,7 @@ export default function AdminPage() {
 
   return (
     <main className="page wide">
-      <TopBar />
+      <LightHead chip="پنل مدیریت" />
       <h1 className="h-display h-gold" style={{ fontSize: 22 }}>پنل مدیر</h1>
 
       <div className="tabs mt-12">
@@ -204,6 +205,8 @@ export default function AdminPage() {
       {creating && <QuestionModal q={blankQuestion()} onClose={() => setCreating(false)} onSave={saveCreate} title="افزودن سؤال تازه" />}
 
       <Link href="/" className="small muted row center mt-16">بازگشت به خانه</Link>
+    
+      <TabBar active="" />
     </main>
   )
 }

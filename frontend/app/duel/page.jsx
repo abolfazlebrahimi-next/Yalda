@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { getSocket, useSession } from '@/lib/socket'
-import { TopBar, CountdownRing, Confetti, NicknameGuard } from '@/components/ui'
+import { CountdownRing, Confetti, NicknameGuard } from '@/components/ui'
 import { WatermelonSlice, Star8, Crown, Trophy, SwordsIcon } from '@/components/art'
 import ShareCard from '@/components/ShareCard'
 import LeadForm from '@/components/LeadForm'
 import { ResultSheet } from '@/components/result-sheet'
-import { getIdentity } from '@/lib/identity'
+import { getIdentity, isSignedIn } from '@/lib/identity'
 import { faDigits, faNumber, heroTitle, formatDuration, DIFFICULTY_LABELS } from '@/lib/fa'
+import { LightHead, TabBar } from '@/components/light'
 
 const LETTERS = ['الف', 'ب', 'ج', 'د']
 const TIPS = [
@@ -37,12 +38,13 @@ export default function DuelPage() {
   const [queueHint, setQueueHint] = useState('')
   const selectedRef = useRef(null)
 
-  // load identity
+  // load identity — the duel needs a signed-in hero
   useEffect(() => {
     const id = getIdentity()
+    if (!isSignedIn(id)) { router.replace('/login?next=/duel'); return }
     if (id.nickname) setNickname(id.nickname)
     else setView('nickname')
-  }, [])
+  }, [router])
 
   // rotating tips while waiting
   useEffect(() => {
@@ -149,8 +151,8 @@ export default function DuelPage() {
 
   if (replaced) {
     return (
-      <main className="page">
-        <TopBar />
+      <main className="lt page">
+        <LightHead chip="میدان نبرد" />
         <div className="card ornate center-text mt-20">
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>از دستگاه یا تب دیگری وارد شده‌ای</h2>
           <p className="subtitle">هر قهرمان فقط در یک میدان می‌تواند باشد. این تب از بازی خارج شد.</p>
@@ -161,15 +163,15 @@ export default function DuelPage() {
   }
 
   return (
-    <main className="page">
-      <TopBar />
+    <main className="lt page">
+      <LightHead chip="میدان نبرد" />
       {toast && <div className="pts-toast" key={toast.id}>{toast.text}</div>}
 
       {view === 'loading' && (
         <div className="matchmaking">
           <div className="orbit">
             <div className="orbit-ring" />
-            <div className="pome"><WatermelonSlice size={110} /></div>
+            <img className="orbit-art" src="/art/hero-girl-gamer.webp" alt="" />
           </div>
           <p className="subtitle">در حال اتصال به میدان نبرد…</p>
         </div>
@@ -188,7 +190,7 @@ export default function DuelPage() {
         <div className="matchmaking">
           <div className="orbit">
             <div className="orbit-ring" />
-            <div className="pome"><WatermelonSlice size={120} /></div>
+            <img className="orbit-art" src="/art/hero-girl-gamer.webp" alt="" />
           </div>
           <h1 className="h-display h-gold" style={{ fontSize: 24 }}>در جست‌وجوی حریف شایسته…</h1>
           <p className="subtitle">{nickname} جان، شمشیرت را تیز کن؛ به‌محض پیدا شدن حریف واقعی، نبرد آغاز می‌شود.</p>
@@ -202,7 +204,7 @@ export default function DuelPage() {
 
       {view === 'timeout' && (
         <div className="card ornate center-text mt-20">
-          <WatermelonSlice size={80} />
+          <img className="case-art" src="/art/hero-boy.webp" alt="" />
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>هنوز حریفی نیامده</h2>
           <p className="subtitle">{queueHint || 'میدان کمی خلوت است؛ کمی بعد دوباره تلاش کن یا دوستانت را دعوت کن.'}</p>
           <div className="col mt-12">
@@ -216,14 +218,14 @@ export default function DuelPage() {
 
       {view === 'battle' && !match && (
         <div className="matchmaking">
-          <div className="orbit"><div className="orbit-ring" /><div className="pome"><WatermelonSlice size={110} /></div></div>
+          <div className="orbit"><div className="orbit-ring" /><img className="orbit-art" src="/art/hero-girl-gamer.webp" alt="" /></div>
           <p className="subtitle">حریف پیدا شد! در حال آماده‌سازی میدان…</p>
         </div>
       )}
 
       {view === 'aborted' && (
         <div className="card ornate center-text mt-20">
-          <SwordsIcon size={64} />
+          <img className="case-art" src="/art/hero-girl-question.webp" alt="" />
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>نبرد لغو شد</h2>
           <p className="subtitle">حریف میدان را ترک کرد و نبرد نیمه‌کاره ماند. هیچ امتیازی از تو کم نشد.</p>
           <div className="col mt-12">
@@ -247,6 +249,8 @@ export default function DuelPage() {
 
       <ShareCard open={shareOpen} onClose={() => setShareOpen(false)} payload={sharePayload} />
       {view === 'result' && result && <LeadForm nickname={result.me?.nickname || nickname} />}
+    
+      <TabBar active="duel" />
     </main>
   )
 }

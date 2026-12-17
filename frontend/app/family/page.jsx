@@ -4,15 +4,16 @@ import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { getSocket, useSession } from '@/lib/socket'
-import { TopBar, NicknameGuard } from '@/components/ui'
+import { NicknameGuard } from '@/components/ui'
 import { Lantern, DivanBook, SwordsIcon } from '@/components/art'
-import { getIdentity } from '@/lib/identity'
+import { getIdentity, isSignedIn } from '@/lib/identity'
 import { getRoomInfo } from '@/lib/api'
 import { normalizeFaCode } from '@/lib/fa'
+import { LightHead, TabBar } from '@/components/light'
 
 export default function FamilyPage() {
   return (
-    <Suspense fallback={<main className="page"><TopBar /><p className="subtitle center-text mt-20">در حال بارگذاری…</p></main>}>
+    <Suspense fallback={<main className="lt page"><LightHead chip="رقابت خانوادگی" /><p className="subtitle center-text mt-20">در حال بارگذاری…</p></main>}>
       <FamilyPageInner />
     </Suspense>
   )
@@ -30,8 +31,9 @@ function FamilyPageInner() {
 
   useEffect(() => {
     const id = getIdentity()
+    if (!isSignedIn(id)) { router.replace('/login?next=/family'); return }
     if (id.nickname) setNickname(id.nickname)
-  }, [])
+  }, [router])
 
   // invite link support: /family?code=XXXXXX -> preview the room
   useEffect(() => {
@@ -68,8 +70,8 @@ function FamilyPageInner() {
 
   if (replaced) {
     return (
-      <main className="page">
-        <TopBar />
+      <main className="lt page">
+        <LightHead chip="رقابت خانوادگی" />
         <div className="card ornate center-text mt-20">
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>از دستگاه یا تب دیگری وارد شده‌ای</h2>
           <p className="subtitle">هر قهرمان فقط در یک میدان می‌تواند باشد.</p>
@@ -80,8 +82,8 @@ function FamilyPageInner() {
 
   if (!nickname) {
     return (
-      <main className="page">
-        <TopBar />
+      <main className="lt page">
+        <LightHead chip="رقابت خانوادگی" />
         <NicknameGuard
           title="رقابت خانوادگی یلدا"
           description="اول لقب قهرمانی‌ات را انتخاب کن تا در اتاق خانواده دیده شوی."
@@ -93,13 +95,11 @@ function FamilyPageInner() {
   }
 
   return (
-    <main className="page">
-      <TopBar />
+    <main className="lt page">
+      <LightHead chip="رقابت خانوادگی" />
 
       <div className="row center" style={{ gap: 6, marginTop: 4 }}>
-        <Lantern size={30} />
         <h1 className="h-display h-gold" style={{ fontSize: 24 }}>رقابت خانوادگی</h1>
-        <Lantern size={30} />
       </div>
       <p className="subtitle">زیر چراغ یلدا، خانواده را به نبردِ دانایی دعوت کن. یک اتاق بساز یا با کد دعوت وارد شو.</p>
 
@@ -142,6 +142,8 @@ function FamilyPageInner() {
 
       {error && <p className="error-text">{error}</p>}
       <Link href="/" className="small muted row center mt-16">بازگشت به خانه</Link>
+    
+      <TabBar active="family" />
     </main>
   )
 }

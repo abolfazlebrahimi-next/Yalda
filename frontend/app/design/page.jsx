@@ -2,7 +2,8 @@
 // app/design/page.jsx — living style guide for the minimal red/green design
 import Link from 'next/link'
 import { BoyReading, GirlTrophy, GirlLaptop, KidAvatar, avatarVariant, Spark, CrownTiny, palette } from '@/components/characters'
-import { LightHead, TabBar, SectionHead } from '@/components/light'
+import { LightHead, TabBar, SectionHead, Avatar } from '@/components/light'
+import { PRESET_AVATARS, DEFAULT_AVATAR, avatarById } from '@/lib/avatars'
 import { ResultSheet } from '@/components/result-sheet'
 
 const SAMPLE = {
@@ -40,7 +41,7 @@ export default function DesignPage() {
         <div className="lm-title-row">
           <div>
             <h1>سیستم طراحی</h1>
-            <p>مینیمال، قرمز و سبز · برداری + تصویر</p>
+            <p>مینیمال، قرمز و سبز · فول‌اسکرین + تصویر</p>
           </div>
           <Link href="/" className="lm-icon-btn" aria-label="بازگشت">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
@@ -81,6 +82,45 @@ export default function DesignPage() {
                 <span>{label}</span>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* ready-made profiles */}
+        <section className="lp-section">
+          <SectionHead title="پروفایل‌های آماده" action="۶ چهره + پیش‌فرض" />
+          <div className="pf-grid">
+            {PRESET_AVATARS.map(a => (
+              <div className="pf-card" key={a.id} style={{ background: a.bg, '--ring': a.ring }}>
+                {a.id === DEFAULT_AVATAR && <span className="pf-badge">پیش‌فرض کلاسیک</span>}
+                <img src={a.src} alt={a.name} loading="lazy" />
+                <b>{a.name}</b>
+                <span>{a.motto}</span>
+              </div>
+            ))}
+          </div>
+          <div className="ds-avatars" style={{ marginTop: 10 }}>
+            <Avatar avatar={avatarById('champion')} size={38} />
+            <Avatar avatar={avatarById('thinker')} size={38} />
+            <Avatar avatar={avatarById('gamer')} size={38} />
+            <span className="ds-av-note">
+              <Spark size={14} /> آواتار ناوبری از پروفایل انتخاب‌شده می‌آید
+            </span>
+          </div>
+        </section>
+
+        {/* onboarding flow */}
+        <section className="lp-section">
+          <SectionHead title="ورود سه‌گامی" action="شماره → کد → نام" />
+          <div className="ds-flow">
+            <div className="ds-flow-step"><b>۱</b><span>شمارهٔ موبایل</span><i>۰۹…</i></div>
+            <div className="ds-flow-arrow">→</div>
+            <div className="ds-flow-step"><b>۲</b><span>کد پنج‌رقمی</span><i>پیامک</i></div>
+            <div className="ds-flow-arrow">→</div>
+            <div className="ds-flow-step"><b>۳</b><span>نام و نام خانوادگی</span><i>+ چهره</i></div>
+          </div>
+          <div className="lp-actions" style={{ marginTop: 10 }}>
+            <Link href="/login" className="lp-btn lp-btn--red lp-btn--full">صفحهٔ ورود</Link>
+            <Link href="/profile" className="lp-btn lp-btn--outline lp-btn--full">صفحهٔ پروفایل</Link>
           </div>
         </section>
 

@@ -5,11 +5,12 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import QRCode from 'qrcode'
 import { getSocket, useSession } from '@/lib/socket'
-import { TopBar, CountdownRing, Confetti, NicknameGuard, OrnamentDivider } from '@/components/ui'
+import { CountdownRing, Confetti, NicknameGuard, OrnamentDivider } from '@/components/ui'
 import { WatermelonSlice, Star8, Crown, Lantern } from '@/components/art'
 import ShareCard from '@/components/ShareCard'
 import { getIdentity } from '@/lib/identity'
 import { faDigits, faNumber, normalizeFaCode, DIFFICULTY_LABELS } from '@/lib/fa'
+import { LightHead, TabBar } from '@/components/light'
 
 const LETTERS = ['الف', 'ب', 'ج', 'د']
 
@@ -110,8 +111,8 @@ export default function FamilyRoomPage() {
 
   if (replaced) {
     return (
-      <main className="page">
-        <TopBar />
+      <main className="lt page">
+        <LightHead chip="اتاق خانوادگی" />
         <div className="card ornate center-text mt-20">
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>از دستگاه یا تب دیگری وارد شده‌ای</h2>
         </div>
@@ -121,8 +122,8 @@ export default function FamilyRoomPage() {
 
   if (!nickname) {
     return (
-      <main className="page">
-        <TopBar />
+      <main className="lt page">
+        <LightHead chip="اتاق خانوادگی" />
         <NicknameGuard
           title={`اتاق خانوادگی ${code}`}
           description="لقب قهرمانی‌ات را بنویس تا در اتاق دیده شوی."
@@ -135,8 +136,8 @@ export default function FamilyRoomPage() {
 
   if (joinState === 'failed') {
     return (
-      <main className="page">
-        <TopBar />
+      <main className="lt page">
+        <LightHead chip="اتاق خانوادگی" />
         <div className="card ornate center-text mt-20">
           <WatermelonSlice size={72} />
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>اتاق در دسترس نیست</h2>
@@ -149,8 +150,8 @@ export default function FamilyRoomPage() {
 
   if (!room) {
     return (
-      <main className="page">
-        <TopBar />
+      <main className="lt page">
+        <LightHead chip="اتاق خانوادگی" />
         <div className="matchmaking">
           <div className="orbit"><div className="orbit-ring" /><div className="pome"><WatermelonSlice size={110} /></div></div>
           <p className="subtitle">در حال ورود به اتاق {code}…</p>
@@ -165,8 +166,8 @@ export default function FamilyRoomPage() {
   const inviteLink = typeof window !== 'undefined' ? `${window.location.origin}/family?code=${room.code}` : ''
 
   return (
-    <main className="page">
-      <TopBar />
+    <main className="lt page">
+      <LightHead chip="اتاق خانوادگی" />
       {toast && <div className="pts-toast" key={toast.id}>{toast.text}</div>}
 
       {room.status === 'lobby' && (
@@ -240,6 +241,8 @@ export default function FamilyRoomPage() {
           url: inviteLink,
         }}
       />
+    
+      <TabBar active="family" />
     </main>
   )
 }

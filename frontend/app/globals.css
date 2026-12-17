@@ -732,3 +732,7 @@ a { color: var(--gold-soft); text-decoration: none; }
   .page { padding-top: 22px; }
   .options { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- onboarding screen: keep the light card clean ---------- */
+body:has(main.intro) .snowfall { display: none; }
+body:has(main.intro) .app-footer { display: none; }

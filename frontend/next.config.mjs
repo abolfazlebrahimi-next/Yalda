@@ -18,6 +18,11 @@ const nextConfig = {
   skipTrailingSlashRedirect: true,
   productionBrowserSourceMaps: false,
 
+  // `next build` (CI / verification) writes to a separate dir so it can never
+  // clobber the running dev server's .next/dev state — that used to leave the
+  // preview serving HTML whose CSS chunks 404'd.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+
   // the dev server is often opened through a preview/proxy host (e2b preview, tunnel…)
   // don't drop generated AGENTS.md files into the repo on every `next dev`
   agentRules: false,

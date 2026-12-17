@@ -24,22 +24,20 @@ export default function LandingPage() {
       {/* ---------------- full-bleed collage hero ---------------- */}
       <section className="collage collage--bleed" aria-label="حالت‌های بازی">
         <div className="tile tile--hero">
-          <p className="words">
-            بازی کن
-            <br />
-            ببر
-            <br />
-            یاد بگیر
-          </p>
           <img className="art art--boy" src="/art/hero-boy.webp" alt="" width="501" height="719" />
           <span className="fun-pill"><i>★</i> بازی‌های جذاب</span>
         </div>
 
         <div className="stack">
-          <div className="tile tile--friends">
+          <a
+            className="tile tile--friends tile--link"
+            href="https://luko.ir"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="چالش با دوستان"
+          >
             <img className="art art--friends" src="/art/hero-girl-question.webp" alt="" width="587" height="736" />
-            <span className="tile-strip">چالش با دوستان، همین حالا</span>
-          </div>
+          </a>
           <div className="tile tile--trophy">
             <img className="art art--trophy" src="/art/hero-girl-trophy.webp" alt="" width="553" height="738" />
           </div>

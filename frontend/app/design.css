@@ -823,7 +823,7 @@ body:has(.lp) ::selection { background: var(--brand-green); color: #fff; }
   grid-template-columns: 1.06fr 0.94fr;
   grid-template-rows: 1fr;
   gap: 7px;
-  height: clamp(292px, 43vh, 344px);
+  height: clamp(268px, 40vh, 316px);
 }
 
 .collage-dot {
@@ -926,8 +926,13 @@ body:has(.lp) ::selection { background: var(--brand-green); color: #fff; }
 }
 
 .art--trophy {
-  height: 82%;
+  height: 100%;
   width: 100%;
+}
+
+/* no drop-shadow on the amber tile — it read as a halo under the artwork */
+.tile--trophy .art {
+  filter: none;
 }
 
 /* floating “fun games” pill */
@@ -1077,7 +1082,7 @@ body:has(.lp) ::selection { background: var(--brand-green); color: #fff; }
 @media (max-width: 360px) {
   .words { font-size: 19px; }
   .intro-title { font-size: 19px; }
-  .collage { height: clamp(262px, 40vh, 300px); }
+  .collage { height: clamp(248px, 38vh, 288px); }
 }
 
 /* result sheet artwork (raster cast) */

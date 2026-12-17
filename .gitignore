@@ -42,3 +42,6 @@ coverage/
 # local previews (not shipped)
 .arena-preview/
 .next-build/
+
+# local design previews
+.preview/

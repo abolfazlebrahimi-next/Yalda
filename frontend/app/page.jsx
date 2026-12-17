@@ -17,7 +17,7 @@ export default function LandingPage() {
   const avatar = resolveAvatar(me?.avatar, me?.playerId)
   const label = fullName(me) || me?.nickname || ''
 
-  const go = path => router.push(signedIn ? path : '/login')
+  const go = path => router.push(signedIn ? path : `/login?next=${path}`)
 
   return (
     <main className="home">

@@ -936,3 +936,45 @@ body:has(.pf-page) .app-footer { display: none; }
 .ds-flow-step span { font-size: 9.5px; font-weight: 800; color: var(--ink-900); }
 .ds-flow-step i { font-style: normal; font-size: 8px; color: var(--ink-300); }
 .ds-flow-arrow { color: var(--ink-300); font-size: 12px; }
+
+/* ---------------------------------------------------------------- 6. misc arena bits */
+
+.lt .rank-row {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink-900);
+}
+.lt .rank-row.me { border-color: rgba(196, 48, 63, 0.4); background: #fdf7f7; }
+.lt .rank-row .pos,
+.lt .rank-row .nm,
+.lt .rank-row .sc { color: var(--ink-900); }
+.lt .rank-row.pos-1 .pos {
+  background: var(--brand-red);
+  color: #fff;
+}
+.lt .participants > * {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+.lt .answered-dot { background: var(--line-strong); }
+.lt .answered-dot.on { background: var(--brand-green); }
+.lt .letter {
+  background: var(--paper);
+  color: var(--ink-500);
+  border: 1px solid var(--line);
+}
+.lt .bar {
+  background: linear-gradient(180deg, #f3c273, var(--brand-amber));
+  border: 1px solid rgba(233, 169, 60, 0.5);
+  box-shadow: none;
+}
+.lt .podium-face .podium-avatar { background: var(--paper-deep); }
+.lt .crown { filter: none; color: var(--brand-amber); }
+.lt .actions-grid { gap: 8px; }
+.lt .actions-grid .btn { font-size: 12.5px; min-height: 46px; }
+.lt .modal .input { margin-top: 8px; }
+.lt .modal .field { margin-top: 10px; }
+.lt .field-label { color: var(--ink-500) !important; }

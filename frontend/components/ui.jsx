@@ -11,7 +11,7 @@ export function TopBar({ wide = false }) {
       <a href="/" className="row" style={{ gap: 10 }}>
         <YaldaLogo size={40} />
         <div className="col" style={{ gap: 0 }}>
-          <b style={{ fontSize: 15.5, fontWeight: 900, color: 'var(--gold-soft)' }}>شاهنامه‌باز</b>
+          <b style={{ fontSize: 15.5, fontWeight: 900, color: 'var(--gold-soft)' }}>هفت‌خوان یلدا</b>
           <span className="small muted" style={{ fontSize: 10.5 }}>نبرد قهرمانان</span>
         </div>
       </a>

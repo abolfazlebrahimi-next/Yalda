@@ -46,7 +46,6 @@ export default function LandingPage() {
             aria-label="چالش با دوستان"
           >
             <img className="art art--friends" src="/art/hero-girl-question.webp" alt="" width="1000" height="1000" />
-            <img className="tile-brand" src="/art/luko.webp" alt="لوکو" width={26} height={26} />
           </a>
           <button
             type="button"

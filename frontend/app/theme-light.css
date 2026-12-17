@@ -1749,21 +1749,6 @@ body:has(.home) .snowfall { display: block; }
   gap: 4px;
 }
 
-/* partner logo on the green tile (the tile itself links to luko.ir) */
-.tile-brand {
-  position: absolute;
-  top: 10px;
-  inset-inline-start: 10px;
-  width: 40px;
-  height: 26px;
-  object-fit: contain;
-  padding: 3px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 4px 10px rgba(20, 96, 60, 0.22);
-  z-index: 3;
-}
-
 /* login: partner logo beside the step counter */
 .auth-side {
   display: inline-flex;

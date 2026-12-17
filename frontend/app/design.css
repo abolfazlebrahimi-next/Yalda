@@ -77,7 +77,7 @@
 
 /* the app's simple logo mark (no letter tile any more) */
 .lm-logo {
-  width: 52px;
+  width: 64px;
   height: 34px;
   object-fit: contain;
   display: block;
@@ -1232,6 +1232,6 @@ body:has(.lp) ::selection { background: var(--brand-green); color: #fff; }
 }
 
 .lm-logo--sm {
-  width: 42px;
-  height: 24px;
+  width: 52px;
+  height: 28px;
 }

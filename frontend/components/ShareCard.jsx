@@ -54,7 +54,7 @@ async function drawCard(payload) {
   g.addColorStop(0, '#F8E2B0'); g.addColorStop(0.6, '#E7B85B'); g.addColorStop(1, '#C9963F')
   ctx.fillStyle = g
   ctx.font = '900 96px Vazirmatn'
-  ctx.fillText('شاهنامه‌باز', W / 2, 350)
+  ctx.fillText('هفت‌خوان یلدا', W / 2, 350)
 
   ctx.font = '700 40px Vazirmatn'
   ctx.fillStyle = 'rgba(255,243,222,0.75)'
@@ -85,7 +85,7 @@ async function drawCard(payload) {
       ctx.fillText(`کارت میزبان: ${payload.nickname}`, W / 2, y)
     }
   } else {
-    ctx.fillText(`من در نبرد شاهنامه‌باز شرکت کردم!`, W / 2, y)
+    ctx.fillText(`من در نبرد هفت‌خوان یلدا شرکت کردم!`, W / 2, y)
     y += 110
     // title chip
     ctx.fillStyle = 'rgba(231,184,91,0.14)'
@@ -125,7 +125,7 @@ async function drawCard(payload) {
   ctx.fillStyle = '#E7B85B'
   ctx.font = '900 56px Vazirmatn'
   ctx.font = '900 52px Vazirmatn'
-  ctx.fillText('شاهنامه‌باز', W / 2, 1745)
+  ctx.fillText('هفت‌خوان یلدا', W / 2, 1745)
   ctx.fillStyle = 'rgba(255,243,222,0.75)'
   ctx.font = '700 38px Vazirmatn'
   ctx.fillText('بازی. یادگیری. رشد', W / 2, 1800)
@@ -247,7 +247,7 @@ export default function ShareCard({ open, onClose, payload }) {
           <button className="btn btn-ghost btn-sm" onClick={onClose}>بستن</button>
         </div>
         {busy && <p className="hint center-text">در حال آماده‌سازی کارت…</p>}
-        {imgUrl && <img className="share-img" src={imgUrl} alt="کارت نتیجه شاهنامه‌باز" />}
+        {imgUrl && <img className="share-img" src={imgUrl} alt="کارت نتیجه هفت‌خوان یلدا" />}
         <div className="col mt-12">
           <button className="btn btn-gold btn-block" onClick={shareNative} disabled={busy}>اشتراک‌گذاری نتیجه</button>
           <div className="row" style={{ gap: 8 }}>

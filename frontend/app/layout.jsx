@@ -4,9 +4,9 @@ import './theme-light.css'
 import { Snowfall } from '@/components/art'
 
 export const metadata = {
-  title: 'شاهنامه‌باز | نبرد قهرمانان — شب یلدا',
-  description: 'بازی چندنفره آنلاین شاهنامه برای شب یلدا؛ نبرد تن‌به‌تن و رقابت خانوادگی با پرسش‌های حماسی شاهنامه | بازی. یادگیری. رشد',
-  applicationName: 'شاهنامه‌باز',
+  title: 'هفت‌خوان یلدا | نبرد قهرمانان — شب یلدا',
+  description: 'هفت‌خوان یلدا؛ بازی چندنفره آنلاین شاهنامه برای شب یلدا؛ نبرد تن‌به‌تن و رقابت خانوادگی با پرسش‌های حماسی شاهنامه | بازی. یادگیری. رشد',
+  applicationName: 'هفت‌خوان یلدا',
   // the tab icon is the real brand mark: app/icon.png + app/apple-icon.png
 }
 

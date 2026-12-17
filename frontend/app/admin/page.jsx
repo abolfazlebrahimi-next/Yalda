@@ -78,7 +78,7 @@ export default function AdminPage() {
       <main className="lt page">
         <LightHead chip="پنل مدیریت" />
         <div className="card ornate mt-16">
-          <h1 className="h-display h-gold" style={{ fontSize: 22 }}>پنل مدیر شاهنامه‌باز</h1>
+          <h1 className="h-display h-gold" style={{ fontSize: 22 }}>پنل مدیر هفت‌خوان یلدا</h1>
           <p className="subtitle" style={{ fontSize: 13 }}>توکن مدیر (متغیر محیطی ADMIN_TOKEN) را وارد کن.</p>
           <input
             className="input mt-12" type="password" placeholder="ADMIN_TOKEN"

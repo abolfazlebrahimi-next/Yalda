@@ -3,13 +3,14 @@
 //
 // Each preset pairs one rendered character with a tint + a motto, so the same
 // six options can dress the login screen, the profile picker and the leaderboard.
+// Order matters: 1 رستم · 2 سهراب · 3 فرانک · 4 شهرناز · 5 ضحاک · 6 کاوهٔ آهنگر
 
 export const PRESET_AVATARS = [
   {
     id: 'thinker',
     face: '/art/av-thinker.webp',
-    name: 'پهلوانِ پرسش',
-    motto: 'هفت‌خوان دانش؟',
+    name: 'رستم',
+    motto: 'پهلوانِ هفت‌خوان',
     src: '/art/hero-boy.webp',
     bg: '#FBE9EA',
     ring: '#C4303F',
@@ -18,8 +19,8 @@ export const PRESET_AVATARS = [
   {
     id: 'friend',
     face: '/art/av-friend.webp',
-    name: 'کتاب‌خوانِ کوچک',
-    motto: 'هر ورق، یک میدان',
+    name: 'سهراب',
+    motto: 'جوانِ جویای نام',
     src: '/art/hero-girl-question.webp',
     bg: '#E4F1E9',
     ring: '#1E7A4F',
@@ -28,8 +29,8 @@ export const PRESET_AVATARS = [
   {
     id: 'champion',
     face: '/art/av-champion.webp',
-    name: 'بانوی یلدا',
-    motto: 'شب یلدا، شبِ ما',
+    name: 'فرانک',
+    motto: 'مهرِ مادر',
     src: '/art/hero-girl-trophy.webp',
     bg: '#FBF1DF',
     ring: '#E9A93C',
@@ -38,8 +39,8 @@ export const PRESET_AVATARS = [
   {
     id: 'scholar',
     face: '/art/av-scholar.webp',
-    name: 'بانوی دانش',
-    motto: 'دانش، تاجِ سر است',
+    name: 'شهرناز',
+    motto: 'بانوی کتاب',
     src: '/art/hero-boy-book.webp',
     bg: '#EAF0FB',
     ring: '#3B5B9A',
@@ -48,8 +49,8 @@ export const PRESET_AVATARS = [
   {
     id: 'gamer',
     face: '/art/av-gamer.webp',
-    name: 'شاهِ پیروز',
-    motto: 'تاج از آنِ ماست',
+    name: 'ضحاک',
+    motto: 'شاهِ اژدها',
     src: '/art/hero-girl-gamer.webp',
     bg: '#F2E9FB',
     ring: '#6E4AA8',
@@ -58,8 +59,8 @@ export const PRESET_AVATARS = [
   {
     id: 'yalda',
     face: '/art/av-yalda.webp',
-    name: 'آهنگرِ پهلوان',
-    motto: 'با دست‌های خودم می‌سازم',
+    name: 'کاوهٔ آهنگر',
+    motto: 'درفشِ آزادی',
     src: '/art/hero-boy-lantern.webp',
     bg: '#FDEDE6',
     ring: '#C4303F',

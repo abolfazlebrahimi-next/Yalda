@@ -1,5 +1,5 @@
 'use client'
-// app/login/page.jsx — سه‌گام ورود: شمارهٔ موبایل → کد پیامکی → نام و نام خانوادگی
+// app/login/page.jsx — سه‌گام ورود: شمارهٔ موبایل → کد چهاررقمی → نام
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -9,16 +9,17 @@ import { PRESET_AVATARS, resolveAvatar } from '@/lib/avatars'
 import { Avatar } from '@/components/light'
 import { faDigits } from '@/lib/fa'
 
-const STEPS = ['شماره', 'کد تأیید', 'نام و نام خانوادگی']
+const STEPS = ['شماره', 'کد تأیید', 'نام']
+const CODE_LEN = 4
 
 export default function LoginPage() {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [phone, setPhone] = useState('')
-  const [code, setCode] = useState('')
+  const [digits, setDigits] = useState(['', '', '', ''])
+  const code = digits.join('')
   const [demoCode, setDemoCode] = useState('')
   const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
   const [avatarId, setAvatarId] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -27,7 +28,7 @@ export default function LoginPage() {
   const [next, setNext] = useState('/profile')
 
   const phoneRef = useRef(null)
-  const codeRef = useRef(null)
+  const codeRefs = useRef([])
   const firstRef = useRef(null)
 
   useEffect(() => {
@@ -38,8 +39,7 @@ export default function LoginPage() {
     const id = getIdentity()
     setMe(id)
     setPhone(id.phone || '')
-    setFirstName(id.firstName || '')
-    setLastName(id.lastName || '')
+    setFirstName(id.firstName || id.nickname || '')
     setAvatarId(id.avatar || '')
   }, [])
 
@@ -52,9 +52,45 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (step === 0) setTimeout(() => phoneRef.current?.focus(), 260)
-    if (step === 1) setTimeout(() => codeRef.current?.focus(), 280)
+    if (step === 1) setTimeout(() => codeRefs.current[0]?.focus(), 280)
     if (step === 2) setTimeout(() => firstRef.current?.focus(), 280)
   }, [step])
+
+  /* one box per digit: type, auto-advance, paste the whole code, backspace walks back */
+  const focusBox = i => codeRefs.current[i]?.focus()
+
+  const writeDigits = (i, raw) => {
+    const clean = normalizeCode(raw)
+    const next = [...digits]
+    if (!clean) {
+      next[i] = ''
+      setDigits(next)
+      return
+    }
+    if (clean.length > 1) {
+      for (let k = 0; k < clean.length && i + k < CODE_LEN; k++) next[i + k] = clean[k]
+      setDigits(next)
+      focusBox(Math.min(CODE_LEN - 1, i + clean.length))
+      return
+    }
+    next[i] = clean
+    setDigits(next)
+    if (i < CODE_LEN - 1) focusBox(i + 1)
+  }
+
+  const boxKeys = (i, e) => {
+    if (e.key === 'Backspace') {
+      e.preventDefault()
+      const next = [...digits]
+      if (next[i]) next[i] = ''
+      else if (i > 0) { next[i - 1] = ''; focusBox(i - 1) }
+      setDigits(next)
+      return
+    }
+    if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); focusBox(i - 1) }
+    if (e.key === 'ArrowRight' && i < CODE_LEN - 1) { e.preventDefault(); focusBox(i + 1) }
+    if (e.key === 'Enter') confirmCode()
+  }
 
   const sendCode = () => {
     setError('')
@@ -70,7 +106,7 @@ export default function LoginPage() {
     setPhone(p)
     setDemoCode(res.code)
     setRetryIn(otpRetryIn(p) || 20)
-    setCode('')
+    setDigits(['', '', '', ''])
     setStep(1)
   }
 
@@ -84,11 +120,10 @@ export default function LoginPage() {
   const finish = () => {
     setError('')
     if (firstName.trim().length < 2) { setError('نام را کامل بنویس.'); return }
-    if (lastName.trim().length < 2) { setError('نام خانوادگی را کامل بنویس.'); return }
     const preset = resolveAvatar(avatarId, me?.playerId)
     saveProfile({
       firstName: firstName.trim(),
-      lastName: lastName.trim(),
+      lastName: '',
       nickname: firstName.trim(),
       phone: normalizePhone(phone),
       avatar: preset.id,
@@ -117,9 +152,16 @@ export default function LoginPage() {
         <span className="auth-step">مرحله {faDigits(step + 1)} از ۳</span>
       </header>
 
-      <div className="auth-art">
-        <span className="auth-art-glow" style={{ background: activeAvatar.bg }} />
-        <img src={activeAvatar.src} alt="" />
+      <div className="auth-art" aria-hidden="true">
+        {PRESET_AVATARS.slice(0, 3).map((a, i) => (
+          <span
+            key={a.id}
+            className={`auth-art-face ${i === 1 ? 'is-mid' : ''}`}
+            style={{ '--t': `${i * 90}ms`, '--ring': a.ring, '--tint': a.bg }}
+          >
+            <img src={a.face} alt="" />
+          </span>
+        ))}
       </div>
 
       {signedIn && step === 0 && (
@@ -136,7 +178,7 @@ export default function LoginPage() {
       {step === 0 && (
         <>
           <h1 className="auth-title">ورود با شمارهٔ موبایل</h1>
-          <p className="auth-sub">شماره‌ات را بنویس؛ یک کد پنج‌رقمی برایت می‌فرستیم. بدون رمز عبور، بدون ایمیل.</p>
+          <p className="auth-sub">شماره‌ات را بنویس؛ یک کد چهاررقمی برایت می‌فرستیم. بدون رمز عبور، بدون ایمیل.</p>
 
           <label className="auth-field">
             <span>شمارهٔ موبایل</span>
@@ -168,7 +210,7 @@ export default function LoginPage() {
         <>
           <h1 className="auth-title">کد پیامک‌شده را بزن</h1>
           <p className="auth-sub">
-            کد پنج‌رقمی به شمارهٔ <b dir="ltr">{faDigits(phone)}</b> فرستاده شد.
+            کد چهاررقمی به شمارهٔ <b dir="ltr">{faDigits(phone)}</b> فرستاده شد.
           </p>
 
           <div className="auth-demo">
@@ -177,21 +219,26 @@ export default function LoginPage() {
             <i>در نسخهٔ نهایی این کد از طریق پیامک می‌آید</i>
           </div>
 
-          <label className="auth-field">
+          <div className="auth-field">
             <span>کد تأیید</span>
-            <div className={`auth-input auth-input--code ${error ? 'is-error' : ''}`}>
-              <input
-                ref={codeRef}
-                dir="ltr"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder="— — — — —"
-                value={code}
-                onChange={e => setCode(normalizeCode(e.target.value))}
-                onKeyDown={e => { if (e.key === 'Enter') confirmCode() }}
-              />
+            <div className={`code-boxes ${error ? 'is-error' : ''}`} dir="ltr">
+              {Array.from({ length: CODE_LEN }).map((_, i) => (
+                <input
+                  key={i}
+                  ref={el => { codeRefs.current[i] = el }}
+                  className="code-box"
+                  dir="ltr"
+                  inputMode="numeric"
+                  autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                  aria-label={`رقم ${faDigits(i + 1)}`}
+                  value={digits[i]}
+                  onChange={e => writeDigits(i, e.target.value)}
+                  onKeyDown={e => boxKeys(i, e)}
+                  onFocus={e => e.target.select()}
+                />
+              ))}
             </div>
-          </label>
+          </div>
 
           {error && <p className="auth-error">{error}</p>}
 
@@ -211,7 +258,7 @@ export default function LoginPage() {
               disabled={retryIn > 0}
               onClick={() => {
                 const res = startOtp(phone)
-                if (res.ok) { setDemoCode(res.code); setRetryIn(20); setCode(''); setError('') }
+                if (res.ok) { setDemoCode(res.code); setRetryIn(20); setDigits(['', '', '', '']); setError('') }
               }}
             >
               {retryIn > 0 ? `ارسال دوباره در ${faDigits(retryIn)}` : 'ارسال دوباره'}
@@ -225,32 +272,19 @@ export default function LoginPage() {
           <h1 className="auth-title">خوش آمدی، پهلوان</h1>
           <p className="auth-sub">نامت را بنویس تا در تالار قهرمانان با همین نام دیده شوی.</p>
 
-          <div className="auth-names">
-            <label className="auth-field">
-              <span>نام</span>
-              <div className={`auth-input ${error ? 'is-error' : ''}`}>
-                <input
-                  ref={firstRef}
-                  placeholder="مثلاً رستم"
-                  value={firstName}
-                  maxLength={20}
-                  onChange={e => setFirstName(e.target.value)}
-                />
-              </div>
-            </label>
-            <label className="auth-field">
-              <span>نام خانوادگی</span>
-              <div className="auth-input">
-                <input
-                  placeholder="مثلاً دستان"
-                  value={lastName}
-                  maxLength={20}
-                  onChange={e => setLastName(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') finish() }}
-                />
-              </div>
-            </label>
-          </div>
+          <label className="auth-field">
+            <span>نام</span>
+            <div className={`auth-input ${error ? 'is-error' : ''}`}>
+              <input
+                ref={firstRef}
+                placeholder="مثلاً رستم"
+                value={firstName}
+                maxLength={20}
+                onChange={e => setFirstName(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') finish() }}
+              />
+            </div>
+          </label>
 
           <div className="auth-picker">
             <span className="auth-picker-label">یک چهره انتخاب کن</span>

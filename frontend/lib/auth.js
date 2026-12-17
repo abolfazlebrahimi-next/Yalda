@@ -33,7 +33,7 @@ export const normalizeCode = value =>
     .replace(/[۰-۹]/g, d => String(FA_DIGITS.indexOf(d)))
     .replace(/[٠-٩]/g, d => String(AR_DIGITS.indexOf(d)))
     .replace(/[^\d]/g, '')
-    .slice(0, 5)
+    .slice(0, 4)
 
 function read() {
   try {
@@ -51,9 +51,9 @@ function randomCode() {
   if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
     const buf = new Uint32Array(1)
     crypto.getRandomValues(buf)
-    return String(10000 + (buf[0] % 90000))
+    return String(1000 + (buf[0] % 9000))
   }
-  return String(Math.floor(10000 + Math.random() * 90000))
+  return String(Math.floor(1000 + Math.random() * 9000))
 }
 
 /**

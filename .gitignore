@@ -38,3 +38,6 @@ frontend/AGENTS.md
 coverage/
 .eslintcache
 .zcode-site/stage/
+
+# local previews (not shipped)
+.arena-preview/

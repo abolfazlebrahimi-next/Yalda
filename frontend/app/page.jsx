@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation'
 import { getIdentity, isSignedIn, fullName } from '@/lib/identity'
 import { resolveAvatar } from '@/lib/avatars'
 import { TabBar, Avatar } from '@/components/light'
+import SocialSheet from '@/components/social-sheet'
 
 export default function LandingPage() {
   const router = useRouter()
   const [me, setMe] = useState(null)
+  const [social, setSocial] = useState(false)
 
   useEffect(() => { setMe(getIdentity()) }, [])
 
@@ -38,9 +40,14 @@ export default function LandingPage() {
           >
             <img className="art art--friends" src="/art/hero-girl-question.webp" alt="" width="587" height="736" />
           </a>
-          <div className="tile tile--trophy">
+          <button
+            type="button"
+            className="tile tile--trophy tile--btn"
+            onClick={() => setSocial(true)}
+            aria-label="ما را در شبکه‌های اجتماعی دنبال کنید"
+          >
             <img className="art art--trophy" src="/art/hero-girl-trophy.webp" alt="" width="553" height="738" />
-          </div>
+          </button>
         </div>
 
         {/* floating brand + account row */}
@@ -80,6 +87,8 @@ export default function LandingPage() {
         </div>
 
       </div>
+
+      <SocialSheet open={social} onClose={() => setSocial(false)} />
 
       <TabBar active="home" />
     </main>

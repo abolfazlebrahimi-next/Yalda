@@ -1332,9 +1332,10 @@ body:has(.pf-page) .app-footer { display: none; }
 }
 
 .tile--hero { --fade: rgba(163, 32, 48, 0.92); }
-.tile--friends { --fade: rgba(220, 236, 226, 0.97); }
-.tile--trophy { --fade: rgba(248, 232, 198, 0.97); }
-.tile--friends::after, .tile--trophy::after { height: 18%; }
+.tile--friends { --fade: rgba(18, 82, 52, 0.94); }
+/* amber tile: the fade matches the tile's own bottom colour, so there is no halo/band under the art */
+.tile--trophy { --fade: rgba(209, 143, 40, 0.96); }
+.tile--trophy::after { height: 17%; }
 
 /* make sure the labels/pill stay above the fade */
 .words { position: relative; z-index: 3; }

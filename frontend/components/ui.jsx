@@ -16,7 +16,6 @@ export function TopBar({ wide = false }) {
         </div>
       </a>
       <div className="brand-chip">
-        <span className="luko">لوکو</span>
         <span style={{ opacity: 0.75 }}>بازی. یادگیری. رشد</span>
       </div>
     </div>

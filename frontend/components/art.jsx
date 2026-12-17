@@ -1,6 +1,7 @@
 'use client'
 // components/art.jsx — hand-crafted SVG art: pomegranates, watermelon, lanterns, ornaments
 // (inline SVG keeps the payload tiny for Iranian mobile networks)
+import { usePathname } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
 
 const GOLD = '#E7B85B'
@@ -201,17 +202,21 @@ export function Trophy({ size = 56 }) {
 
 export function Snowfall() {
   const [flakes, setFlakes] = useState([])
+  // the landing screen gets a proper snowstorm, the rest a light dusting
+  const pathname = usePathname()
+  const count = pathname === '/' ? 90 : 24
+
   useEffect(() => {
-    setFlakes(Array.from({ length: 26 }, (_, i) => ({
+    setFlakes(Array.from({ length: count }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
-      size: 2.5 + Math.random() * 5,
+      size: 3 + Math.random() * 6,
       duration: 10 + Math.random() * 14,
       delay: -Math.random() * 24,
       drift: (Math.random() - 0.5) * 90,
-      opacity: 0.18 + Math.random() * 0.4,
+      opacity: 0.22 + Math.random() * 0.55,
     })))
-  }, [])
+  }, [count])
   return (
     <div className="snowfall" aria-hidden="true">
       {flakes.map(f => (

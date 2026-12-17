@@ -229,9 +229,8 @@ export default function DuelPage() {
 
       {view === 'loading' && (
         <div className="matchmaking">
-          <div className="orbit">
-            <div className="orbit-ring" />
-            <img className="orbit-art" src="/art/hero-girl-gamer.webp" alt="" />
+          <div className="art-frame">
+            <img src="/art/hero-girl-gamer.webp" alt="" />
           </div>
           <p className="subtitle">در حال اتصال به میدان نبرد…</p>
         </div>
@@ -248,9 +247,8 @@ export default function DuelPage() {
 
       {view === 'queued' && (
         <div className="matchmaking">
-          <div className="orbit">
-            <div className="orbit-ring" />
-            <img className="orbit-art" src="/art/hero-girl-gamer.webp" alt="" />
+          <div className="art-frame">
+            <img src="/art/hero-girl-gamer.webp" alt="" />
           </div>
           <h1 className="h-display h-gold" style={{ fontSize: 24 }}>در جست‌وجوی حریف شایسته…</h1>
           <p className="subtitle">{nickname} جان، شمشیرت را تیز کن؛ به‌محض پیدا شدن حریف واقعی، نبرد آغاز می‌شود.</p>
@@ -264,7 +262,7 @@ export default function DuelPage() {
 
       {view === 'timeout' && (
         <div className="card ornate center-text mt-20">
-          <img className="case-art" src="/art/hero-boy.webp" alt="" />
+          <div className="art-frame case-art-frame"><img src="/art/hero-boy.webp" alt="" /></div>
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>هنوز حریفی نیامده</h2>
           <p className="subtitle">{queueHint || 'میدان کمی خلوت است؛ کمی بعد دوباره تلاش کن یا دوستانت را دعوت کن.'}</p>
           <div className="col mt-12">
@@ -278,14 +276,14 @@ export default function DuelPage() {
 
       {view === 'battle' && !match && (
         <div className="matchmaking">
-          <div className="orbit"><div className="orbit-ring" /><img className="orbit-art" src="/art/hero-girl-gamer.webp" alt="" /></div>
+          <div className="art-frame"><img src="/art/hero-girl-gamer.webp" alt="" /></div>
           <p className="subtitle">حریف پیدا شد! در حال آماده‌سازی میدان…</p>
         </div>
       )}
 
       {view === 'aborted' && (
         <div className="card ornate center-text mt-20">
-          <img className="case-art" src="/art/hero-girl-question.webp" alt="" />
+          <div className="art-frame case-art-frame"><img src="/art/hero-girl-trophy.webp" alt="" /></div>
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>نبرد لغو شد</h2>
           <p className="subtitle">حریف میدان را ترک کرد و نبرد نیمه‌کاره ماند. هیچ امتیازی از تو کم نشد.</p>
           <div className="col mt-12">

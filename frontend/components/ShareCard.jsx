@@ -118,13 +118,14 @@ async function drawCard(payload) {
     ctx.fillText(url.replace(/^https?:\/\//, ''), W / 2, 1580)
   }
 
-  // LUKO signature
+  // house signature
   ctx.strokeStyle = 'rgba(231,184,91,0.5)'
   ctx.lineWidth = 2
   ctx.beginPath(); ctx.moveTo(340, 1660); ctx.lineTo(W - 340, 1660); ctx.stroke()
   ctx.fillStyle = '#E7B85B'
   ctx.font = '900 56px Vazirmatn'
-  ctx.fillText('L U K O | لوکو', W / 2, 1745)
+  ctx.font = '900 52px Vazirmatn'
+  ctx.fillText('شاهنامه‌باز', W / 2, 1745)
   ctx.fillStyle = 'rgba(255,243,222,0.75)'
   ctx.font = '700 38px Vazirmatn'
   ctx.fillText('بازی. یادگیری. رشد', W / 2, 1800)

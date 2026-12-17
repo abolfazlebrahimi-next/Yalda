@@ -54,7 +54,7 @@ export function shareText({ mode, nickname, score, title, url, ranks }) {
   const u = url || ''
   if (mode === 'family' && Array.isArray(ranks) && ranks.length) {
     const lines = ranks.slice(0, 3).map(r => `${faDigits(r.rank)}. ${r.nickname} — ${faNumber(r.score)} امتیاز`).join('\n')
-    return `نبرد خانوادگی شاهنامه‌باز به پایان رسید!\n🏆 رتبه‌های نهایی:\n${lines}\n\nشب یلدا، وقت قهرمان شدنه! حالا نوبت توئه!\n${u}\nمیزبان: لوکو | بازی. یادگیری. رشد`
+    return `نبرد خانوادگی شاهنامه‌باز به پایان رسید!\n🏆 رتبه‌های نهایی:\n${lines}\n\nشب یلدا، وقت قهرمان شدنه! حالا نوبت توئه!\n${u}\nشاهنامه‌باز | بازی. یادگیری. رشد`
   }
-  return `من در نبرد شاهنامه‌باز شرکت کردم!\n🏆 عنوان: ${title}\n⚔️ امتیاز: ${faNumber(score)}\n🔥 حالا نوبت توئه!\n\nبیا رکورد من رو بشکن!\n${u}\nمیزبان: لوکو | بازی. یادگیری. رشد`
+  return `من در نبرد شاهنامه‌باز شرکت کردم!\n🏆 عنوان: ${title}\n⚔️ امتیاز: ${faNumber(score)}\n🔥 حالا نوبت توئه!\n\nبیا رکورد من رو بشکن!\n${u}\nشاهنامه‌باز | بازی. یادگیری. رشد`
 }

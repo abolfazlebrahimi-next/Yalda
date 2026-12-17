@@ -1,6 +1,6 @@
 'use client'
 // components/light.jsx — shared chrome for the light, minimal red/green screens
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Spark } from './characters'
 import { getIdentity } from '@/lib/identity'
@@ -86,14 +86,47 @@ export function Avatar({ avatar, size = 40, className = '', style }) {
 
 export function TabBar({ active = 'home' }) {
   const [me, setMe] = useState(null)
-  useEffect(() => { setMe(getIdentity()) }, [])
+  const [pill, setPill] = useState({ x: 0, w: 0, on: false })
+  const wrapRef = useRef(null)
   const avatar = resolveAvatar(me?.avatar, me?.playerId)
+
+  useEffect(() => { setMe(getIdentity()) }, [])
+
+  // slide the active pill under the current tab (measured, so it also survives resize / RTL)
+  useEffect(() => {
+    const measure = () => {
+      const wrap = wrapRef.current
+      if (!wrap) return
+      const el = wrap.querySelector(`[data-tab="${active}"]`)
+      if (!el) return
+      const a = el.getBoundingClientRect()
+      const b = wrap.getBoundingClientRect()
+      setPill({ x: a.left - b.left, w: a.width, on: true })
+    }
+    measure()
+    const t = setTimeout(measure, 260) // after fonts/paint settle
+    window.addEventListener('resize', measure)
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure) }
+  }, [active, avatar.id])
 
   return (
     <nav className="lp-tabs" aria-label="ناوبری اصلی">
-      <div className="lp-tabs-inner lp-tabs-inner--5">
+      <div className="lp-tabs-inner lp-tabs-inner--5" ref={wrapRef}>
+        <span
+          className="lp-tabs-pill"
+          style={{
+            transform: `translateX(${pill.x}px)`,
+            width: pill.w ? `${pill.w}px` : 0,
+            opacity: pill.on ? 1 : 0,
+          }}
+        />
         {TABS.map(({ href, label, Icon, key, avatar: isAvatar }) => (
-          <Link key={key} href={href} className={`lp-tab ${active === key ? 'lp-tab--active' : ''}`}>
+          <Link
+            key={key}
+            href={href}
+            data-tab={key}
+            className={`lp-tab ${active === key ? 'lp-tab--active' : ''}`}
+          >
             {isAvatar ? <Avatar avatar={avatar} size={22} className="av--nav" /> : <Icon />}
             <span>{label}</span>
           </Link>

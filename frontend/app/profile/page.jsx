@@ -1,11 +1,11 @@
 'use client'
-// app/profile/page.jsx — کارت قهرمانی + انتخاب پروفایل آماده + اطلاعات حساب
-import { useEffect, useMemo, useState } from 'react'
+// app/profile/page.jsx — کارت قهرمانی، انتخاب چهره و اطلاعات حساب
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { LightHead, TabBar, SectionHead, Avatar } from '@/components/light'
 import { getIdentity, saveProfile, signOut, isSignedIn, fullName, maskPhone } from '@/lib/identity'
-import { PRESET_AVATARS, avatarForPlayer, resolveAvatar, DEFAULT_AVATAR } from '@/lib/avatars'
+import { PRESET_AVATARS, avatarForPlayer, resolveAvatar } from '@/lib/avatars'
 import { getLeaderboard } from '@/lib/api'
 import { faDigits, faNumber } from '@/lib/fa'
 
@@ -13,10 +13,12 @@ export default function ProfilePage() {
   const router = useRouter()
   const [me, setMe] = useState(null)
   const [stats, setStats] = useState(null)
-  const [editing, setEditing] = useState(false)
+  const [sheet, setSheet] = useState(null) // null | 'name' | 'exit'
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [toast, setToast] = useState('')
+  const [pop, setPop] = useState(false)
+  const firstRef = useRef(null)
 
   useEffect(() => {
     const id = getIdentity()
@@ -26,16 +28,28 @@ export default function ProfilePage() {
     getLeaderboard(1, 20).then(d => setStats(d?.me || null)).catch(() => setStats(null))
   }, [])
 
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(''), 1600)
+    return () => clearTimeout(t)
+  }, [toast])
+
+  useEffect(() => {
+    if (sheet === 'name') setTimeout(() => firstRef.current?.focus(), 260)
+  }, [sheet])
+
   const signed = Boolean(me && isSignedIn(me))
   const avatar = useMemo(() => resolveAvatar(me?.avatar, me?.playerId), [me])
   const defaultAvatar = useMemo(() => avatarForPlayer(me?.playerId || ''), [me?.playerId])
   const name = fullName(me) || me?.nickname || 'مهمانِ میدان'
+  const handle = (me?.playerId || '').slice(0, 10)
 
   const pick = id => {
     const next = saveProfile({ avatar: id })
     setMe(next)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 1400)
+    setPop(true)
+    setTimeout(() => setPop(false), 420)
+    setToast('چهره به‌روز شد')
   }
 
   const saveName = () => {
@@ -46,14 +60,8 @@ export default function ProfilePage() {
       nickname: firstName.trim(),
     })
     setMe(next)
-    setEditing(false)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 1600)
-  }
-
-  const doSignOut = () => {
-    signOut()
-    router.push('/')
+    setSheet(null)
+    setToast('نام ذخیره شد')
   }
 
   return (
@@ -61,12 +69,17 @@ export default function ProfilePage() {
       <div className="lp-inner lp-fadein">
         <LightHead chip={signed ? 'حساب فعال' : 'مهمان'} />
 
-        {/* ---------------- hero card ---------------- */}
+        {/* ---------------- hero ---------------- */}
         <section className="pf-hero" style={{ '--tint': avatar.bg, '--ring': avatar.ring }}>
           <span className="pf-hero-glow" />
-          <Avatar avatar={avatar} size={96} className="pf-hero-av" />
+          <div className={`pf-av-wrap ${pop ? 'is-pop' : ''}`}>
+            <Avatar avatar={avatar} size={104} className="pf-hero-av" />
+            {signed && <span className="pf-av-badge">✓</span>}
+          </div>
+
           <h1>{name}</h1>
-          <p>{avatar.name} · {avatar.motto}</p>
+          <p className="pf-hero-motto">{avatar.name} · {avatar.motto}</p>
+          {handle && <span className="pf-handle" dir="ltr">@{handle}</span>}
 
           <div className="pf-hero-stats">
             <div><b>{stats ? faDigits(stats.rank) : '—'}</b><span>رتبه</span></div>
@@ -75,18 +88,25 @@ export default function ProfilePage() {
             <div><b>{stats ? faDigits(stats.losses) : '—'}</b><span>باخت</span></div>
           </div>
 
-          {!signed && (
-            <Link href="/login" className="lp-btn lp-btn--red lp-btn--full pf-hero-cta">
+          {!signed ? (
+            <Link href="/login?next=/profile" className="lp-btn lp-btn--red lp-btn--full pf-hero-cta">
               ورود با شمارهٔ موبایل
             </Link>
+          ) : (
+            <div className="pf-hero-actions">
+              <button className="lp-btn lp-btn--outline" onClick={() => setSheet('name')}>
+                ویرایش نام
+              </button>
+              <button className="lp-btn lp-btn--ghost" onClick={() => setSheet('exit')}>
+                خروج
+              </button>
+            </div>
           )}
         </section>
 
-        {saved && <div className="pf-toast">ذخیره شد ✓</div>}
-
-        {/* ---------------- ready-made profiles ---------------- */}
+        {/* ---------------- faces ---------------- */}
         <section className="lp-section">
-          <SectionHead title="پروفایل‌های آماده" action={`${faDigits(PRESET_AVATARS.length)} چهره`} />
+          <SectionHead title="چهرهٔ تو" action={`${faDigits(PRESET_AVATARS.length)} پروفایل آماده`} />
           <div className="pf-grid">
             {PRESET_AVATARS.map(a => {
               const on = a.id === avatar.id
@@ -97,12 +117,15 @@ export default function ProfilePage() {
                   className={`pf-card ${on ? 'is-on' : ''}`}
                   style={{ background: a.bg, '--ring': a.ring }}
                   onClick={() => pick(a.id)}
+                  aria-pressed={on}
                 >
                   {isDefault && <span className="pf-badge">پیش‌فرض تو</span>}
+                  <span className="pf-card-img"><img src={a.src} alt={a.name} loading="lazy" /></span>
+                  <span className="pf-card-txt">
+                    <b>{a.name}</b>
+                    <i>{a.motto}</i>
+                  </span>
                   {on && <span className="pf-check">✓</span>}
-                  <img src={a.src} alt={a.name} loading="lazy" />
-                  <b>{a.name}</b>
-                  <span>{a.motto}</span>
                 </button>
               )
             })}
@@ -111,15 +134,15 @@ export default function ProfilePage() {
             <button className="lp-btn lp-btn--ghost" onClick={() => pick(defaultAvatar.id)}>
               پروفایل پیش‌فرض من
             </button>
-            <button className="lp-btn lp-btn--outline" onClick={() => pick(PRESET_AVATARS.find(a => a.id === DEFAULT_AVATAR)?.id || 'thinker')}>
-              چهرهٔ کلاسیک
-            </button>
+            <Link href="/login?next=/profile" className="lp-btn lp-btn--outline">
+              ورود با شمارهٔ دیگر
+            </Link>
           </div>
         </section>
 
         {/* ---------------- account ---------------- */}
         <section className="lp-section">
-          <SectionHead title="اطلاعات حساب" action={signed ? 'ویرایش' : 'خالی'} actionHref={signed ? undefined : '/login'} />
+          <SectionHead title="اطلاعات حساب" action={signed ? 'ویرایش' : 'خالی'} />
           <div className="pf-info">
             <div className="pf-info-row">
               <span>نام و نام خانوادگی</span>
@@ -130,39 +153,19 @@ export default function ProfilePage() {
               <b dir="ltr">{me?.phone ? faDigits(maskPhone(me.phone)) : '—'}</b>
             </div>
             <div className="pf-info-row">
-              <span>شناسهٔ دستگاه</span>
-              <b dir="ltr" className="pf-code">{(me?.playerId || '').slice(0, 12)}…</b>
+              <span>شناسهٔ بازیکن</span>
+              <b dir="ltr" className="pf-code">{handle ? handle + '…' : '—'}</b>
+            </div>
+            <div className="pf-info-row">
+              <span>وضعیت</span>
+              <b className={signed ? 'pf-ok' : 'pf-off'}>{signed ? 'تأییدشده با کد پیامکی' : 'بدون ورود'}</b>
             </div>
           </div>
 
-          {signed && !editing && (
-            <div className="pf-actions">
-              <button className="lp-btn lp-btn--red" onClick={() => setEditing(true)}>ویرایش نام</button>
-              <button className="lp-btn lp-btn--ghost" onClick={doSignOut}>خروج از حساب</button>
-            </div>
-          )}
-
           {!signed && (
-            <Link href="/login" className="lp-btn lp-btn--red lp-btn--full" style={{ marginTop: 10 }}>
+            <Link href="/login?next=/profile" className="lp-btn lp-btn--red lp-btn--full" style={{ marginTop: 10 }}>
               ثبت‌نام با شمارهٔ موبایل
             </Link>
-          )}
-
-          {editing && (
-            <div className="pf-edit">
-              <label>
-                <span>نام</span>
-                <input className="nick-input" value={firstName} maxLength={20} onChange={e => setFirstName(e.target.value)} />
-              </label>
-              <label>
-                <span>نام خانوادگی</span>
-                <input className="nick-input" value={lastName} maxLength={20} onChange={e => setLastName(e.target.value)} />
-              </label>
-              <div className="pf-actions">
-                <button className="lp-btn lp-btn--red" onClick={saveName}>ذخیره</button>
-                <button className="lp-btn lp-btn--ghost" onClick={() => setEditing(false)}>انصراف</button>
-              </div>
-            </div>
           )}
         </section>
 
@@ -171,25 +174,69 @@ export default function ProfilePage() {
           <SectionHead title="برو به میدان" action="میان‌بُر" />
           <div className="pf-links">
             <Link href="/duel" className="pf-link pf-link--red">
-              <b>نبرد تن‌به‌تن</b>
-              <span>حریف آنلاین، ده پرسش مشترک</span>
+              <span className="pf-link-ico">⚔️</span>
+              <span className="pf-link-txt"><b>نبرد تن‌به‌تن</b><i>حریف آنلاین، ده پرسش مشترک</i></span>
+              <span className="pf-link-arrow">‹</span>
             </Link>
             <Link href="/family" className="pf-link pf-link--green">
-              <b>اتاق خانوادگی</b>
-              <span>دعوت خانواده با کد اتاق</span>
+              <span className="pf-link-ico">👨‍👩‍👧</span>
+              <span className="pf-link-txt"><b>اتاق خانوادگی</b><i>دعوت خانواده با کد اتاق</i></span>
+              <span className="pf-link-arrow">‹</span>
             </Link>
             <Link href="/leaderboard" className="pf-link pf-link--amber">
-              <b>تالار قهرمانان</b>
-              <span>جایگاه این ماه تو</span>
+              <span className="pf-link-ico">🏆</span>
+              <span className="pf-link-txt"><b>تالار قهرمانان</b><i>جایگاه این ماه تو</i></span>
+              <span className="pf-link-arrow">‹</span>
             </Link>
           </div>
         </section>
 
         <p className="lp-note">
-          پروفایل پیش‌فرض هر دستگاه از روی شناسهٔ آن انتخاب می‌شود؛ تا وقتی چهرهٔ دیگری نگذاری
-          همان می‌ماند. تصویرها رندرهای سه‌بعدیِ ساختهٔ خودمان هستند.
+          چهرهٔ پیش‌فرض هر دستگاه از روی شناسهٔ آن انتخاب می‌شود؛ هر چهره‌ای بگذاری همان می‌ماند.
+          تصویرها رندرهای سه‌بعدیِ ساختهٔ خودمان هستند.
         </p>
       </div>
+
+      {toast && <div className="pf-toast">{toast} ✓</div>}
+
+      {/* ---------------- name sheet ---------------- */}
+      {sheet === 'name' && (
+        <div className="sheet-backdrop" role="dialog" aria-modal="true" onClick={() => setSheet(null)}>
+          <div className="sheet" onClick={e => e.stopPropagation()}>
+            <div className="sheet-grip" />
+            <h2>نام و نام خانوادگی</h2>
+            <p>همین نام در تالار قهرمانان و اتاق خانوادگی دیده می‌شود.</p>
+            <label className="pf-edit">
+              <span>نام</span>
+              <input ref={firstRef} className="nick-input" value={firstName} maxLength={20} onChange={e => setFirstName(e.target.value)} />
+            </label>
+            <label className="pf-edit">
+              <span>نام خانوادگی</span>
+              <input className="nick-input" value={lastName} maxLength={20} onChange={e => setLastName(e.target.value)} onKeyDown={e => e.key === 'Enter' && saveName()} />
+            </label>
+            <button className="lp-btn lp-btn--red lp-btn--full" onClick={saveName}>ذخیره</button>
+            <button className="lp-btn lp-btn--ghost lp-btn--full" onClick={() => setSheet(null)}>انصراف</button>
+          </div>
+        </div>
+      )}
+
+      {/* ---------------- sign-out sheet ---------------- */}
+      {sheet === 'exit' && (
+        <div className="sheet-backdrop" role="dialog" aria-modal="true" onClick={() => setSheet(null)}>
+          <div className="sheet" onClick={e => e.stopPropagation()}>
+            <div className="sheet-grip" />
+            <h2>خروج از حساب؟</h2>
+            <p>امتیازها و رتبهٔ این دستگاه می‌ماند؛ فقط نام و شماره پاک می‌شود.</p>
+            <button
+              className="lp-btn lp-btn--red lp-btn--full"
+              onClick={() => { signOut(); setSheet(null); setMe(getIdentity()); router.push('/') }}
+            >
+              خروج از حساب
+            </button>
+            <button className="lp-btn lp-btn--ghost lp-btn--full" onClick={() => setSheet(null)}>بمانم</button>
+          </div>
+        </div>
+      )}
 
       <TabBar active="profile" />
     </main>

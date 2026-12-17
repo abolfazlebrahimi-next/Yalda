@@ -51,7 +51,7 @@ export default function LeadForm({ nickname }) {
           />
           <label className="consent-row">
             <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
-            <span>اجازه می‌دهم لوکو برای برنامه‌های آموزشی و اطلاع‌رسانی هدیه‌ها با من تماس بگیرد. (اختیاری و کاملاً جدا از بازی)</span>
+            <span>اجازه می‌دهم برای برنامه‌های آموزشی و اطلاع‌رسانی هدیه‌ها با من تماس بگیرند. (اختیاری و کاملاً جدا از بازی)</span>
           </label>
           {state.error && <p className="error-text">{state.error}</p>}
           <div className="row mt-12">

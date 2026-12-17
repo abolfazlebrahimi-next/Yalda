@@ -8,6 +8,7 @@ import { TopBar, CountdownRing, Confetti, NicknameGuard } from '@/components/ui'
 import { WatermelonSlice, Star8, Crown, Trophy, SwordsIcon } from '@/components/art'
 import ShareCard from '@/components/ShareCard'
 import LeadForm from '@/components/LeadForm'
+import { ResultSheet } from '@/components/result-sheet'
 import { getIdentity } from '@/lib/identity'
 import { faDigits, faNumber, heroTitle, formatDuration, DIFFICULTY_LABELS } from '@/lib/fa'
 
@@ -372,60 +373,22 @@ function Plaque({ p, mine }) {
 }
 
 function ResultView({ result, nickname, onRematch, rematchSent, rematchReq, onAcceptRematch, onShare }) {
-  const win = result.myResult === 'win'
-  const draw = result.myResult === 'draw'
-  const abandonedLoss = result.myResult === 'loss' && result.me?.result === 'abandoned'
-  const { me, opponent } = result
   return (
     <div className="fade-up">
-      {win && <Confetti />}
-      <div className="result-hero">
-        {win ? <Crown size={86} className="crown" /> : draw ? <Trophy size={72} /> : <SwordsIcon size={64} />}
-        <h1 className="result-title" style={{ color: win ? 'var(--gold)' : draw ? 'var(--cream)' : '#ff9dab' }}>
-          {win ? 'پیروزی حماسی!' : draw ? 'مساوی — نبردِ دلاوران' : abandonedLoss ? 'حریف غایب بود' : 'شکست دلاورانه'}
-        </h1>
-        <p className="result-sub">
-          {win ? `${me.nickname} جان، نامت بر سنگ میدان حک شد!` : draw ? 'دو پهلوان هم‌سنگ بودید.' : 'پهلوان واقعی از شکست نمی‌ترسد؛ دوباره برخیز!'}
-        </p>
-        <div className="row center mt-12" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <span className="elo-chip">امتیاز رتبه‌بندی: {faNumber(me.elo)} {me.eloDelta > 0 ? <b className="elo-up">▲ {faNumber(me.eloDelta)}</b> : me.eloDelta < 0 ? <b className="elo-down">▼ {faNumber(Math.abs(me.eloDelta))}</b> : null}</span>
-          {result.newLeaderboardRank && <span className="elo-chip">رتبه تو: {faDigits(result.newLeaderboardRank)}</span>}
-        </div>
-        <p className="result-sub mt-8">عنوان تو: <b className="gold-text">{heroTitle(me.score)}</b></p>
-      </div>
-
-      <div className="battle-plaques">
-        <Plaque p={{ ...me, connected: true, answered: false }} mine />
-        <div className="vs-badge">VS</div>
-        <Plaque p={{ ...opponent, connected: true, answered: false }} />
-      </div>
-
-      <div className="stat-grid">
-        <StatCell v={faDigits(me.correct)} k="پاسخ درست" />
-        <StatCell v={faDigits(me.wrong)} k="پاسخ غلط" />
-        <StatCell v={faDigits(me.unanswered)} k="بدون پاسخ" />
-        <StatCell v={formatDuration(result.durationMs)} k="طول نبرد" />
-      </div>
-
-      {rematchReq && (
-        <div className="status-banner ok mt-12 row between">
-          <span>{rematchReq} مسابقه دوباره می‌خواهد!</span>
-          <button className="btn btn-gold btn-sm" onClick={onAcceptRematch}>می‌پذیرم</button>
-        </div>
-      )}
-
-      <div className="actions-grid">
-        <button className="btn btn-gold span-2" onClick={onRematch} disabled={rematchSent}>
-          {rematchSent ? 'پیشنهاد مسابقه دوباره ارسال شد…' : 'مسابقه دوباره'}
-        </button>
-        <button className="btn btn-red" onClick={onShare}>اشتراک‌گذاری نتیجه</button>
-        <Link className="btn btn-ghost" href="/leaderboard">مشاهده لیدربرد</Link>
-        <Link className="btn btn-ghost span-2" href="/">بازگشت به خانه</Link>
-      </div>
+      {result.myResult === 'win' && <Confetti />}
+      <ResultSheet
+        me={result.me}
+        opponent={result.opponent}
+        myResult={result.myResult}
+        durationMs={result.durationMs}
+        newLeaderboardRank={result.newLeaderboardRank}
+        rematchReq={rematchReq}
+        rematchSent={rematchSent}
+        onRematch={onRematch}
+        onAcceptRematch={onAcceptRematch}
+        onShare={onShare}
+        heroTitle={heroTitle(result.me?.score || 0)}
+      />
     </div>
   )
-}
-
-function StatCell({ v, k }) {
-  return <div className="stat-cell"><div className="v">{v}</div><div className="k">{k}</div></div>
 }

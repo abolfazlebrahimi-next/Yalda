@@ -1,4 +1,5 @@
 import './globals.css'
+import './design.css'
 import { Snowfall } from '@/components/art'
 
 export const metadata = {

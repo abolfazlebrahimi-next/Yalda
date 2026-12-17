@@ -479,33 +479,32 @@ body:has(.pf-page) .app-footer { display: none; }
   width: 100%;
   max-width: 420px;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  gap: 10px;
-  margin-top: 12px;
-  height: 108px;
+  gap: 8px;
+  margin-top: 10px;
 }
 .auth-art-face {
-  width: 84px;
-  height: 84px;
-  border-radius: 26px;
+  width: 82px;
+  aspect-ratio: 3 / 4;
+  border-radius: 22px;
   overflow: hidden;
   background: #fff;
-  box-shadow: 0 10px 22px rgba(26, 27, 24, 0.1);
+  border: 1.5px solid var(--line);
   animation: auth-face-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.02) both;
   animation-delay: var(--t, 0ms);
 }
 .auth-art-face.is-mid {
-  width: 94px;
-  height: 94px;
-  border-radius: 30px;
+  width: 92px;
+  aspect-ratio: 3 / 4;
+  border-radius: 24px;
   align-self: flex-start;
 }
 .auth-art-face img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 22%;
+  object-position: 50% 0%;
   display: block;
 }
 @keyframes auth-face-in {
@@ -1547,26 +1546,26 @@ body:has(.home) .snowfall { display: block; }
 .pf-card:active { transform: scale(0.97); }
 .pf-card.is-on { transform: translateY(-2px); }
 
+/* the artwork is cut at the chest, so each portrait sits inside a rounded frame:
+   the cut lands on the frame edge instead of floating in the card */
 .pf-card-img {
   display: block;
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
   overflow: hidden;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px rgba(26, 27, 24, 0.06);
-  transition: box-shadow 0.2s ease;
+  background: var(--paper-deep);
+  transition: transform 0.25s ease;
 }
 .pf-card-img img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 24%;
+  object-position: 50% 14%;
   display: block;
   transition: transform 0.35s ease;
 }
-.pf-card.is-on .pf-card-img { box-shadow: 0 0 0 2.5px var(--ring); }
-.pf-card.is-on .pf-card-img img { transform: scale(1.04); }
+.pf-card.is-on .pf-card-img img { transform: scale(1.03); }
 
 .pf-card-name {
   font-size: 10.5px;

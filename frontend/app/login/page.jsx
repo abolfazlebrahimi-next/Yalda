@@ -153,13 +153,13 @@ export default function LoginPage() {
       </header>
 
       <div className="auth-art" aria-hidden="true">
-        {PRESET_AVATARS.slice(0, 3).map((a, i) => (
+        {['1', '2', '3'].map((n, i) => (
           <span
-            key={a.id}
+            key={n}
             className={`auth-art-face ${i === 1 ? 'is-mid' : ''}`}
-            style={{ '--t': `${i * 90}ms`, '--ring': a.ring, '--tint': a.bg }}
+            style={{ '--t': `${i * 90}ms` }}
           >
-            <img src={a.face} alt="" />
+            <img src={`/art/login-${n}.webp`} alt="" width="540" height="720" />
           </span>
         ))}
       </div>

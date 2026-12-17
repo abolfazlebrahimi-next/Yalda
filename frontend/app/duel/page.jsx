@@ -397,7 +397,7 @@ function BattleView({ match, offsetRef, onAnswer, myAvatar }) {
           <div className="explain-box">
             <b>راز میدان:</b> {question.explanation}
             <div className="row between mt-8 small" style={{ color: '#7a5020' }}>
-              <span>امتیاز تو این دور: <b>{faNumber(match.myPoints || 0)}</b></span>
+              <span>امتیاز تو در این خان: <b>{faNumber(match.myPoints || 0)}</b></span>
               <span>حریف: <b>{faNumber(match.opponentPoints || 0)}</b></span>
             </div>
           </div>

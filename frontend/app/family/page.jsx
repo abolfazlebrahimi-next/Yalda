@@ -31,6 +31,8 @@ function FamilyPageInner() {
   const [info, setInfo] = useState(null) // room preview from ?code=
   const [demo, setDemo] = useState(false)
   const [joinOpen, setJoinOpen] = useState(false) // the code field only opens on demand
+  const [demoRoom, setDemoRoom] = useState(false) // opens only when the player asks for it
+  const [demoPlaying, setDemoPlaying] = useState(false)
 
   // the family room needs the realtime server; without it we run a local demo room
   useEffect(() => {
@@ -55,6 +57,7 @@ function FamilyPageInner() {
 
 
   const createRoom = () => {
+    if (!connected) { setError(''); setDemoRoom(true); return }
     setBusy(true); setError('')
     emit('room:create', null, (ack) => {
       setBusy(false)
@@ -66,6 +69,11 @@ function FamilyPageInner() {
   const joinRoom = (raw) => {
     const c = normalizeFaCode(raw ?? code)
     if (c.length !== 6) { setError('کد اتاق ۶ نویسه است؛ آن را کامل وارد کن.'); return }
+    if (!connected) {
+      if (c === 'DEMO24') { setError(''); setDemoRoom(true); return }
+      setError('بدون بک‌اند فقط اتاق نمایشی با کد DEMO24 باز می‌شود.')
+      return
+    }
     setBusy(true); setError('')
     emit('room:join', { code: c }, (ack) => {
       setBusy(false)
@@ -101,14 +109,23 @@ function FamilyPageInner() {
   }
 
   return (
-    <main className="lt page">
+    <main className={`lt page ${demoPlaying ? 'is-playing' : ''}`}>
       <LightHead chip={demo ? 'اتاق نمایشی' : 'رقابت خانوادگی'} />
 
-      {demo ? <DemoFamily nickname={nickname} /> : (<>
+      {demoRoom ? (
+        <DemoFamily
+          nickname={nickname}
+          onPhase={(ph) => setDemoPlaying(ph === 'playing')}
+          onExit={() => { setDemoRoom(false); setDemoPlaying(false) }}
+        />
+      ) : (<>
       <div className="row center" style={{ gap: 6, marginTop: 4 }}>
         <h1 className="h-display h-gold" style={{ fontSize: 24 }}>رقابت خانوادگی</h1>
       </div>
       <p className="subtitle">زیر چراغ یلدا، خانواده را به نبردِ دانایی دعوت کن. یک اتاق بساز یا با کد دعوت وارد شو.</p>
+      {demo && (
+        <p className="hint center-text">سرور در دسترس نیست؛ اتاق نمایشی فقط با انتخاب خودت باز می‌شود.</p>
+      )}
 
       {info && info.exists && (
         <div className="card ornate mt-16 fade-up">

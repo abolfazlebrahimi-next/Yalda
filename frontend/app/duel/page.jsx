@@ -223,7 +223,7 @@ export default function DuelPage() {
   }
 
   return (
-    <main className="lt page">
+    <main className={`lt page ${view === 'battle' ? 'is-playing' : ''}`}>
       <LightHead chip={demo ? 'حالت نمایش' : 'میدان نبرد'} />
       {demo && (
         <div className="demo-banner">

@@ -1259,3 +1259,11 @@ body:has(.lp) ::selection { background: var(--brand-green); color: #fff; }
   width: 28px;
   height: 28px;
 }
+
+.lm-mark--sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  font-size: 13px;
+  box-shadow: 0 5px 12px rgba(196, 48, 63, 0.24);
+}

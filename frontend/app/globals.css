@@ -31,6 +31,16 @@
   font-display: swap;
 }
 
+/* ---- Shoor / Shoor Rounded: the display face of the game (from public/fonts) ---- */
+@font-face { font-family: 'Shoor Rounded'; src: url('/fonts/ShoorRounded-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Shoor Rounded'; src: url('/fonts/ShoorRounded-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Shoor Rounded'; src: url('/fonts/ShoorRounded-ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Shoor Rounded'; src: url('/fonts/ShoorRounded-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: 'Shoor'; src: url('/fonts/Shoor-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Shoor'; src: url('/fonts/Shoor-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Shoor'; src: url('/fonts/Shoor-ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Shoor'; src: url('/fonts/Shoor-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+
 :root {
   --red-950: #2b0911;
   --red-900: #45101d;
@@ -51,6 +61,7 @@
   --radius: 18px;
   --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(43, 9, 17, 0.5);
   --font: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+  --font-display: 'Shoor Rounded', 'Shoor', 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

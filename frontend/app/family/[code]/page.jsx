@@ -166,8 +166,9 @@ export default function FamilyRoomPage() {
   const connectedCount = room.participants.filter(p => p.connected).length
   const inviteLink = typeof window !== 'undefined' ? `${window.location.origin}/family?code=${room.code}` : ''
 
+  const inPlay = room.status !== 'lobby' && room.status !== 'finished'
   return (
-    <main className="lt page">
+    <main className={`lt page ${inPlay ? 'is-playing' : ''}`}>
       <LightHead chip="اتاق خانوادگی" />
       {toast && <div className="pts-toast" key={toast.id}>{toast.text}</div>}
 

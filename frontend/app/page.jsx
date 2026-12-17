@@ -64,7 +64,7 @@ export default function LandingPage() {
             <Avatar avatar={avatar} size={34} />
             <span>
               <b>{signedIn ? (label || 'پهلوان') : 'ورود / ثبت‌نام'}</b>
-              <i>{signedIn ? 'پروفایل من' : 'با شمارهٔ موبایل'}</i>
+              {!signedIn && <i>با شمارهٔ موبایل</i>}
             </span>
           </Link>
         </div>

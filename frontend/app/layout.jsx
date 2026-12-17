@@ -7,9 +7,7 @@ export const metadata = {
   title: 'شاهنامه‌باز | نبرد قهرمانان — شب یلدا',
   description: 'بازی چندنفره آنلاین شاهنامه برای شب یلدا؛ نبرد تن‌به‌تن و رقابت خانوادگی با پرسش‌های حماسی شاهنامه | بازی. یادگیری. رشد',
   applicationName: 'شاهنامه‌باز',
-  icons: {
-    icon: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="18" r="12" fill="#D62842"/><path d="M12 7l2-4 2 3 2-4 2 5z" fill="#E7B85B"/></svg>'),
-  },
+  // the tab icon is the real brand mark: app/icon.png + app/apple-icon.png
 }
 
 export const viewport = {

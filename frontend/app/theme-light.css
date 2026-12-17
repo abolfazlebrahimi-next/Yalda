@@ -1770,3 +1770,114 @@ body:has(.home) .snowfall { display: block; }
   align-items: center;
   gap: 6px;
 }
+
+/* --------------------------------------------------- in-match: clear the stage */
+/**
+ * When the match starts, the chrome steps aside — header collapses upwards, the
+ * tab bar slides out — so the whole screen belongs to the game. Everything is
+ * transitioned, so it reads as "sweeping the page aside", not a jump cut.
+ */
+.lt { transition: padding-bottom 0.46s cubic-bezier(0.33, 1, 0.68, 1); }
+
+.lt .lm-head {
+  max-height: 140px;
+  transition:
+    max-height 0.46s cubic-bezier(0.33, 1, 0.68, 1),
+    margin 0.46s cubic-bezier(0.33, 1, 0.68, 1),
+    padding 0.46s cubic-bezier(0.33, 1, 0.68, 1),
+    transform 0.46s cubic-bezier(0.33, 1, 0.68, 1),
+    opacity 0.3s ease;
+}
+
+.lt.is-playing .lm-head {
+  max-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  transform: translateY(-26px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lt .lp-tabs-inner {
+  transition: transform 0.46s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.3s ease;
+}
+
+.lt.is-playing .lp-tabs-inner {
+  transform: translateY(160%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lt.is-playing { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+
+/* the board settles into the freed space */
+.lt.is-playing > .fade-up > .round-chip,
+.lt.is-playing .battle-plaques,
+.lt.is-playing .live-board,
+.lt.is-playing .question-card {
+  animation: stage-in 0.52s cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+
+@keyframes stage-in {
+  from { transform: translateY(-10px) scale(0.985); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt .lm-head, .lt .lp-tabs-inner, .lt { transition: none; }
+  .lt.is-playing .battle-plaques, .lt.is-playing .question-card { animation: none; }
+}
+
+/* ------------------------------------------------------- display typeface */
+/**
+ * Shoor Rounded carries every "loud" element — titles, scores, buttons, pills —
+ * while paragraphs stay on Vazirmatn for comfortable reading at small sizes.
+ */
+h1, h2, h3, h4,
+.h-display,
+.intro-title,
+.words,
+.q-text,
+.lm-brand-name b,
+.lm-chip,
+.lp-tab span,
+.lp-btn,
+.btn,
+.round-chip,
+.res-title,
+.res-kicker,
+.res-score .n,
+.res-duelist-name,
+.res-duelist-score,
+.res-duelist-tag,
+.plaque .nick,
+.plaque .score,
+.vs-badge,
+.pf-hero h1,
+.pf-hero-stats b,
+.pf-card b,
+.pf-card > span,
+.fam-choice b,
+.fam-choice > span:last-child,
+.auth-step,
+.lb-head-title h1,
+.lb-head-title em,
+.room-code,
+.room-ticket .label,
+.section-title,
+.intro-lede,
+.home-user b,
+.demo-banner b {
+  font-family: var(--font-display);
+}
+
+/* numerals deserve the rounded face too */
+.res-score .n,
+.plaque .score,
+.pf-hero-stats b,
+.lb-row .points,
+.lb-row .elo {
+  font-family: var(--font-display);
+  font-feature-settings: 'ss01';
+}

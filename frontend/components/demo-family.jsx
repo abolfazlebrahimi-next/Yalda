@@ -15,7 +15,7 @@ const RELATIVES = [
 
 const LETTERS = ['الف', 'ب', 'ج', 'د']
 
-export default function DemoFamily({ nickname }) {
+export default function DemoFamily({ nickname, onPhase, onExit }) {
   const [phase, setPhase] = useState('lobby') // lobby | playing | ranking
   const [room, setRoom] = useState(null)
   const [ranking, setRanking] = useState(null)
@@ -24,6 +24,8 @@ export default function DemoFamily({ nickname }) {
   const me = useRef(getIdentity())
 
   useEffect(() => () => { if (engineRef.current) engineRef.current.stop() }, [])
+  // let the page know when the match owns the screen (the nav steps aside)
+  useEffect(() => { if (onPhase) onPhase(phase) }, [phase, onPhase])
 
   // countdown for the current question
   useEffect(() => {
@@ -92,6 +94,9 @@ export default function DemoFamily({ nickname }) {
           </div>
 
           <button className="btn btn-gold btn-block mt-16" onClick={start}>شروع بازی خانوادگی</button>
+          {onExit && (
+            <button className="btn btn-ghost btn-block mt-8" onClick={onExit}>بازگشت به انتخاب اتاق</button>
+          )}
         </div>
       </>
     )

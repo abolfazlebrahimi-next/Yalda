@@ -29,6 +29,13 @@ async function connectDatabase() {
     } catch (err) {
       const last = attempt === DB_RETRIES
       console.error(`[db] connection attempt ${attempt}/${DB_RETRIES} failed: ${err.code || ''} ${err.message}`)
+      if (String(err.code || '').includes('PUBLIC_KEY_RETRIEVAL')) {
+        console.error('[db] hint: MySQL wants TLS or an explicit RSA key exchange. Set DB_ALLOW_PUBLIC_KEY=true, or DB_SSL=true for a remote server.')
+      } else if (err.code === 'ER_ACCESS_DENIED_ERROR') {
+        console.error('[db] hint: user/password mismatch — check DB_USER / DB_PASSWORD (docker compose reads .env).')
+      } else if (err.code === 'ECONNREFUSED') {
+        console.error('[db] hint: nothing is listening on that port — is MySQL running? (docker compose up -d mysql)')
+      }
       if (last) {
         console.error('[db] giving up. Check DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME and that MySQL is running.')
         throw err

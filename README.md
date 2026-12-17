@@ -128,6 +128,25 @@ npm run dev
 
 اتصال دیتابیس با ری‌تری انجام می‌شود (`DB_CONNECT_RETRIES`, پیش‌فرض ۱۰ تلاش هر ۳ ثانیه) تا در docker-compose که MySQL دیر بالا می‌آید، سرویس کرش نکند.
 
+### خطای `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`
+
+MySQL 8 به‌صورت پیش‌فرض از پلاگین `caching_sha2_password` استفاده می‌کند. روی اتصال **بدون TLS**، درایور باید کلید عمومی RSA سرور را بگیرد تا رمز را هش کند و MySQL این کار را رد می‌کند:
+
+```
+Error: PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED …
+```
+
+چون توسعه‌ی محلی/docker روی loopback یا شبکه‌ی خصوصی است، این پروژه از این پس `allowPublicKeyRetrieval` را فعال می‌کند. کلیدهای مربوطه:
+
+| متغیر | پیش‌فرض | کاربرد |
+| --- | --- | --- |
+| `DB_ALLOW_PUBLIC_KEY` | `true` | اجازه‌ی گرفتن کلید عمومی RSA (برای MySQL 8 بدون TLS) |
+| `DB_SSL` | `false` | اتصال رمزنگاری‌شده (برای دیتابیس راه دور توصیه می‌شود) |
+| `DB_SSL_VERIFY` | `true` | بررسی گواهی سرور در حالت SSL |
+| `DB_CONNECT_TIMEOUT_MS` | `10000` | مهلت هر تلاش اتصال |
+
+اگر دیتابیس راه دور دارید: `DB_SSL=true` (و در صورت self-signed بودن، `DB_SSL_VERIFY=false`). در شبکه‌ی نامطمئن `DB_ALLOW_PUBLIC_KEY=false` بگذارید.
+
 ### اجرای دستی بدون Docker
 
 ```sql
@@ -237,7 +256,24 @@ QA_URL=https://api.example.com QA_ADMIN_TOKEN=… npm run qa
 
 **ناوبری:** نوار شناور پایین با پنج مقصد — خانه، نبرد، خانواده، تالار، پروفایل (آیکون پروفایل، چهرهٔ انتخاب‌شدهٔ بازیکن است).
 
-## ۱۳. محدودیت‌های شناخته‌شده
+## ۱۳. عیب‌یابی
+
+- **`Git: You are not currently on a branch`** (VS Code/Commit fails) — کلون در حالت detached HEAD است. شعبه‌ی کار را برگردانید:
+
+  ```bash
+  git fetch origin
+  git switch arena/3046c104-yalda        # اگر شعبه از قبل هست
+  # یا اگر نبود:
+  git switch -c arena/3046c104-yalda --track origin/arena/3046c104-yalda
+  ```
+
+  اگر روی HEAD فعلی کامیت‌های محلی دارید که نمی‌خواهید از دست بروند، اول `git switch -c my-work` بزنید و بعد merge/rebase کنید.
+
+- **`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`** — بخش «۶. دیتابیس MySQL» را ببینید (`DB_ALLOW_PUBLIC_KEY` / `DB_SSL`).
+
+- **صفحه‌ای بدون استایل بالا می‌آید** — معمولاً کش مرورگر روی چانک CSS است؛ یک‌بار hard reload (`Ctrl+Shift+R`). بیلد تستی را با `npm run build:check --workspace @yalda/frontend` بزنید تا کش سرور dev (`.next/dev`) خراب نشود.
+
+## ۱۴. محدودیت‌های شناخته‌شده
 
 - وضعیت بلادرنگ (صف، نبردها و اتاق‌های زنده) در حافظه‌ی یک پروسه است؛ برای مقیاس افقی به Redis/pub-sub نیاز است (دیتابیس از قبل MySQL و چندنویس است).
 - اتصال دیتابیس با یک pool مشترک؛ برای ترافیک سنگین `DB_POOL_SIZE` را متناسب با `max_connections` تنظیم کنید.

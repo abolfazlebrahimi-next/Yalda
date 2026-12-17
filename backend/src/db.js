@@ -25,6 +25,15 @@ const CFG = {
   connectionLimit: Math.max(1, parseInt(process.env.DB_POOL_SIZE || '10', 10)),
 }
 
+// MySQL 8 defaults to the `caching_sha2_password` plugin. When the connection is
+// not encrypted the driver must ask the server for its RSA public key to hash the
+// password, and MySQL rejects that unless the client opts in explicitly:
+//   Error: PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED …
+// Local and docker-compose setups talk over loopback/private network, so we allow
+// it by default. Set DB_ALLOW_PUBLIC_KEY=false to keep the stricter behaviour, or
+// DB_SSL=true to encrypt (recommended for a managed/remote database).
+const USE_SSL = String(process.env.DB_SSL || '').toLowerCase() === 'true'
+
 const CONN_OPTS = {
   host: CFG.host,
   port: CFG.port,
@@ -35,6 +44,11 @@ const CONN_OPTS = {
   decimalNumbers: true,
   supportBigNumbers: true,
   bigNumberStrings: false,
+  allowPublicKeyRetrieval: String(process.env.DB_ALLOW_PUBLIC_KEY || 'true').toLowerCase() !== 'false',
+  connectTimeout: parseInt(process.env.DB_CONNECT_TIMEOUT_MS || '10000', 10),
+  ...(USE_SSL
+    ? { ssl: { rejectUnauthorized: String(process.env.DB_SSL_VERIFY || 'true').toLowerCase() !== 'false' } }
+    : {}),
 }
 
 let pool = null

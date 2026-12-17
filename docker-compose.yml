@@ -39,6 +39,7 @@ services:
       DB_NAME: ${MYSQL_DATABASE:-yalda}
       DB_USER: ${MYSQL_USER:-yalda}
       DB_PASSWORD: ${MYSQL_PASSWORD:-yalda}
+      DB_ALLOW_PUBLIC_KEY: ${DB_ALLOW_PUBLIC_KEY:-true}
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
     ports:

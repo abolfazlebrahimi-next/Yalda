@@ -38,7 +38,7 @@ export default function LandingPage() {
             rel="noopener noreferrer"
             aria-label="چالش با دوستان"
           >
-            <img className="art art--friends" src="/art/hero-girl-question.webp" alt="" width="587" height="736" />
+            <img className="art art--friends" src="/art/hero-girl-question.webp" alt="" width="1000" height="1000" />
           </a>
           <button
             type="button"
@@ -46,7 +46,7 @@ export default function LandingPage() {
             onClick={() => setSocial(true)}
             aria-label="ما را در شبکه‌های اجتماعی دنبال کنید"
           >
-            <img className="art art--trophy" src="/art/hero-girl-trophy.webp" alt="" width="553" height="738" />
+            <img className="art art--trophy" src="/art/hero-girl-trophy.webp" alt="" width="1000" height="1000" />
           </button>
         </div>
 

@@ -55,9 +55,10 @@ export default function DesignPage() {
           <SectionHead title="کاراکترهای اصلی" action="تصویر ۳بعدی · ساختهٔ خودمان" />
           <div className="ds-cast">
             {[
-              ['/art/hero-boy.webp', 'پهلوانِ فکرکن', '#FBE9EA', 'قهرمان صفحهٔ اول · تیپ زرد'],
-              ['/art/hero-girl-question.webp', 'دوستِ چالشی', '#E4F1E9', 'تیل سبز · چالش با دوستان'],
-              ['/art/hero-girl-trophy.webp', 'قهرمانِ جام', '#FBF1DF', 'تیل کهربایی · نتیجهٔ برد'],
+              ['/art/hero-boy.webp', 'پهلوانِ پرسش', '#FBE9EA', 'کارت قرمز · صفحهٔ اول'],
+              ['/art/hero-boy-book.webp', 'بانوی دانش', '#EAF0FB', 'آواتار · کتاب‌خوان'],
+              ['/art/hero-girl-gamer.webp', 'شاهِ پیروز', '#F2E9FB', 'کارنامهٔ برد'],
+              ['/art/hero-boy-lantern.webp', 'آهنگرِ پهلوان', '#FDEDE6', 'با دست‌های خودم می‌سازم'],
             ].map(([src, label, bg, note]) => (
               <div className="ds-cast-card" key={src} style={{ background: bg }}>
                 <img src={src} alt={label} loading="lazy" />

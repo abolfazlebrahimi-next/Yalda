@@ -38,10 +38,10 @@ export function ResultSheet({
         <div className="res-art">
           <img
             className="res-art-img"
-            src={win ? '/art/hero-girl-trophy.webp' : '/art/hero-boy.webp'}
+            src={win ? '/art/hero-girl-gamer.webp' : '/art/hero-boy.webp'}
             alt=""
-            width={win ? 553 : 501}
-            height={win ? 738 : 719}
+            width={win ? 760 : 501}
+            height={win ? 1013 : 719}
           />
         </div>
 

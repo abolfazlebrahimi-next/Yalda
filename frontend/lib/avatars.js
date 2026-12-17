@@ -28,8 +28,8 @@ export const PRESET_AVATARS = [
   {
     id: 'champion',
     face: '/art/av-champion.webp',
-    name: 'خانوادهٔ یلدا',
-    motto: 'با هم می‌بریم',
+    name: 'بانوی یلدا',
+    motto: 'شب یلدا، شبِ ما',
     src: '/art/hero-girl-trophy.webp',
     bg: '#FBF1DF',
     ring: '#E9A93C',

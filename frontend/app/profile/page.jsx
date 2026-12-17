@@ -120,7 +120,7 @@ export default function ProfilePage() {
                   aria-pressed={on}
                 >
                   {isDefault && <span className="pf-badge">پیش‌فرض تو</span>}
-                  <span className="pf-card-img"><img src={a.src} alt={a.name} loading="lazy" /></span>
+                  <span className="pf-card-img"><img src={a.face} alt={a.name} loading="lazy" /></span>
                   <span className="pf-card-txt">
                     <b>{a.name}</b>
                     <i>{a.motto}</i>

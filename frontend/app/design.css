@@ -894,13 +894,17 @@ body:has(.lp) ::selection { background: var(--brand-green); color: #fff; }
 }
 
 /* friends tile */
+/* the friends / social cards are designed posters with their own type,
+   so they sit on a light tint (the baked-in lettering needs the contrast) */
 .tile--friends {
-  background: linear-gradient(168deg, #24895a 0%, var(--brand-green) 55%, #14603c 100%);
+  background: linear-gradient(168deg, #f2faf5 0%, #e4f1e9 60%, #dcece2 100%);
 }
 
 .art--friends {
-  height: 84%;
+  height: 100%;
   width: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
 }
 
 .tile-strip {
@@ -922,15 +926,18 @@ body:has(.lp) ::selection { background: var(--brand-green); color: #fff; }
 
 /* trophy tile */
 .tile--trophy {
-  background: linear-gradient(168deg, #f2b64f 0%, var(--brand-amber, #e9a93c) 60%, #d18f28 100%);
+  background: linear-gradient(168deg, #fefaef 0%, #fbf0d8 60%, #f8e8c6 100%);
 }
 
 .art--trophy {
   height: 100%;
   width: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
 }
 
-/* no drop-shadow on the amber tile — it read as a halo under the artwork */
+/* no drop-shadow on the light cards — on cream it read as a halo under the artwork */
+.tile--friends .art,
 .tile--trophy .art {
   filter: none;
 }

@@ -154,7 +154,7 @@ export default function FamilyRoomPage() {
       <main className="lt page">
         <LightHead chip="اتاق خانوادگی" />
         <div className="matchmaking">
-          <div className="art-frame"><img src="/art/hero-girl-trophy.webp" alt="" /></div>
+          <div className="art-frame"><img src="/art/hero-boy-book.webp" alt="" /></div>
           <p className="subtitle">در حال ورود به اتاق {code}…</p>
           {error && <p className="error-text">{error}</p>}
         </div>

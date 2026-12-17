@@ -283,7 +283,7 @@ export default function DuelPage() {
 
       {view === 'aborted' && (
         <div className="card ornate center-text mt-20">
-          <div className="art-frame case-art-frame"><img src="/art/hero-girl-trophy.webp" alt="" /></div>
+          <div className="art-frame case-art-frame"><img src="/art/hero-boy-book.webp" alt="" /></div>
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>نبرد لغو شد</h2>
           <p className="subtitle">حریف میدان را ترک کرد و نبرد نیمه‌کاره ماند. هیچ امتیازی از تو کم نشد.</p>
           <div className="col mt-12">

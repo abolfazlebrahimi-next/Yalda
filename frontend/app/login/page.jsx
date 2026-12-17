@@ -149,7 +149,12 @@ export default function LoginPage() {
             <span key={s} className={`auth-dot ${i <= step ? 'is-on' : ''}`} />
           ))}
         </div>
-        <span className="auth-step">مرحله {faDigits(step + 1)} از ۳</span>
+        <span className="auth-side">
+          <span className="lm-partner" title="لوکو">
+            <img src="/art/luko.webp" alt="لوکو" width={26} height={26} />
+          </span>
+          <span className="auth-step">مرحله {faDigits(step + 1)} از ۳</span>
+        </span>
       </header>
 
       <div className="auth-art" aria-hidden="true">

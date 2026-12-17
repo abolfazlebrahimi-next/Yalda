@@ -1763,3 +1763,10 @@ body:has(.home) .snowfall { display: block; }
   box-shadow: 0 4px 10px rgba(20, 96, 60, 0.22);
   z-index: 3;
 }
+
+/* login: partner logo beside the step counter */
+.auth-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

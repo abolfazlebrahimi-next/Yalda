@@ -3,7 +3,7 @@
 // failure scenarios (invalid code, duplicate answers, disconnects, isolation).
 import { io } from 'socket.io-client'
 
-const URL = process.env.QA_URL || 'http://localhost:3000'
+const URL = process.env.QA_URL || process.env.API_URL || 'http://127.0.0.1:4000'
 let pass = 0, fail = 0
 const results = []
 function check(name, cond, extra = '') {

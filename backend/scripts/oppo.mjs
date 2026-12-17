@@ -2,7 +2,7 @@
 // usage: node scripts/oppo.mjs duel   |   node scripts/oppo.mjs room
 import { io } from 'socket.io-client'
 
-const URL = 'http://localhost:3000'
+const URL = process.env.QA_URL || process.env.API_URL || 'http://127.0.0.1:4000'
 const mode = process.argv[2] || 'duel'
 const pid = 'oppo' + Math.random().toString(36).slice(2, 14).padEnd(12, '0') + 'xxxxxxxxxxxxxx'.slice(0, 19)
 const s = io(URL, { transports: ['websocket'] })

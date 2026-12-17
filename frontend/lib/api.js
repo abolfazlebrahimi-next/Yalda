@@ -1,19 +1,26 @@
 'use client'
 // lib/api.js — thin REST client (all realtime actions go through Socket.IO)
+//
+// By default every call goes to the same origin and Next.js rewrites /api/* to
+// the backend (see next.config.mjs). Set NEXT_PUBLIC_API_URL only when the
+// backend is served from a different, publicly reachable origin.
 import { getIdentity } from './identity'
+
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '')
+const apiUrl = path => `${API_BASE}${path}`
 
 async function request(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) }
   const id = getIdentity()
   if (id.playerId) headers['x-player-id'] = id.playerId
-  const res = await fetch(path, { ...options, headers })
+  const res = await fetch(apiUrl(path), { ...options, headers })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(data.error || 'خطای غیرمنتظره در ارتباط با سرور')
   return data
 }
 
 export function saveNickname(playerId, nickname) {
-  return fetch('/api/session', {
+  return fetch(apiUrl('/api/session'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ playerId, nickname }),

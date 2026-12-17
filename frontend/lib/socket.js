@@ -4,16 +4,23 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { io } from 'socket.io-client'
 import { getIdentity } from './identity'
 
+// Same origin by default: Next.js rewrites /socket.io/* to the backend, so the
+// browser never needs the backend host. Set NEXT_PUBLIC_SOCKET_URL only when the
+// realtime server is exposed directly on another origin.
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || undefined
+
 let _socket = null
 
 export function getSocket() {
   if (!_socket) {
-    _socket = io({
+    _socket = io(SOCKET_URL, {
+      path: process.env.NEXT_PUBLIC_SOCKET_PATH || '/socket.io',
       autoConnect: false,
       reconnection: true,
       reconnectionDelay: 700,
       reconnectionDelayMax: 5000,
-      transports: ['websocket', 'polling'], // websocket first, graceful fallback on weak mobile networks
+      transports: ['polling', 'websocket'], // polling works through any proxy, then upgrades to websocket
+      tryAllTransports: true,               // fall back instead of failing when an upgrade is blocked
     })
   }
   return _socket

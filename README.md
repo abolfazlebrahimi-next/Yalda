@@ -1,0 +1,219 @@
+# شاهنامه‌باز | نبرد قهرمانان — Yalda Multiplayer Quiz by LUKO
+
+بازی مسابقه‌ای زنده‌ی شاهنامه برای شب یلدا: ورود با نام مستعار، نبرد تصادفی با بازیکنان آنلاین، اتاق خانوادگی با کد دعوت، امتیازدهی در سمت سرور، جدول رتبه‌بندی جهانی (Elo) و کارنامه‌ی قابل اشتراک.
+
+«شب یلدا، وقت قهرمان شدنه!»
+
+> **ساختار پروژه به‌روزرسانی شد:** مخزن حالا دو اپ مستقل دارد — `frontend/` (Next.js) و `backend/` (Node + Socket.IO) — و دیتابیس **MySQL** است.
+> راهنمای مهاجرت از نسخه‌ی تک‌پروسه‌ی SQLite در انتهای همین فایل آمده است.
+
+---
+
+## ۱. ساختار پروژه
+
+```
+yalda/
+├── frontend/                  # Next.js 16 (App Router) — RTL، موبایل‌فرست
+│   ├── app/                   # صفحات: /، /duel، /family، /family/[code]، /leaderboard، /admin
+│   ├── components/            # کامپوننت‌های UI، تصویرسازی SVG، کارت اشتراک، فرم لید
+│   ├── lib/                   # کلاینت REST، سوکت، هویت محلی، اعداد فارسی
+│   ├── public/fonts/          # وزیرمتن (self-hosted woff2)
+│   ├── next.config.mjs        # پروکسی /api و /socket.io به بک‌اند
+│   ├── Dockerfile
+│   └── .env.local.example
+│
+├── backend/                   # Express REST + Socket.IO + MySQL
+│   ├── src/
+│   │   ├── server.js          # ورودی: HTTP + Socket.IO، اتصال/ری‌تری دیتابیس
+│   │   ├── api.js             # REST: session، leaderboard، room، leads، admin، health
+│   │   ├── engine.js          # موتور بازی بلادرنگ (matchmaking، اتاق‌ها، امتیاز، Elo)
+│   │   ├── db.js              # لایه‌ی MySQL (mysql2/promise) + کش سؤالات
+│   │   └── constants.js       # زمان‌ها و پارامترهای بازی
+│   ├── db/
+│   │   ├── schema.sql         # اسکیمای MySQL (idempotent — در هر بوت اجرا می‌شود)
+│   │   └── questions.json     # بانک اولیه‌ی ۳۰ سؤال (فقط بار اول seed می‌شود)
+│   ├── scripts/
+│   │   ├── qa-test.mjs        # تست چندنفره‌ی واقعی روی سوکت‌ها (۷۱ assertion)
+│   │   └── oppo.mjs           # حریف اسکریپتی برای تست دستی UI
+│   ├── Dockerfile
+│   └── .env.example
+│
+├── docker-compose.yml         # MySQL + backend + frontend
+├── package.json               # workspaces + اسکریپت‌های dev/start/db
+└── .env.example               # رمزهای compose
+```
+
+**پورت‌ها:** فرانت‌اند `3000` · بک‌اند `4000` · MySQL `3306`.
+
+مرورگر فقط با فرانت‌اند صحبت می‌کند؛ درخواست‌های `/api/*` و `/socket.io/*` با
+`rewrites` نکست به بک‌اند پروکسی می‌شوند (بدون CORS و بدون افشای آدرس بک‌اند).
+
+## ۲. پیش‌نیازها
+
+- Node.js ≥ 20
+- MySQL 8.0 (یا MariaDB ≥ 10.6) — یا فقط Docker برای بالا آوردن دیتابیس
+
+## ۳. راه‌اندازی سریع (توسعه)
+
+```bash
+# ۱) دیتابیس
+cp .env.example .env                 # رمزها/نام دیتابیس
+docker compose up -d mysql           # MySQL روی 127.0.0.1:3306
+
+# ۲) وابستگی‌ها (workspaces: هم فرانت هم بک)
+npm install
+
+# ۳) متغیرهای محیطی
+cp backend/.env.example backend/.env     # DB_USER/DB_PASSWORD/ADMIN_TOKEN
+cp frontend/.env.local.example frontend/.env.local
+
+# ۴) اجرا (هر دو اپ با هم)
+npm run dev
+```
+
+سپس `http://localhost:3000` را باز کنید. بررسی سلامت: `GET /api/health` (از همان فرانت هم کار می‌کند: `http://localhost:3000/api/health`).
+
+اسکریپت‌های کمکی:
+
+| دستور | کار |
+| --- | --- |
+| `npm run dev` | فرانت + بک با hot reload |
+| `npm run dev:backend` / `npm run dev:frontend` | فقط یکی از دو سرویس |
+| `npm run build` | بیلد پروداکشن فرانت‌اند |
+| `npm start` | اجرای پروداکشن هر دو |
+| `npm run db:up` / `npm run db:down` | بالا/پایین کردن MySQL |
+| `npm run db:shell` | شل `mysql` داخل کانتینر |
+| `npm run qa` | تست چندنفره‌ی سوکت‌ها روی بک‌اند در حال اجرا |
+
+## ۴. پشته‌ی فنی
+
+| لایه | فناوری | چرا |
+| --- | --- | --- |
+| Frontend | Next.js 16 (App Router) + React 19، CSS اختصاصی | سریع، RTL-first، بدون وابستگی UI سنگین |
+| Realtime | Socket.IO (WebSocket + polling fallback) | پایدار روی شبکه‌ی ضعیف موبایل ایران |
+| REST | Express (پورت جدا از فرانت) | جداسازی کامل فرانت/بک |
+| Database | **MySQL 8** با `mysql2/promise` | تراکنش‌های واقعی، چندنویس، بکاپ استاندارد |
+| Fonts | Vazirmatn (self-hosted woff2) | بدون CDN، سازگار با شبکه‌های فیلترشده |
+
+## ۵. نقشه‌ی امکانات (P0–P2)
+
+- **P0** لندینگ + ورود نام مستعار (ذخیره در localStorage) — `frontend/app/page.jsx`
+- **P0** matchmaking تصادفی بلادرنگ (صف FIFO، فقط بازیکن واقعی) — `backend/src/engine.js`
+- **P0** اتاق خانوادگی با کد ۶ نویسه‌ای + QR + لینک دعوت — `frontend/app/family/*`
+- **P0** ۱۰ سؤال همگام برای همه‌ی بازیکنان با deadline مشترک
+- **P0** امتیازدهی در سمت سرور (۱۰۰ امتیاز + حداکثر ۳۰ امتیاز سرعت؛ پاسخ درست تا قبل از ثبت ارسال نمی‌شود)
+- **P0** جدول جهانی نبردها (Elo + برد، ۱۰۰ نفر اول، صفحه‌بندی، رتبه‌ی من)
+- **P0** جدول مستقل اتاق خانوادگی (زنده + رتبه‌بندی نهایی ذخیره‌شده) — جدول `room_results`
+- **P1** صفحه‌ی نتیجه، مسابقه‌ی دوباره، کارت اشتراک (canvas 1080×1920 + Web Share)، هویت پایدار
+- **P2** ثبت شماره‌ی والدین (`POST /api/leads` با dedupe و consent)، پنل مدیریت `/admin`، انیمیشن‌ها، آمار
+
+## ۶. دیتابیس MySQL
+
+اسکیما در `backend/db/schema.sql` است و **در هر بوت** با `CREATE TABLE IF NOT EXISTS` اجرا می‌شود (بدون نیاز به migration دستی). بانک ۳۰ سؤال فقط وقتی جدول `questions` خالی باشد از `backend/db/questions.json` پر می‌شود؛ بعد از آن منبع حقیقت فقط دیتابیس است.
+
+| جدول | کاربرد |
+| --- | --- |
+| `players` | هویت، Elo، برد/باخت/مساوی، تعداد بازی، امتیاز، پاسخ درست/کل |
+| `questions` | بانک سؤال (گزینه‌ها JSON، پاسخ درست، توضیح، دسته، سختی، فعال) |
+| `matches` / `match_participants` | رکورد نبرد + نتیجه‌ی هر بازیکن |
+| `answers` | هر پاسخ ثبت‌شده (UNIQUE روی match/player/question → ضدتکرار) |
+| `family_rooms` / `room_participants` | اتاق‌ها + شرکت‌کنندگان زنده |
+| `room_results` | رتبه‌بندی نهایی هر بازی خانوادگی (جدا از جدول جهانی) |
+| `leads` | شماره‌ی والدین (UNIQUE)، رضایت، نام مستعار |
+
+نکات پیاده‌سازی:
+- تمام نوشتن‌های چندردیفی داخل تراکنش (`DB.withTransaction`) انجام می‌شود.
+- بانک سؤال در حافظه کش می‌شود (خواندن همگام برای هر broadcast) و پس از هر تغییر در پنل مدیریت دوباره بارگذاری می‌شود.
+- `dateStrings: true` و `decimalNumbers: true` تا خروجی REST همان شکل قبلی (رشته‌ی تاریخ، عدد اعشاری) را داشته باشد.
+
+اتصال دیتابیس با ری‌تری انجام می‌شود (`DB_CONNECT_RETRIES`, پیش‌فرض ۱۰ تلاش هر ۳ ثانیه) تا در docker-compose که MySQL دیر بالا می‌آید، سرویس کرش نکند.
+
+### اجرای دستی بدون Docker
+
+```sql
+CREATE DATABASE yalda CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'yalda'@'%' IDENTIFIED BY 'yalda';
+GRANT ALL PRIVILEGES ON yalda.* TO 'yalda'@'%';
+```
+
+## ۷. متغیرهای محیطی
+
+**backend/.env**
+
+| متغیر | پیش‌فرض | توضیح |
+| --- | --- | --- |
+| `PORT` / `HOST` | `4000` / `0.0.0.0` | پورت و اینترفیس API + Socket.IO |
+| `DB_HOST` / `DB_PORT` | `127.0.0.1` / `3306` | آدرس MySQL |
+| `DB_USER` / `DB_PASSWORD` / `DB_NAME` | `yalda` / `yalda` / `yalda` | اعتبارنامه و نام دیتابیس |
+| `DB_POOL_SIZE` | `10` | اندازه‌ی pool |
+| `DB_CONNECT_RETRIES` / `DB_CONNECT_DELAY_MS` | `10` / `3000` | ری‌تری اتصال در بوت |
+| `ADMIN_TOKEN` | — | **در پروداکشن الزامی**؛ بدون آن `/api/admin/*` پاسخ 503 می‌دهد |
+| `PUBLIC_BASE_URL` | — | آدرس پایه در کارت اشتراک |
+| `CORS_ORIGINS` | خالی (همه) | لیست دامنه‌های مجاز، جداشده با کاما |
+
+**frontend/.env.local**
+
+| متغیر | پیش‌فرض | توضیح |
+| --- | --- | --- |
+| `BACKEND_ORIGIN` | `http://127.0.0.1:4000` | مقصد پروکسی `/api` و `/socket.io` |
+| `NEXT_PUBLIC_API_URL` | خالی (same-origin) | فقط اگر بک‌اند روی origins عمومی جدا باشد |
+| `NEXT_PUBLIC_SOCKET_URL` | خالی (same-origin) | همان، برای سوکت |
+
+هیچ secret دیگری لازم نیست؛ بازی هیچ API خارجی مصرف نمی‌کند. `.env` را هرگز commit نکنید.
+
+## ۸. ویرایش سؤال‌ها
+
+- بانک اولیه: `backend/db/questions.json` (فقط بار اول seed می‌شود).
+- ویرایش زنده: پنل `/admin` با توکن `ADMIN_TOKEN` — تغییر متن/گزینه‌ها/پاسخ درست/توضیح/دسته/سختی، افزودن سؤال، غیرفعال‌کردن سؤال بد (فوراً از بازی خارج می‌شود)، حذف.
+- تغییرات پنل بلافاصله روی کش سرور اعمال می‌شود؛ نیازی به ری‌استارت نیست.
+
+## ۹. دیپلوی
+
+**الف) Docker Compose (پیشنهادی)**
+
+```bash
+cp .env.example .env        # رمز root و کاربر MySQL
+export ADMIN_TOKEN=$(openssl rand -hex 16)
+docker compose up --build -d
+# فرانت: http://HOST:3000 · بک: http://HOST:4000 · health: /api/health
+```
+
+داده‌ی MySQL روی volume `mysql-data` می‌ماند؛ بکاپ: `docker compose exec mysql mysqldump -uyalda -pyalda yalda > yalda.sql`.
+
+**ب) اجرای مستقیم روی سرور**
+
+```bash
+npm ci
+npm run build
+NODE_ENV=production ADMIN_TOKEN=… npm run start   # یا دو سرویس جدا با pm2/systemd
+```
+
+- پشت nginx: فقط فرانت را expose کنید و `/api` و `/socket.io` را به بک‌اند پروکسی کنید (یا همان rewrites نکست را استفاده کنید و بک‌اند را داخلی نگه دارید).
+- برای WebSocket در nginx، هدرهای `Upgrade`/`Connection` را عبور دهید.
+- `GET /api/health` برای uptime probe (کد ۵۰۳ اگرMySQL در دسترس نباشد).
+
+## ۱۰. تست
+
+```bash
+# بک‌اند باید در حال اجرا باشد
+npm run qa                                     # QA_URL پیش‌فرض http://127.0.0.1:4000
+QA_URL=https://api.example.com QA_ADMIN_TOKEN=… npm run qa
+```
+
+`qa-test.mjs` با ۲۰+ کلاینت واقعی سوکت، ماتریس کامل را می‌سنجد: matchmaking، یکسانی توالی سؤال‌ها، عدم افشای پاسخ درست، سازگاری امتیاز و برنده، نوشتن در جدول رتبه‌بندی، لغو/تایم‌اوت صف، ورود هم‌زمان، قطع اتصال/رهاکردن بازی، چرخه‌ی اتاق خانوادگی، جداسازی اتاق‌ها، پاسخ تکراری، کد نامعتبر، اعتبارسنجی و dedupe لید، احراز هویت پنل و فعال/غیرفعال کردن سؤال، و جلوگیری از بازی با خود.
+
+## ۱۱. مهاجرت از نسخه‌ی قبلی (SQLite، تک‌پروسه)
+
+- مسیرهای قبلی `app/`, `components/`, `lib/`, `public/` → داخل `frontend/`، و `server/`, `server.js` → داخل `backend/src/` منتقل شده‌اند.
+- فرانت و بک دیگر یک پروسه نیستند: فرانت روی `3000` و بک روی `4000` اجرا می‌شود و با `rewrites` به هم وصل می‌شوند.
+- SQLite (`better-sqlite3`, فایل `data/yalda.db`) کاملاً حذف شد؛ همه‌ی کوئری‌ها MySQL هستند و async شده‌اند.
+- `deploy/start.sh` و تنظیمات دیپلوی تک‌سایتی قبلی حذف شدند (`docker-compose.yml` جای آن‌ها را گرفته است). فایل `.zcode-site.json` فقط به‌عنوان شناسه‌ی سایت قدیمی نگه داشته شده و با این ساختار جدید کاربردی ندارد.
+- داده‌های داخل فایل SQLite قدیمی به‌طور خودکار منتقل نمی‌شوند؛ اگر لازم است، با یک اسکریپت یک‌باره (`SELECT` از SQLite → `INSERT` در MySQL) منتقل کنید. سؤال‌ها دوباره از `questions.json` seed می‌شوند و بازیکنان/نبردهای قدیمی معمولاً ارزش مهاجرت ندارند.
+
+## ۱۲. محدودیت‌های شناخته‌شده
+
+- وضعیت بلادرنگ (صف، نبردها و اتاق‌های زنده) در حافظه‌ی یک پروسه است؛ برای مقیاس افقی به Redis/pub-sub نیاز است (دیتابیس از قبل MySQL و چندنویس است).
+- اتصال دیتابیس با یک pool مشترک؛ برای ترافیک سنگین `DB_POOL_SIZE` را متناسب با `max_connections` تنظیم کنید.
+- سؤال‌ها پیش‌نویس اولیه هستند؛ قبل از انتشار عمومی در `/admin` بازبینی کنید.
+- کارت اشتراک با canvas ساخته می‌شود؛ Web Share با فایل روی موبایل Chromium/Safari کار می‌کند، دسکتاپ fallback به کپی/دانلود دارد.
+- در صف، بازیکن واقعی لازم است؛ ربات وجود ندارد و پیام «حریف پیدا نشد» نمایش داده می‌شود.

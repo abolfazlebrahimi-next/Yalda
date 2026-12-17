@@ -1,0 +1,63 @@
+# شاهنامه‌باز — local/production stack: MySQL + backend (API & realtime) + frontend (Next.js)
+#   docker compose up -d mysql     # database only (then `npm run dev` for hot reload)
+#   docker compose up --build      # full stack on http://localhost:3000
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: yalda-mysql
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-yalda}
+      MYSQL_USER: ${MYSQL_USER:-yalda}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-yalda}
+      TZ: UTC
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${MYSQL_ROOT_PASSWORD:-change-me-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    container_name: yalda-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-yalda}
+      DB_USER: ${MYSQL_USER:-yalda}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-yalda}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_ORIGIN: http://backend:4000
+    container_name: yalda-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NODE_ENV: production
+      BACKEND_ORIGIN: http://backend:4000
+    ports:
+      - "3000:3000"
+
+volumes:
+  mysql-data:

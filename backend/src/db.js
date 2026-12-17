@@ -1,0 +1,234 @@
+// backend/src/db.js — MySQL (mysql2/promise) persistence layer
+//
+// Design notes:
+//  * All game data lives in MySQL. The realtime engine keeps its hot state in
+//    memory (queue, live matches/rooms) and writes through to MySQL.
+//  * Question bank is small and read on every state broadcast, so it is cached
+//    in memory (synchronous reads) and reloaded after any admin write.
+//  * `dateStrings: true` keeps DATETIME values as 'YYYY-MM-DD HH:MM:SS' strings
+//    (same shape SQLite used to return) and `decimalNumbers: true` turns
+//    DECIMAL aggregates (win rate) into plain numbers.
+
+const fs = require('fs')
+const path = require('path')
+const mysql = require('mysql2/promise')
+
+const SCHEMA_FILE = path.join(__dirname, '..', 'db', 'schema.sql')
+const SEED_FILE = path.join(__dirname, '..', 'db', 'questions.json')
+
+const CFG = {
+  host: process.env.DB_HOST || '127.0.0.1',
+  port: parseInt(process.env.DB_PORT || '3306', 10),
+  user: process.env.DB_USER || 'yalda',
+  password: process.env.DB_PASSWORD || 'yalda',
+  database: process.env.DB_NAME || 'yalda',
+  connectionLimit: Math.max(1, parseInt(process.env.DB_POOL_SIZE || '10', 10)),
+}
+
+const CONN_OPTS = {
+  host: CFG.host,
+  port: CFG.port,
+  user: CFG.user,
+  password: CFG.password,
+  charset: 'utf8mb4',
+  dateStrings: true,
+  decimalNumbers: true,
+  supportBigNumbers: true,
+  bigNumberStrings: false,
+}
+
+let pool = null
+
+// ---------- question cache (synchronous reads) ----------
+/** @type {Map<string, {id:string,question:string,options:string[],correctAnswer:number,explanation:string,category:string,difficulty:string,active:number}>} */
+let questionCache = new Map()
+let activeQuestionIds = []
+
+function rowToQuestion(r) {
+  let options = []
+  try { options = JSON.parse(r.options) } catch { options = [] }
+  return {
+    id: r.id,
+    question: r.question,
+    options,
+    correctAnswer: r.correct_answer,
+    explanation: r.explanation || '',
+    category: r.category,
+    difficulty: r.difficulty,
+    active: r.active,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  }
+}
+
+async function reloadQuestions() {
+  const [rows] = await pool.query(
+    'SELECT id, question, options, correct_answer, explanation, category, difficulty, active, created_at, updated_at FROM questions'
+  )
+  const next = new Map()
+  const active = []
+  for (const r of rows) {
+    const q = rowToQuestion(r)
+    next.set(q.id, q)
+    if (q.active) active.push(q.id)
+  }
+  questionCache = next
+  activeQuestionIds = active
+  return { total: next.size, active: active.length }
+}
+
+// ---------- low level helpers ----------
+async function query(sql, params = []) {
+  const [rows] = await pool.query(sql, params)
+  return rows
+}
+
+/** INSERT/UPDATE/DELETE → { affectedRows, insertId } */
+async function run(sql, params = []) {
+  const [result] = await pool.query(sql, params)
+  return result
+}
+
+async function withTransaction(fn) {
+  const conn = await pool.getConnection()
+  const tx = {
+    query: async (sql, params = []) => (await conn.query(sql, params))[0],
+    run: async (sql, params = []) => (await conn.query(sql, params))[0],
+  }
+  try {
+    await conn.beginTransaction()
+    const out = await fn(tx)
+    await conn.commit()
+    return out
+  } catch (err) {
+    try { await conn.rollback() } catch { /* connection already gone */ }
+    throw err
+  } finally {
+    conn.release()
+  }
+}
+
+async function ping() {
+  await pool.query('SELECT 1')
+  return true
+}
+
+// ---------- schema + seed ----------
+async function ensureDatabase() {
+  // The database itself may not exist yet (fresh docker volume / new host).
+  const conn = await mysql.createConnection({ ...CONN_OPTS })
+  try {
+    await conn.query(
+      `CREATE DATABASE IF NOT EXISTS \`${CFG.database.replace(/`/g, '')}\` ` +
+      'CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+    )
+  } catch (err) {
+    // No CREATE privilege: fine as long as the database already exists.
+    if (err.code !== 'ER_DBACCESS_DENIED_ERROR' && err.code !== 'ER_ACCESS_DENIED_ERROR') throw err
+    console.warn(`[db] cannot create database "${CFG.database}" (${err.code}) — assuming it exists`)
+  } finally {
+    await conn.end().catch(() => {})
+  }
+}
+
+async function applySchema() {
+  const sql = fs.readFileSync(SCHEMA_FILE, 'utf8')
+  const conn = await mysql.createConnection({ ...CONN_OPTS, database: CFG.database, multipleStatements: true })
+  try {
+    await conn.query(sql)
+  } finally {
+    await conn.end().catch(() => {})
+  }
+}
+
+async function seedQuestions() {
+  const [[row]] = await pool.query('SELECT COUNT(*) AS c FROM questions')
+  if (row.c > 0) return 0
+  const seed = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'))
+  const list = Array.isArray(seed) ? seed : seed.questions || []
+  if (!list.length) return 0
+  await withTransaction(async (tx) => {
+    for (const q of list) {
+      await tx.run(
+        `INSERT IGNORE INTO questions (id, question, options, correct_answer, explanation, category, difficulty, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+        [q.id, q.question, JSON.stringify(q.options), q.correctAnswer, q.explanation || '', q.category || 'عمومی', q.difficulty || 'easy']
+      )
+    }
+  })
+  console.log(`[db] seeded ${list.length} questions`)
+  return list.length
+}
+
+/**
+ * Connect, make sure the schema exists, seed the question bank and warm the cache.
+ * Throws when MySQL is unreachable so the caller can retry.
+ */
+async function init() {
+  await ensureDatabase()
+  pool = mysql.createPool({ ...CONN_OPTS, database: CFG.database, waitForConnections: true, queueLimit: 0 })
+  await applySchema()
+  const seeded = await seedQuestions()
+  const cache = await reloadQuestions()
+  console.log(`[db] MySQL ready — ${CFG.user}@${CFG.host}:${CFG.port}/${CFG.database} (${cache.active}/${cache.total} active questions${seeded ? `, ${seeded} seeded` : ''})`)
+  return cache
+}
+
+async function close() {
+  if (pool) { const p = pool; pool = null; await p.end().catch(() => {}) }
+}
+
+// ---------- sync question accessors (served from cache) ----------
+function pickQuestionIds(n) {
+  const list = activeQuestionIds.slice()
+  const take = Math.min(n, list.length)
+  for (let i = 0; i < take; i++) {
+    const j = i + Math.floor(Math.random() * (list.length - i))
+    const tmp = list[i]; list[i] = list[j]; list[j] = tmp
+  }
+  return list.slice(0, take)
+}
+function getQuestion(id) { return questionCache.get(id) || null }
+function correctIndexOf(id) {
+  const q = questionCache.get(id)
+  return q ? q.correctAnswer : -1
+}
+function activeQuestionsCount() { return activeQuestionIds.length }
+
+// ---------- players ----------
+async function upsertPlayer(id, nickname) {
+  await run(
+    `INSERT INTO players (id, nickname) VALUES (?, ?)
+     ON DUPLICATE KEY UPDATE nickname = VALUES(nickname), last_seen = CURRENT_TIMESTAMP`,
+    [id, nickname]
+  )
+}
+
+async function playerStats(id) {
+  const rows = await query(
+    `SELECT id, nickname, elo, wins, losses, draws, matches,
+            total_points AS totalPoints, correct_answers AS correctAnswers, total_answers AS totalAnswers
+     FROM players WHERE id = ?`,
+    [id]
+  )
+  return rows[0] || null
+}
+
+module.exports = {
+  CFG,
+  init,
+  close,
+  ping,
+  query,
+  run,
+  withTransaction,
+  reloadQuestions,
+  // sync (cache-backed)
+  pickQuestionIds,
+  getQuestion,
+  correctIndexOf,
+  activeQuestionsCount,
+  // players
+  upsertPlayer,
+  playerStats,
+}

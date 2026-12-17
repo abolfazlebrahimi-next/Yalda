@@ -1,7 +1,6 @@
 'use client'
 // components/result-sheet.jsx — screen 3: the light result sheet (used by the duel page + design preview)
 import Link from 'next/link'
-import { GirlTrophy, BoyReading } from './characters'
 import { faDigits, faNumber, formatDuration } from '@/lib/fa'
 
 export function ResultSheet({
@@ -37,7 +36,13 @@ export function ResultSheet({
         <span className="res-kicker">{win ? 'نتیجهٔ نبرد' : 'کارنامهٔ نبرد'}</span>
 
         <div className="res-art">
-          {win ? <GirlTrophy size={170} /> : <BoyReading size={170} />}
+          <img
+            className="res-art-img"
+            src={win ? '/art/hero-girl-trophy.webp' : '/art/hero-boy.webp'}
+            alt=""
+            width={win ? 553 : 501}
+            height={win ? 738 : 719}
+          />
         </div>
 
         <h1 className="res-title">{title}</h1>

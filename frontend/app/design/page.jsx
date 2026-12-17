@@ -40,7 +40,7 @@ export default function DesignPage() {
         <div className="lm-title-row">
           <div>
             <h1>سیستم طراحی</h1>
-            <p>مینیمال، قرمز و سبز · کاملاً برداری</p>
+            <p>مینیمال، قرمز و سبز · برداری + تصویر</p>
           </div>
           <Link href="/" className="lm-icon-btn" aria-label="بازگشت">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
@@ -51,7 +51,25 @@ export default function DesignPage() {
 
         {/* characters */}
         <section className="lp-section">
-          <SectionHead title="کاراکترها" action="SVG · بدون تصویر" />
+          <SectionHead title="کاراکترهای اصلی" action="تصویر ۳بعدی · ساختهٔ خودمان" />
+          <div className="ds-cast">
+            {[
+              ['/art/hero-boy.webp', 'پهلوانِ فکرکن', '#FBE9EA', 'قهرمان صفحهٔ اول · تیپ زرد'],
+              ['/art/hero-girl-question.webp', 'دوستِ چالشی', '#E4F1E9', 'تیل سبز · چالش با دوستان'],
+              ['/art/hero-girl-trophy.webp', 'قهرمانِ جام', '#FBF1DF', 'تیل کهربایی · نتیجهٔ برد'],
+            ].map(([src, label, bg, note]) => (
+              <div className="ds-cast-card" key={src} style={{ background: bg }}>
+                <img src={src} alt={label} loading="lazy" />
+                <b>{label}</b>
+                <span>{note}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* avatars */}
+        <section className="lp-section">
+          <SectionHead title="آواتارها" action="SVG · درون برنامه" />
           <div className="ds-chars">
             {[
               [BoyReading, 'پهلوانِ کتاب‌خوان', '#FBE9EA'],
@@ -143,7 +161,8 @@ export default function DesignPage() {
         </section>
 
         <p className="lp-note" style={{ margin: 0 }}>
-          همه‌ی کاراکترها و آواتارها SVG دست‌ساز هستند؛ بدون تصویر رستری و بدون وابستگی خارجی.
+          کاراکترهای صفحهٔ اول تصویرهای سه‌بعدیِ ساخته‌شده با مدل تصویرساز هستند (پس‌زمینه حذف شده،
+          خروجی WebP سبک). آواتارهای داخل بازی و آیکون‌ها هنوز SVG دست‌ساز و بدون وابستگی خارجی‌اند.
           رنگ‌ها با متغیرهای CSS تعریف شده‌اند تا تم را بتوان یک‌جا عوض کرد.
         </p>
       </div>

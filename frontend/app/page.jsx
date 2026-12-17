@@ -81,7 +81,6 @@ export default function LandingPage() {
           </button>
         </div>
 
-        <p className="intro-foot">شاهنامه‌باز · میزبان لوکو</p>
       </div>
 
       <TabBar active="home" />

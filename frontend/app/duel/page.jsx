@@ -11,6 +11,7 @@ import LeadForm from '@/components/LeadForm'
 import { ResultSheet } from '@/components/result-sheet'
 import { getIdentity, isSignedIn } from '@/lib/identity'
 import { faDigits, faNumber, heroTitle, formatDuration, DIFFICULTY_LABELS } from '@/lib/fa'
+import { createDemoBattle, DEMO_PLAYERS, demoMe } from '@/lib/demo'
 import { LightHead, TabBar } from '@/components/light'
 
 const LETTERS = ['الف', 'ب', 'ج', 'د']
@@ -37,6 +38,9 @@ export default function DuelPage() {
   const [shareOpen, setShareOpen] = useState(false)
   const [queueHint, setQueueHint] = useState('')
   const selectedRef = useRef(null)
+  const [demo, setDemo] = useState(false)
+  const demoRef = useRef(null)
+  const demoStartedRef = useRef(false)
 
   // load identity — the duel needs a signed-in hero
   useEffect(() => {
@@ -45,6 +49,46 @@ export default function DuelPage() {
     if (id.nickname) setNickname(id.nickname)
     else setView('nickname')
   }, [router])
+
+  // no backend? fall back to the local demo match after a short grace period
+  useEffect(() => {
+    if (connected) { setDemo(false); return }
+    const t = setTimeout(() => setDemo(true), 2200)
+    return () => clearTimeout(t)
+  }, [connected])
+
+  // local demo match: queue for a moment, then play against a demo rival
+  useEffect(() => {
+    if (!demo || !nickname || demoStartedRef.current) return
+    demoStartedRef.current = true
+    setView('queued')
+    const id = getIdentity()
+    const start = setTimeout(() => {
+      let seed = 0
+      for (const ch of id.playerId) seed += ch.charCodeAt(0)
+      const opp = DEMO_PLAYERS[seed % DEMO_PLAYERS.length]
+      const me = demoMe(id.playerId, nickname)
+      const engine = createDemoBattle({
+        me,
+        opponent: opp,
+        questionCount: 8,
+        onState: (s) => {
+          setMatch(s)
+          selectedRef.current = s.myOption
+          setView(v => (v === 'result' || v === 'aborted' ? v : 'battle'))
+          if (s.phase === 'reveal' && s.myPoints > 0) setToast({ id: Date.now(), text: `+${faNumber(s.myPoints)}` })
+        },
+        onFinish: (p) => { setResult(p); setView('result'); setRematchSent(false) },
+      })
+      demoRef.current = engine
+      engine.start()
+    }, 1900)
+    return () => {
+      clearTimeout(start)
+      if (demoRef.current) { demoRef.current.stop(); demoRef.current = null }
+      demoStartedRef.current = false
+    }
+  }, [demo, nickname])
 
   // rotating tips while waiting
   useEffect(() => {
@@ -124,6 +168,7 @@ export default function DuelPage() {
     if (!match || match.phase !== 'question') return
     if (selectedRef.current !== null && selectedRef.current !== undefined) return
     selectedRef.current = option
+    if (demoRef.current) { demoRef.current.answer(option); return }
     setMatch(m => (m ? { ...m, myOption: option } : m))
     emit('duel:answer', { matchId: match.matchId, questionId: match.question.id, option }, (ack) => {
       if (!ack?.ok && ack?.code === 'duplicate') selectedRef.current = match.myOption
@@ -131,6 +176,14 @@ export default function DuelPage() {
   }
 
   const requestRematch = () => {
+    if (demoRef.current) {
+      if (demoRef.current) { demoRef.current.stop(); demoRef.current = null }
+      demoStartedRef.current = false
+      setResult(null)
+      setMatch(null)
+      setView('loading')
+      return
+    }
     setRematchSent(true)
     emit('duel:rematch', null, (ack) => {
       if (!ack?.ok) { setRematchSent(false); setQueueHint(ack?.message || '') }
@@ -138,6 +191,7 @@ export default function DuelPage() {
   }
 
   const cancelQueue = () => {
+    if (demoRef.current) { demoRef.current.stop(); demoRef.current = null; router.push('/'); return }
     emit('duel:queue:cancel', null, () => router.push('/'))
   }
 
@@ -164,7 +218,13 @@ export default function DuelPage() {
 
   return (
     <main className="lt page">
-      <LightHead chip="میدان نبرد" />
+      <LightHead chip={demo ? 'حالت نمایش' : 'میدان نبرد'} />
+      {demo && (
+        <div className="demo-banner">
+          <b>حالت نمایش بدون بک‌اند</b>
+          <span>حریف مصنوعی است و امتیازها ذخیره نمی‌شوند.</span>
+        </div>
+      )}
       {toast && <div className="pts-toast" key={toast.id}>{toast.text}</div>}
 
       {view === 'loading' && (
@@ -248,7 +308,7 @@ export default function DuelPage() {
       )}
 
       <ShareCard open={shareOpen} onClose={() => setShareOpen(false)} payload={sharePayload} />
-      {view === 'result' && result && <LeadForm nickname={result.me?.nickname || nickname} />}
+      {view === 'result' && result && !result.demo && <LeadForm nickname={result.me?.nickname || nickname} />}
     
       <TabBar active="duel" />
     </main>

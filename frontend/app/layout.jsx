@@ -20,18 +20,12 @@ export const viewport = {
   userScalable: false,
 }
 
-const LUKO_URL = process.env.NEXT_PUBLIC_LUKO_URL || 'https://luko.ir'
-
 export default function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl">
       <body>
         <Snowfall />
         {children}
-        <footer className="app-footer">
-          میزبان: <b>لوکو</b> | بازی. یادگیری. رشد —{' '}
-          <a href={LUKO_URL} target="_blank" rel="noreferrer">دنیای لوکو رو کشف کن</a>
-        </footer>
       </body>
     </html>
   )

@@ -8,7 +8,7 @@ import { getSocket, useSession } from '@/lib/socket'
 import { CountdownRing, Confetti, NicknameGuard, OrnamentDivider } from '@/components/ui'
 import { WatermelonSlice, Star8, Crown, Lantern } from '@/components/art'
 import ShareCard from '@/components/ShareCard'
-import { getIdentity } from '@/lib/identity'
+import { getIdentity, isSignedIn } from '@/lib/identity'
 import { faDigits, faNumber, normalizeFaCode, DIFFICULTY_LABELS } from '@/lib/fa'
 import { LightHead, TabBar } from '@/components/light'
 
@@ -26,6 +26,7 @@ export default function FamilyRoomPage() {
   const joinedRef = useRef(false)
   const [retryTick, setRetryTick] = useState(0)
   const [qr, setQr] = useState(null)
+  const [offline, setOffline] = useState(false) // demo-offline: no realtime server
   const [copied, setCopied] = useState('')
   const [toast, setToast] = useState(null)
   const [shareOpen, setShareOpen] = useState(false)

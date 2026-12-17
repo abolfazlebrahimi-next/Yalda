@@ -9,6 +9,7 @@ import {
 } from '@/lib/api'
 import { faDigits, faNumber, CATEGORY_LIST, DIFFICULTY_LABELS } from '@/lib/fa'
 import { LightHead, TabBar } from '@/components/light'
+import { isOffline } from '@/lib/api'
 
 export default function AdminPage() {
   const [token, setToken] = useState('')
@@ -86,15 +87,22 @@ export default function AdminPage() {
           />
           {authError && <p className="error-text">{authError}</p>}
           <button className="btn btn-gold btn-block mt-12" onClick={() => tryAuth(token)}>ورود</button>
+          <p className="hint center-text mt-8">حالت نمایش: هر توکنی (مثلاً <b>demo</b>) پذیرفته می‌شود و بانک سؤال نمایشی باز می‌شود.</p>
         </div>
       </main>
     )
   }
 
   return (
-    <main className="page wide">
+    <main className="lt page wide">
       <LightHead chip="پنل مدیریت" />
       <h1 className="h-display h-gold" style={{ fontSize: 22 }}>پنل مدیر</h1>
+      {isOffline() && (
+        <div className="demo-banner">
+          <b>حالت نمایش بدون بک‌اند</b>
+          <span>تغییرات ذخیره نمی‌شوند؛ فقط برای بررسی رابط کاربری.</span>
+        </div>
+      )}
 
       <div className="tabs mt-12">
         <button className={`tab-btn ${tab === 'questions' ? 'active' : ''}`} onClick={() => setTab('questions')}>سوالات ({faDigits(questions.length)})</button>

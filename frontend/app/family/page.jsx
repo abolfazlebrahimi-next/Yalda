@@ -10,6 +10,7 @@ import { getIdentity, isSignedIn } from '@/lib/identity'
 import { getRoomInfo } from '@/lib/api'
 import { normalizeFaCode } from '@/lib/fa'
 import { LightHead, TabBar } from '@/components/light'
+import DemoFamily from '@/components/demo-family'
 
 export default function FamilyPage() {
   return (
@@ -28,6 +29,14 @@ function FamilyPageInner() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [info, setInfo] = useState(null) // room preview from ?code=
+  const [demo, setDemo] = useState(false)
+
+  // the family room needs the realtime server; without it we run a local demo room
+  useEffect(() => {
+    if (connected) { setDemo(false); return }
+    const t = setTimeout(() => setDemo(true), 2200)
+    return () => clearTimeout(t)
+  }, [connected])
 
   useEffect(() => {
     const id = getIdentity()
@@ -96,8 +105,9 @@ function FamilyPageInner() {
 
   return (
     <main className="lt page">
-      <LightHead chip="رقابت خانوادگی" />
+      <LightHead chip={demo ? 'اتاق نمایشی' : 'رقابت خانوادگی'} />
 
+      {demo ? <DemoFamily nickname={nickname} /> : (<>
       <div className="row center" style={{ gap: 6, marginTop: 4 }}>
         <h1 className="h-display h-gold" style={{ fontSize: 24 }}>رقابت خانوادگی</h1>
       </div>
@@ -142,6 +152,7 @@ function FamilyPageInner() {
 
       {error && <p className="error-text">{error}</p>}
       <Link href="/" className="small muted row center mt-16">بازگشت به خانه</Link>
+      </>)}
     
       <TabBar active="family" />
     </main>

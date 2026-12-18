@@ -2,7 +2,7 @@
 // lib/socket.js — socket.io singleton + React session hook (identity, reconnect, resume)
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { io } from 'socket.io-client'
-import { getIdentity } from './identity'
+import { getIdentity, saveNickname } from './identity'
 
 // Same origin by default: Next.js rewrites /socket.io/* to the backend, so the
 // browser never needs the backend host. Set NEXT_PUBLIC_SOCKET_URL only when the
@@ -50,7 +50,7 @@ export function useSession() {
       const id = getIdentity()
       socket.emit('session:register', {
         playerId: id.playerId,
-        nickname: id.nickname || 'قهرمان بی‌نام',
+        nickname: id.nickname || id.firstName || 'قهرمان بی‌نام',
         avatar: id.avatar || '',   // chosen face → server stores + echoes back in duels/leaderboard
       })
     }
@@ -63,9 +63,14 @@ export function useSession() {
       setStats(payload.stats || null)
       setResume({ matchId: payload.resumedMatchId || null, roomCode: payload.resumedRoomCode || null })
       setReplaced(false)
-      if (payload.nickname && payload.nickname !== identity.nickname) {
-        // keep stored nickname in sync when server corrected it
-        try { const id = getIdentity(); id.nickname = payload.nickname; window.localStorage.setItem('shahnameh-baz.identity.v1', JSON.stringify(id)) } catch {}
+      // the server may hand back a placeholder for a brand-new device — never let
+      // that overwrite the name the player already picked on this device
+      const PLACEHOLDERS = ['قهرمان بی‌نام', 'قهرمان بی نام', 'مهمان']
+      if (payload.nickname
+        && payload.nickname !== identity.nickname
+        && !PLACEHOLDERS.includes(payload.nickname)
+        && !identity.nickname) {
+        saveNickname(payload.nickname)
       }
     })
     socket.on('session:replaced', () => { replacedRef.current = true; setReplaced(true); socket.disconnect() })

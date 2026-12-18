@@ -1097,3 +1097,110 @@ body:has(.lb-page) .velvet-bg::after {
   color: #ffe9c4;
   box-shadow: none;
 }
+
+/* ==========================================================================
+   ANSWERS — the correct option is GREEN, the wrong pick is red.
+   (the amber «correct» from the last pass is gone: he asked for green)
+   ========================================================================== */
+
+.lt .option.correct {
+  background: #e6f3e5;
+  border-color: #2f8f5b;
+  color: #14432a;
+  box-shadow: 0 0 0 2px rgba(47, 143, 91, 0.2);
+}
+.lt .option.correct .letter { background: #2f8f5b; color: #fff; }
+.lt .option.correct .pts-badge { color: #1c7a4a; }
+.lt .option.wrong {
+  background: #fbe0e2;
+  border-color: #c4303f;
+  color: #6d1620;
+  box-shadow: 0 0 0 2px rgba(196, 48, 63, 0.16);
+}
+.lt .option.wrong .letter { background: #c4303f; color: #fff; }
+.lt .option.dim { opacity: 0.45; }
+/* the «درست» counter on the result sheet reads green like the answer */
+.lt .res-stat:first-child .v { color: #7fe0a8; }
+
+/* ==========================================================================
+   FAMILY — the empty box that holds the invite link in an Instagram story
+   ========================================================================== */
+
+.fam-story {
+  position: relative;
+  margin-top: 12px;
+  height: 92px;
+  border-radius: 18px;
+  border: 1.5px dashed rgba(231, 184, 91, 0.4);
+  background: rgba(24, 5, 9, 0.22);
+}
+.fam-story-hint {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 6px;
+  text-align: center;
+  font-family: var(--font);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: rgba(255, 244, 226, 0.42);
+}
+
+/* ==========================================================================
+   RESPONSIVE — one column, one navigation bar, at every screen size.
+   The profile page was already narrow and centred; every other page now
+   shares the same 500px column and the same 484px nav, so nothing jumps
+   when you switch pages and the wide screens stop stretching the artwork.
+   ========================================================================== */
+
+.home,
+.home--modes,
+.lp,
+.pf-page,
+.lb-page,
+.auth,
+.lt.page {
+  width: 100% !important;
+  max-width: 500px !important;
+  margin-inline: auto !important;
+}
+
+.lp,
+.pf-page,
+.lt.page { padding-inline: 8px; }
+
+.lp-inner { max-width: 100% !important; }
+
+/* the nav wears exactly the width of the content column on every page */
+.lp-tabs {
+  max-width: 500px;
+  margin-inline: auto;
+  padding-inline: 8px;
+}
+.lp-tabs-inner,
+body:has(.home) .lp-tabs-inner {
+  max-width: none !important;
+  width: 100% !important;
+}
+/* a slimmer bar: it never dominates the screen */
+.lp-tabs-inner { padding: 6px; }
+.lp-tab { padding: 5px 2px; font-size: 9px; }
+.lp-tab svg { width: 18px; height: 18px; }
+.lp-tab .av { width: 19px; height: 19px; }
+
+/* on a wide screen the velvet photo used to end with a hard vertical edge;
+   let it fade into the blurred copy instead of showing a seam */
+@media (min-width: 820px) {
+  .velvet-bg__art {
+    background-size: auto 100%;
+    background-position: 50% 50%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  }
+}
+
+/* very large screens: keep the column, and let the sides fall back to the same
+   flat red the inner pages use instead of a stretched photograph */
+@media (min-width: 1400px) {
+  body:has(.home) .velvet-bg__fill { filter: blur(46px) brightness(0.72); }
+}

@@ -20,7 +20,7 @@ export default function LeaderboardPage() {
   const [data, setData] = useState(null)
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
-  const [monthLabel, setMonthLabel] = useState('یلدا ۱۴۰۵')
+  const [monthLabel, setMonthLabel] = useState('شب یلدا ۱۴۰۵')
   const [sort, setSort] = useState('elo')
   const [menu, setMenu] = useState(false)
 

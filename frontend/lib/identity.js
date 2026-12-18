@@ -41,7 +41,17 @@ export function getIdentity() {
     id = { ...EMPTY, playerId: makeId(), joinedAt: Date.now() }
     write(id)
   }
-  return { ...EMPTY, ...id }
+  const full = { ...EMPTY, ...id }
+  // self-healing: an older build could store only one of «name» / «nickname»,
+  // and the sign-in gate used to look at one of them only — which is exactly
+  // why a signed-in player was asked for a name again on the next visit.
+  const name = (full.nickname || full.firstName || '').trim()
+  if (name && (full.nickname !== name || full.firstName !== name)) {
+    full.nickname = name
+    if (!full.firstName) full.firstName = name
+    write(full)
+  }
+  return full
 }
 
 /** merge any profile fields and persist them */
@@ -60,14 +70,19 @@ export function saveProfile(patch = {}) {
 }
 
 export function saveNickname(nickname) {
-  return saveProfile({ nickname })
+  const name = String(nickname || '').trim().slice(0, 24)
+  if (!name) return getIdentity()
+  // the in-game guards only ask for a nickname; keep the profile name in step so
+  // the player is never asked to sign in again just because firstName was empty
+  const id = getIdentity()
+  return saveProfile({ nickname: name, firstName: id.firstName || name })
 }
 
 export const fullName = id => [id?.firstName, id?.lastName].filter(Boolean).join(' ').trim()
 
-/** signed in = phone verified + a first name stored */
+/** signed in = we know who this player is (phone verified, or a name picked) */
 export function isSignedIn(id = getIdentity()) {
-  return Boolean(id.phone && id.firstName)
+  return Boolean((id.phone && id.firstName) || id.firstName || id.nickname)
 }
 
 /** keep the player id (server key + Elo) but forget the person */

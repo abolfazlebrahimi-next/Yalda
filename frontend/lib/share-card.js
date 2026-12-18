@@ -301,10 +301,16 @@ export function paintShareCard(ctx, W, H, payload = {}, assets = {}) {
   ctx.font = '800 38px "Shoor Rounded"'
   ctx.fillText('بیا رکورد من رو بشکن!', W / 2, inviteY + 78)
 
-  const url = 'luko.ir' // the landing address is always stamped at the bottom
-  ctx.fillStyle = INK_SOFT
-  ctx.font = '700 30px Vazirmatn'
-  ctx.fillText(url, W / 2, inviteY + 134)
+  // the real address of this site (never a third-party domain)
+  const inviteUrl = String(payload.url || '')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '')
+    .replace(/^www\./, '')
+  if (inviteUrl) {
+    ctx.fillStyle = INK_SOFT
+    ctx.font = '700 30px Vazirmatn'
+    ctx.fillText(inviteUrl, W / 2, inviteY + 134)
+  }
 
   /* ---------------- footer ---------------- */
   ctx.fillStyle = LINE

@@ -240,7 +240,16 @@ export function paintRoyalCard(ctx, W, H, payload = {}, assets = {}) {
     ctx.fillText(headline, W / 2, 862)
     ctx.fillStyle = CREAM_DIM
     ctx.font = '500 27px Vazirmatn'
-    ctx.fillText(payload.nickname ? `${payload.nickname}، این نبرد از آن تو شد.` : 'نتیجهٔ این نبرد', W / 2, 908)
+    const who = payload.me?.nickname || payload.nickname || 'پهلوان'
+    // the line must tell the truth: only a win may claim the battle
+    const subline = win
+      ? `${who} جان، این نبرد از آنِ تو شد.`
+      : draw
+        ? 'دو پهلوان هم‌سنگ بودید؛ امتیازها نصف شد.'
+        : lose
+          ? `${who} جان، این نبرد به حریف رسید؛ دوباره برخیز!`
+          : 'نتیجهٔ این نبرد'
+    ctx.fillText(subline, W / 2, 908)
 
     /* ---------------- score ---------------- */
     ctx.fillStyle = GOLD_BRIGHT
@@ -304,10 +313,16 @@ export function paintRoyalCard(ctx, W, H, payload = {}, assets = {}) {
   ctx.font = '800 36px "Shoor Rounded"'
   ctx.fillText('بیا رکورد من رو بشکن!', W / 2, inviteY + 66)
 
-  const url = 'luko.ir' // the landing address is always stamped at the bottom
-  ctx.fillStyle = CREAM
-  ctx.font = '700 30px Vazirmatn'
-  ctx.fillText(url, W / 2, inviteY + 116)
+  // the real address of this site (never a third-party domain)
+  const inviteUrl = String(payload.url || '')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '')
+    .replace(/^www\./, '')
+  if (inviteUrl) {
+    ctx.fillStyle = CREAM
+    ctx.font = '700 30px Vazirmatn'
+    ctx.fillText(inviteUrl, W / 2, inviteY + 116)
+  }
 
   brandBadge(ctx, W, H, 'هفت‌خوان یلدا')
 

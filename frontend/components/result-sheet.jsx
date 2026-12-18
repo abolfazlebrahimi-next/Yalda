@@ -15,6 +15,7 @@ export function ResultSheet({
   onRematch,
   onAcceptRematch,
   onShare,
+  onClose,
   heroTitle,
   showConfetti = false,
 }) {
@@ -101,6 +102,14 @@ export function ResultSheet({
             <Link className="lp-btn lp-btn--outline lp-btn--sm" href="/leaderboard">جدول رقابت</Link>
             <Link className="lp-btn lp-btn--outline lp-btn--sm" href="/">بازگشت به خانه</Link>
           </div>
+          {onClose && (
+            <button className="lp-btn lp-btn--ghost lp-btn--full res-close" onClick={onClose}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+              بستن
+            </button>
+          )}
         </div>
       </div>
     </div>

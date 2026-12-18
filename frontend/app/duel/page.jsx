@@ -7,7 +7,6 @@ import { getSocket, useSession } from '@/lib/socket'
 import { CountdownRing, Confetti, NicknameGuard } from '@/components/ui'
 import { WatermelonSlice, Star8, Crown, Trophy, SwordsIcon } from '@/components/art'
 import ShareCard from '@/components/ShareCard'
-import LeadForm from '@/components/LeadForm'
 import { ResultSheet } from '@/components/result-sheet'
 import { getIdentity, isSignedIn } from '@/lib/identity'
 import { faDigits, faNumber, heroTitle, formatDuration, DIFFICULTY_LABELS, khanLabel } from '@/lib/fa'
@@ -44,7 +43,7 @@ export default function DuelPage() {
   const selectedRef = useRef(null)
   const [demo, setDemo] = useState(false)
   const demoRef = useRef(null)
-  const demoStartedRef = useRef(false)
+  const [demoRunId, setDemoRunId] = useState(0) // bump to (re)start the local demo match
 
   // load identity — the duel needs a signed-in hero
   useEffect(() => {
@@ -62,10 +61,11 @@ export default function DuelPage() {
     return () => clearTimeout(t)
   }, [connected])
 
-  // local demo match: queue for a moment, then play against a demo rival
+  // local demo match: queue for a moment, then play against a demo rival.
+  // demoRunId is a dependency so «مسابقهٔ دوباره» can restart the loop reliably
+  // (refs don't trigger effects — the old ref-based gate left the screen stuck on loading)
   useEffect(() => {
-    if (!demo || !nickname || demoStartedRef.current) return
-    demoStartedRef.current = true
+    if (!demo || !nickname) return
     setView('queued')
     const id = getIdentity()
     const start = setTimeout(() => {
@@ -91,9 +91,8 @@ export default function DuelPage() {
     return () => {
       clearTimeout(start)
       if (demoRef.current) { demoRef.current.stop(); demoRef.current = null }
-      demoStartedRef.current = false
     }
-  }, [demo, nickname])
+  }, [demo, nickname, demoRunId])
 
   // rotating tips while waiting
   useEffect(() => {
@@ -183,12 +182,16 @@ export default function DuelPage() {
   }
 
   const requestRematch = () => {
-    if (demoRef.current) {
+    // offline demo: stop the old engine and kick off a fresh local match.
+    // demoRunId (a state) re-runs the demo effect — just flipping a ref did nothing.
+    if (demoRef.current || demo) {
       if (demoRef.current) { demoRef.current.stop(); demoRef.current = null }
-      demoStartedRef.current = false
       setResult(null)
       setMatch(null)
+      setRematchReq(null)
+      setRematchSent(false)
       setView('loading')
+      setDemoRunId(n => n + 1)
       return
     }
     setRematchSent(true)
@@ -219,7 +222,7 @@ export default function DuelPage() {
   if (replaced) {
     return (
       <main className="lt page">
-        <LightHead chip="میدان نبرد" />
+        <LightHead chip={null} />
         <div className="card ornate center-text mt-20">
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>از دستگاه یا تب دیگری وارد شده‌ای</h2>
           <p className="subtitle">هر قهرمان فقط در یک میدان می‌تواند باشد. این تب از بازی خارج شد.</p>
@@ -231,7 +234,7 @@ export default function DuelPage() {
 
   return (
     <main className={`lt page ${view === 'battle' ? 'is-playing' : ''}`}>
-      <LightHead chip={demo ? 'حالت نمایش' : 'میدان نبرد'} />
+      <LightHead chip={demo ? 'حالت نمایش' : null} />
       {demo && (
         <div className="demo-banner">
           <b>الان به میدان آنلاین وصل نیستیم</b>
@@ -245,7 +248,7 @@ export default function DuelPage() {
           <div className="art-frame">
             <img src="/art/hero-girl-gamer.webp" alt="" />
           </div>
-          <p className="subtitle">در حال اتصال به میدان نبرد…</p>
+          <p className="subtitle">در حال اتصال…</p>
         </div>
       )}
 
@@ -322,7 +325,6 @@ export default function DuelPage() {
       )}
 
       <ShareCard open={shareOpen} onClose={() => setShareOpen(false)} payload={sharePayload} />
-      {view === 'result' && result && !result.demo && <LeadForm nickname={result.me?.nickname || nickname} />}
     
       <TabBar active="duel" />
     </main>

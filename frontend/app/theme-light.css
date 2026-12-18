@@ -1919,7 +1919,7 @@ h1, h2, h3, h4,
   gap: 8px;
   /* the two supplied cards keep their own proportions; the row is sized so
      both fill exactly the same width as the leaderboard bar under them */
-  height: min(calc(63.27vw - 15px), 250px, 34dvh);
+  height: min(calc(57.9vw - 14px), 250px, 34dvh);
 }
 
 /* the cards ARE the supplied artwork: no frame, no border, no glow, no overlay */

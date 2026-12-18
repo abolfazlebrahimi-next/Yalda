@@ -1928,7 +1928,9 @@ h1, h2, h3, h4,
   display: block;
   flex: 0 0 auto;
   height: 100%;
-  width: auto;
+  /* both cards get exactly the same box, so their tops and bottoms line up
+     even though the two paintings differ by a tenth of a percent */
+  width: calc((100% - 8px) / 2);
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -1941,8 +1943,9 @@ h1, h2, h3, h4,
 .mode-card img {
   display: block;
   height: 100%;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
 }
 .mode-card:active { transform: scale(0.985); }
 .mode-card:focus-visible {
@@ -3884,7 +3887,7 @@ body:has(.lp) .velvet-bg::after {
   overflow: visible !important;
   aspect-ratio: auto !important;
   height: 100% !important;
-  width: auto !important;
+  width: calc((100% - 8px) / 2) !important;
 }
 
 .modes-grid > .mode-card::before,
@@ -3896,8 +3899,10 @@ body:has(.lp) .velvet-bg::after {
 .modes-grid > .mode-card img {
   display: block;
   height: 100% !important;
-  width: auto !important;
+  width: 100% !important;
   max-width: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
   border-radius: 0;
   border: 0;
   background: none;

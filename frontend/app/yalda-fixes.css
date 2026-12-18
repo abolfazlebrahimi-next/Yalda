@@ -116,3 +116,36 @@
   font-weight: 800;
   color: #45101d;
 }
+
+/* ================================================================ red nav bar
+   The tab bar wears the Yalda velvet too: deep red surface, cream/white ink,
+   and a soft cream pill for the active tab so the current page stays obvious. */
+
+.lp-tabs-inner {
+  background: linear-gradient(180deg, #61111c 0%, #4a0c15 55%, #35080f 100%);
+  border: 1px solid rgba(231, 184, 91, 0.45);
+  box-shadow: 0 16px 34px rgba(24, 5, 9, 0.45), inset 0 1px 0 rgba(255, 220, 160, 0.18);
+  backdrop-filter: blur(10px);
+}
+
+.lp-tab {
+  color: rgba(255, 245, 232, 0.82);
+}
+.lp-tab svg { color: currentColor; }
+.lp-tab:hover { color: #fff7ec; }
+
+.lp-tab--active,
+.lp-tab--active:hover {
+  color: var(--brand-red-deep, #96202d);
+  background: #fff6e8;
+}
+
+.lp-tabs-pill {
+  background: #fff6e8;
+}
+
+/* same treatment on the light pages */
+.lt .lp-tabs-inner {
+  background: linear-gradient(180deg, #61111c 0%, #4a0c15 55%, #35080f 100%);
+  border-color: rgba(231, 184, 91, 0.45);
+}

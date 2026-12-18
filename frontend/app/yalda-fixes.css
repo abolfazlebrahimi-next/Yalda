@@ -882,3 +882,218 @@ body:has(.lb-page) .velvet-bg::after {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* ==========================================================================
+   DUEL — matchmaking, the quiz and the final menu in the velvet language.
+   Cream ink on deep red, gold hairlines, amber answer tiles, no white slabs.
+   ========================================================================== */
+
+/* titles: cream, never red-on-red (the old .lt rule painted them brand-red) */
+.lt .h-display,
+.lt .h-gold {
+  color: #fff3de !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff3de !important;
+  text-shadow: 0 2px 12px rgba(24, 5, 9, 0.5);
+}
+
+/* ---------- waiting room ---------- */
+.lt .matchmaking { padding-top: 8px; }
+.lt .matchmaking .subtitle,
+.lt .subtitle { color: rgba(255, 244, 226, 0.74); line-height: 2; }
+.lt .queued-title {
+  margin: 12px 0 6px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.5;
+}
+.lt .queued-sub { font-size: 12px; max-width: 30em; margin: 0 auto; }
+
+.lt .art-frame {
+  width: 168px;
+  height: 168px;
+  border-radius: 30px;
+  background: radial-gradient(circle at 50% 16%, rgba(231, 184, 91, 0.26), rgba(24, 5, 9, 0.55) 72%);
+  border: 1px solid rgba(231, 184, 91, 0.42);
+  box-shadow: 0 18px 40px rgba(24, 5, 9, 0.5), inset 0 1px 0 rgba(255, 220, 160, 0.16);
+}
+
+.lt .tips-box {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.26);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.lt .tip-line { color: rgba(255, 244, 226, 0.78); font-size: 11.5px; line-height: 1.95; }
+.lt .tip-line svg { color: #e7b85b; }
+
+.lt .matchmaking .btn-ghost {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.4);
+  color: #ffe9c4;
+  box-shadow: none;
+}
+
+.lt .demo-banner {
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px dashed rgba(231, 184, 91, 0.42);
+}
+.lt .demo-banner b { color: #ffe1a8; }
+.lt .demo-banner span { color: rgba(255, 244, 226, 0.7); }
+
+/* ---------- status banners: gold instead of green ---------- */
+.lt .status-banner,
+.lt .status-banner.ok {
+  background: rgba(231, 184, 91, 0.14);
+  border: 1px solid rgba(231, 184, 91, 0.34);
+  color: #ffe1a8;
+}
+.lt .status-banner.warn {
+  background: rgba(196, 48, 63, 0.16);
+  border: 1px solid rgba(196, 48, 63, 0.4);
+  color: #ffc9cf;
+}
+
+/* ---------- the quiz ---------- */
+.lt .round-chip {
+  background: rgba(255, 246, 232, 0.08);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+  color: #ffe9c4;
+}
+.lt .round-chip i { color: rgba(255, 244, 226, 0.6); }
+
+.lt .plaque {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.22);
+  border-radius: 18px;
+}
+.lt .plaque .nick { color: #fff3de; }
+.lt .plaque .score { color: #ffe1a8; }
+.lt .plaque .meta { color: rgba(255, 244, 226, 0.6); }
+.lt .plaque .av { box-shadow: 0 0 0 2px rgba(231, 184, 91, 0.5); }
+.lt .plaque.offline { opacity: 0.55; }
+.lt .vs-badge {
+  background: rgba(24, 5, 9, 0.62);
+  border: 1px solid rgba(231, 184, 91, 0.34);
+  color: #ffe1a8;
+  box-shadow: none;
+}
+
+.lt .question-card {
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.82) 0%, rgba(52, 9, 16, 0.92) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.32);
+  box-shadow: 0 18px 40px rgba(24, 5, 9, 0.45), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+  color: #fff3de;
+}
+.lt .q-text { color: #fff3de; }
+.lt .q-chip {
+  background: rgba(255, 246, 232, 0.08);
+  border: 1px solid rgba(231, 184, 91, 0.26);
+  color: #ffe9c4;
+}
+.lt .q-chip:first-child {
+  background: rgba(231, 184, 91, 0.2);
+  border-color: rgba(231, 184, 91, 0.42);
+  color: #ffe1a8;
+}
+.lt .timer-wrap circle:first-child { fill: rgba(43, 9, 17, 0.55); stroke: rgba(231, 184, 91, 0.28); }
+.lt .timer-wrap .urgent { color: #ffc9cf; }
+.lt .pts-badge { color: #ffe1a8; }
+.lt .pts-toast {
+  background: linear-gradient(180deg, #c99a35, #a87a24);
+  color: #2b1508;
+  box-shadow: 0 12px 26px rgba(201, 154, 53, 0.35);
+}
+
+.lt .explain-box {
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px solid rgba(231, 184, 91, 0.24);
+  color: rgba(255, 244, 226, 0.82);
+}
+.lt .explain-box b { color: #ffe1a8; }
+.lt .explain-points,
+.lt .explain-points b { color: #ffe9c4 !important; }
+
+.lt .intro-flash {
+  background: rgba(24, 5, 9, 0.62);
+  border: 1px solid rgba(231, 184, 91, 0.4);
+  color: #fff3de;
+}
+.lt .intro-flash .big { color: #ffe1a8; }
+
+/* ---------- the final menu (result sheet) ---------- */
+.lt .res-sheet {
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.88) 0%, rgba(46, 8, 14, 0.95) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.36);
+  box-shadow: 0 26px 60px rgba(24, 5, 9, 0.55), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+  color: #fff3de;
+}
+.lt .res-kicker { color: rgba(255, 244, 226, 0.58); }
+.lt .res-title { color: #fff3de; }
+.lt .res-sub { color: rgba(255, 244, 226, 0.72); }
+
+.lt .res-duelist-frame {
+  background: rgba(24, 5, 9, 0.45);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+}
+.lt .res-duelist.is-winner .res-duelist-frame {
+  border-color: rgba(231, 184, 91, 0.95);
+  box-shadow: 0 12px 26px rgba(24, 5, 9, 0.45);
+}
+.lt .res-duelist-name { color: #fff3de; }
+.lt .res-duelist-score { color: #ffe1a8; }
+.lt .res-duelist-tag { background: rgba(255, 246, 232, 0.1); color: rgba(255, 244, 226, 0.78); }
+.lt .res-duelist-tag.is-win { background: rgba(231, 184, 91, 0.24); color: #ffe1a8; }
+.lt .res-vs,
+.lt .res-vs.win { background: rgba(24, 5, 9, 0.62); border: 1px solid rgba(231, 184, 91, 0.34); color: #ffe1a8; }
+.lt .res-vs.draw { background: rgba(255, 246, 232, 0.12); color: #fff3de; }
+
+.lt .res-pill {
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px solid rgba(231, 184, 91, 0.24);
+  color: rgba(255, 244, 226, 0.78);
+}
+.lt .res-pill b { color: #ffe1a8; }
+.lt .res-score .n { color: #ffe9c4; }
+.lt .res-score .u { color: rgba(255, 244, 226, 0.6); }
+.lt .res-larger {
+  border: 1.5px solid rgba(231, 184, 91, 0.38);
+  background: rgba(255, 246, 232, 0.06);
+  color: #ffe9c4;
+}
+.lt .res-larger:hover { border-color: rgba(231, 184, 91, 0.85); color: #fff; }
+.lt .res-stats {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.24);
+}
+.lt .res-stat .v { color: #fff3de; }
+.lt .res-stat .k { color: rgba(255, 244, 226, 0.6); }
+.lt .res-rematch {
+  background: rgba(231, 184, 91, 0.14);
+  border: 1px solid rgba(231, 184, 91, 0.34);
+  color: #ffe1a8;
+}
+.lt .res-sheet .lp-btn--outline {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.45);
+  color: #ffe9c4;
+}
+.lt .res-sheet .lp-btn--ghost { color: rgba(255, 244, 226, 0.7); }
+.lt .res-sheet .lp-btn--red { background: linear-gradient(180deg, #c9303f, #96202d); color: #fff; }
+
+/* page-level cards (timeout / aborted / replaced) join the velvet too */
+.lt > .card {
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.74) 0%, rgba(52, 9, 16, 0.9) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.28);
+  box-shadow: 0 16px 34px rgba(24, 5, 9, 0.42), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+  color: #fff3de;
+}
+.lt > .card .subtitle,
+.lt > .card .hint,
+.lt > .card .field-label { color: rgba(255, 244, 226, 0.72); }
+.lt > .card .btn-ghost {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.4);
+  color: #ffe9c4;
+  box-shadow: none;
+}

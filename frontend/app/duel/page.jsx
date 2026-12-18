@@ -305,10 +305,9 @@ export default function DuelPage() {
           <div className="art-frame">
             <img src="/art/hero-girl-gamer.webp" alt="" />
           </div>
-          <h1 className="h-display h-gold" style={{ fontSize: 24 }}>در جست‌وجوی حریف شایسته…</h1>
-          <p className="subtitle">
-            {nickname} جان، شمشیرت را تیز کن؛ اگر بازیکن آنلاینی نباشد، یکی از شخصیت‌های شاهنامه
-            به میدان می‌آید و هرچه امتیازش بالاتر باشد، سخت‌تر بازی می‌کند.
+          <h1 className="h-display queued-title">در جست‌وجوی حریف…</h1>
+          <p className="subtitle queued-sub">
+            {nickname} جان، شمشیرت را تیز کن. اگر بازیکن آنلاینی نباشد، یکی از پهلوانان شاهنامه به میدان می‌آید.
           </p>
           <div className="tips-box">
             <p className="tip-line"><Star8 /> {TIPS[tipIdx]}</p>
@@ -448,8 +447,8 @@ function BattleView({ match, offsetRef, onAnswer, myAvatar }) {
           </div>
           <div className="explain-box">
             <b>راز میدان:</b> {question.explanation}
-            <div className="row between mt-8 small" style={{ color: '#7a5020' }}>
-              <span>امتیاز تو در این خان: <b>{faNumber(match.myPoints || 0)}</b></span>
+            <div className="row between mt-8 small explain-points">
+              <span>این خان: <b>{faNumber(match.myPoints || 0)}</b></span>
               <span>حریف: <b>{faNumber(match.opponentPoints || 0)}</b></span>
             </div>
           </div>

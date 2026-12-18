@@ -181,10 +181,6 @@ function FamilyPageInner() {
       </div>
 
       {/* هر چیز دیگری زیر این دو کارت می‌نشیند، نه بالای آن‌ها */}
-      {/* جعبهٔ خالی: جای لینک دعوت در استوری اینستاگرام */}
-      <div className="fam-story" aria-hidden="true">
-        <span className="fam-story-hint">محل لینک شما در استوری</span>
-      </div>
 
       {joinOpen && (
         <div className="fam-join fade-up">

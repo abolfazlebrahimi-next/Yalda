@@ -313,15 +313,32 @@ export function paintRoyalCard(ctx, W, H, payload = {}, assets = {}) {
   ctx.font = '800 36px "Shoor Rounded"'
   ctx.fillText('بیا رکورد من رو بشکن!', W / 2, inviteY + 66)
 
-  // the real address of this site (never a third-party domain)
+  /* the invite-link slot: a framed box under the call-to-action.
+     با لینک، خودِ آدرس داخل باکس می‌نشیند؛ بدون لینک، متن ریز جای خالی را نشان می‌دهد */
   const inviteUrl = String(payload.url || '')
     .replace(/^https?:\/\//, '')
     .replace(/\/+$/, '')
     .replace(/^www\./, '')
+
+  const slotY = inviteY + 96
+  const slotH = 126
+  const slotX = 240
+  const slotW = W - slotX * 2
+  roundRect(ctx, slotX, slotY, slotW, slotH, 30)
+  ctx.fillStyle = 'rgba(24,3,5,0.45)'
+  ctx.fill()
+  goldStroke(ctx, 2.5, 0.85)
+  roundRect(ctx, slotX + 6, slotY + 6, slotW - 12, slotH - 12, 24)
+  goldStroke(ctx, 1.2, 0.4)
+
   if (inviteUrl) {
     ctx.fillStyle = CREAM
     ctx.font = '700 30px Vazirmatn'
-    ctx.fillText(inviteUrl, W / 2, inviteY + 116)
+    ctx.fillText(inviteUrl, W / 2, slotY + slotH / 2 + 11)
+  } else {
+    ctx.fillStyle = 'rgba(217,196,155,0.62)'
+    ctx.font = '600 22px Vazirmatn'
+    ctx.fillText('محل درج لینک شما', W / 2, slotY + slotH / 2 + 8)
   }
 
   brandBadge(ctx, W, H, 'هفت‌خوان یلدا')

@@ -306,10 +306,27 @@ export function paintShareCard(ctx, W, H, payload = {}, assets = {}) {
     .replace(/^https?:\/\//, '')
     .replace(/\/+$/, '')
     .replace(/^www\./, '')
+
+  /* جعبهٔ لینک دعوت: با لینک، آدرس داخل آن می‌نشیند؛ بدون لینک، متن ریز جای خالی را نشان می‌دهد */
+  const slotY = inviteY + 100
+  const slotH = 70
+  const slotX = 240
+  const slotW = W - slotX * 2
+  roundRect(ctx, slotX, slotY, slotW, slotH, 24)
+  ctx.fillStyle = '#FFFDF8'
+  ctx.fill()
+  ctx.strokeStyle = LINE
+  ctx.lineWidth = 2
+  ctx.stroke()
+
   if (inviteUrl) {
+    ctx.fillStyle = INK
+    ctx.font = '700 26px Vazirmatn'
+    ctx.fillText(inviteUrl, W / 2, slotY + slotH / 2 + 9)
+  } else {
     ctx.fillStyle = INK_SOFT
-    ctx.font = '700 30px Vazirmatn'
-    ctx.fillText(inviteUrl, W / 2, inviteY + 134)
+    ctx.font = '600 20px Vazirmatn'
+    ctx.fillText('محل درج لینک شما', W / 2, slotY + slotH / 2 + 7)
   }
 
   /* ---------------- footer ---------------- */

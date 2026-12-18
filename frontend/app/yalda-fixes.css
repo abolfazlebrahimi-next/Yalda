@@ -1123,30 +1123,6 @@ body:has(.lb-page) .velvet-bg::after {
 .lt .res-stat:first-child .v { color: #7fe0a8; }
 
 /* ==========================================================================
-   FAMILY — the empty box that holds the invite link in an Instagram story
-   ========================================================================== */
-
-.fam-story {
-  position: relative;
-  margin-top: 12px;
-  height: 92px;
-  border-radius: 18px;
-  border: 1.5px dashed rgba(231, 184, 91, 0.4);
-  background: rgba(24, 5, 9, 0.22);
-}
-.fam-story-hint {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 6px;
-  text-align: center;
-  font-family: var(--font);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: rgba(255, 244, 226, 0.42);
-}
-
-/* ==========================================================================
    RESPONSIVE — one column, one navigation bar, at every screen size.
    The profile page was already narrow and centred; every other page now
    shares the same 500px column and the same 484px nav, so nothing jumps

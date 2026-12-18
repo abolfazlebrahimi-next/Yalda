@@ -1874,7 +1874,7 @@ h1, h2, h3, h4,
   flex-direction: column;
   justify-content: flex-start;
   gap: 12px;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 10px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1915,11 +1915,11 @@ h1, h2, h3, h4,
   flex: 0 0 auto;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
   /* the two supplied cards keep their own proportions; the row is sized so
-     both fit the screen width without cropping a single pixel of them */
-  height: min(calc(63vw - 22px), 222px, 32dvh);
+     both fill exactly the same width as the leaderboard bar under them */
+  height: min(calc(63.27vw - 15px), 250px, 34dvh);
 }
 
 /* the cards ARE the supplied artwork: no frame, no border, no glow, no overlay */
@@ -3905,4 +3905,13 @@ body:has(.lp) .velvet-bg::after {
   filter: none !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
+}
+
+/* everything on the home screen shares one vertical line: cards, leaderboard
+   bar and the navigation bar all start at the same 8px margin */
+body:has(.home) .lp-tabs {
+  padding-inline: 8px;
+}
+body:has(.home) .lp-tabs-inner {
+  max-width: none;
 }

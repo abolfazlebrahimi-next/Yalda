@@ -49,11 +49,11 @@ export default function LandingPage() {
               {!signedIn && <i>با شمارهٔ موبایل</i>}
             </span>
           </Link>
-        </div>
 
-        <div className="modes-brand">
-          <img className="modes-logo" src="/art/logo.webp" alt="هفت‌خوان یلدا" width={160} height={160} loading="eager" />
-          <span className="modes-year">شب یلدا ۱۴۰۵</span>
+          <div className="modes-brand">
+            <img className="modes-logo" src="/art/logo.webp" alt="هفت‌خوان یلدا" width={160} height={160} loading="eager" />
+            <span className="modes-year">شب یلدا ۱۴۰۵</span>
+          </div>
         </div>
 
         <h1 className="modes-title">هفت‌خوان یلدا</h1>

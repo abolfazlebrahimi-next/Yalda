@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { normalizePhone, isValidPhone, startOtp, verifyOtp, normalizeCode, otpRetryIn } from '@/lib/auth'
+import { normalizePhone, isValidPhone, startOtp, verifyOtp, normalizeCode, otpRetryIn, SMS_READY } from '@/lib/auth'
 import { getIdentity, saveProfile, isSignedIn, fullName } from '@/lib/identity'
 import { PRESET_AVATARS, resolveAvatar } from '@/lib/avatars'
 import { Avatar } from '@/components/light'
@@ -18,7 +18,6 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('')
   const [digits, setDigits] = useState(['', '', '', ''])
   const code = digits.join('')
-  const [demoCode, setDemoCode] = useState('')
   const [firstName, setFirstName] = useState('')
   const [avatarId, setAvatarId] = useState('')
   const [error, setError] = useState('')
@@ -104,7 +103,6 @@ export default function LoginPage() {
     setBusy(false)
     if (!res.ok) { setError(res.error); return }
     setPhone(p)
-    setDemoCode(res.code)
     setRetryIn(otpRetryIn(p) || 20)
     setDigits(['', '', '', ''])
     setStep(1)
@@ -181,7 +179,11 @@ export default function LoginPage() {
       {step === 0 && (
         <>
           <h1 className="auth-title">ورود با شمارهٔ موبایل</h1>
-          <p className="auth-sub">شماره‌ات را بنویس؛ یک کد چهاررقمی برایت می‌فرستیم. بدون رمز عبور، بدون ایمیل.</p>
+          <p className="auth-sub">
+            {SMS_READY
+              ? 'شماره‌ات را بنویس؛ یک کد چهاررقمی برایت می‌فرستیم. بدون رمز عبور، بدون ایمیل.'
+              : 'شماره‌ات را بنویس و با یک کد چهاررقمی وارد شو. بدون رمز عبور، بدون ایمیل.'}
+          </p>
 
           <label className="auth-field">
             <span>شمارهٔ موبایل</span>
@@ -203,7 +205,7 @@ export default function LoginPage() {
           {error && <p className="auth-error">{error}</p>}
 
           <button className="lp-btn lp-btn--red lp-btn--full auth-cta" onClick={sendCode} disabled={busy}>
-            {busy ? 'در حال ارسال…' : 'ارسال کد تأیید'}
+            {busy ? 'در حال ارسال…' : (SMS_READY ? 'ارسال کد تأیید' : 'ادامه')}
           </button>
           <p className="auth-note">با ورود، قوانین بازی و رتبه‌بندی را می‌پذیری.</p>
         </>
@@ -213,14 +215,10 @@ export default function LoginPage() {
         <>
           <h1 className="auth-title">کد پیامک‌شده را بزن</h1>
           <p className="auth-sub">
-            کد چهاررقمی به شمارهٔ <b dir="ltr">{faDigits(phone)}</b> فرستاده شد.
+            {SMS_READY
+              ? <>کد چهاررقمی به شمارهٔ <b dir="ltr">{faDigits(phone)}</b> فرستاده شد.</>
+              : <>کد چهاررقمی برای شمارهٔ <b dir="ltr">{faDigits(phone)}</b> را بزن.</>}
           </p>
-
-          <div className="auth-demo">
-            <span>کد این نسخهٔ نمایشی</span>
-            <b dir="ltr">{faDigits(demoCode)}</b>
-            <i>در نسخهٔ نهایی این کد از طریق پیامک می‌آید</i>
-          </div>
 
           <div className="auth-field">
             <span>کد تأیید</span>

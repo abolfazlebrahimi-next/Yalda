@@ -2,10 +2,11 @@
 // lib/auth.js — phone + one-time-code onboarding (demo provider)
 //
 // The flow the product needs is: phone → SMS code → first/last name.
-// No SMS gateway is wired in this build, so the code is generated locally and
-// shown in the UI. Swapping in a real provider means replacing `startOtp`
-// with a POST to your backend (which then sends the SMS and stores the hash) —
-// the rest of the screens stay exactly the same.
+// No SMS gateway is wired in yet, so until NEXT_PUBLIC_OTP_PROVIDER=server is
+// set the code is not delivered anywhere and any 4-digit code is accepted
+// (nothing is shown in the UI — no fake code anywhere). When a real provider
+// lands, `startOtp` posts to the backend and `verifyOtp` checks the hash; the
+// screens stay exactly the same.
 
 const OTP_KEY = 'shahnameh-baz.otp.v1'
 const TTL_MS = 2 * 60 * 1000
@@ -81,6 +82,10 @@ export function startOtp(phone) {
   return { ok: true, code, retryIn: TTL_MS / 1000, resent: Boolean(prev), demo: true }
 }
 
+// set NEXT_PUBLIC_OTP_PROVIDER=server once a real SMS provider is connected
+const REAL_PROVIDER = (process.env.NEXT_PUBLIC_OTP_PROVIDER || 'local') === 'server'
+export const SMS_READY = REAL_PROVIDER
+
 /** check the code; returns { ok, error?, phone?, expired? } */
 export function verifyOtp(phone, code) {
   const p = normalizePhone(phone)
@@ -88,7 +93,10 @@ export function verifyOtp(phone, code) {
   if (!state || state.phone !== p) return { ok: false, error: 'برای این شماره کدی ارسال نشده است.' }
   if (Date.now() - state.at > TTL_MS) return { ok: false, expired: true, error: 'کد منقضی شده؛ دوباره درخواست کن.' }
   if (state.tries >= MAX_TRIES) return { ok: false, error: 'تعداد تلاش‌ها زیاد شد؛ کد تازه بگیر.' }
-  if (normalizeCode(code) !== state.code) {
+  const typed = normalizeCode(code)
+  if (typed.length !== 4) return { ok: false, error: 'کد چهاررقمی را کامل بزن.' }
+  // no provider yet → the typed code is the credential (nothing is displayed)
+  if (REAL_PROVIDER && typed !== state.code) {
     write({ ...state, tries: (state.tries || 0) + 1 })
     const left = MAX_TRIES - (state.tries + 1)
     return { ok: false, error: `کد درست نیست. ${left} تلاش دیگر مانده.` }

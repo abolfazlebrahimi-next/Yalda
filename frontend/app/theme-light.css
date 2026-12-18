@@ -1898,23 +1898,6 @@ h1, h2, h3, h4,
   white-space: nowrap;
 }
 
-.modes-head {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 2px;
-}
-.modes-logo { width: 42px; height: auto; flex: 0 0 auto; }
-.modes-brand { display: flex; flex-direction: column; line-height: 1.18; min-width: 0; }
-.modes-brand b {
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 900;
-  color: var(--ink-900);
-  letter-spacing: -0.2px;
-}
-.modes-brand span { font-size: 9px; font-weight: 600; color: var(--ink-500); }
 
 /* ---------------- the two equal cards ---------------- */
 
@@ -2103,15 +2086,19 @@ h1, h2, h3, h4,
   color: var(--gold-soft, #f5d9a0);
   letter-spacing: -0.2px;
 }
-.mode-wide-body > span { font-size: 10px; font-weight: 600; color: rgba(255, 243, 222, 0.76); }
+.mode-wide-sub { font-size: 10px; font-weight: 600; color: rgba(255, 243, 222, 0.76); }
 
 .mode-cta--wide {
   width: auto;
-  height: 32px;
-  padding: 0 15px;
-  margin-top: 7px;
-  font-size: 11.5px;
+  height: 34px;
+  padding: 0 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #3a0a10;
+  text-shadow: none;
 }
+.mode-cta--wide svg { color: #3a0a10; opacity: 0.9; }
 
 @media (min-width: 720px) {
   .modes { padding-inline: 0; }

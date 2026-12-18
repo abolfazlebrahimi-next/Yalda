@@ -52,14 +52,6 @@ export default function LandingPage() {
           <span className="modes-year">شب یلدا ۱۴۰۵</span>
         </div>
 
-        <div className="modes-head">
-          <img className="modes-logo" src="/art/logo.webp" alt="هفت‌خوان یلدا" width={64} height={34} />
-          <span className="modes-brand">
-            <b>هفت‌خوان یلدا</b>
-            <span>بازی. یادگیری. رشد</span>
-          </span>
-        </div>
-
         <div className="modes-board">
         <div className="modes-grid">
           <button
@@ -113,7 +105,7 @@ export default function LandingPage() {
           <span className="mode-wide-body">
             <img className="mode-wide-crown" src="/art/crown.webp" alt="" width={520} height={148} loading="lazy" />
             <b>تالار قهرمانان</b>
-            <span>بهترین‌های امشب یلدا</span>
+            <span className="mode-wide-sub">بهترین‌های امشب یلدا</span>
             <span className="mode-cta mode-cta--wide">
               دیدن جدول
               <Chevron />

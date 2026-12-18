@@ -113,6 +113,15 @@ export default function LandingPage() {
           </span>
         </button>
         </div>
+
+        <div className="home-note">
+          <p className="home-note-title">با لوکو هفت‌خان رستم رو رد کن</p>
+          <p className="home-note-sub">
+            هفت‌خوان یلدا یک نبرد کوتاه دانش و شاهنامه است: هفت پرسش، چهار گزینه و هرچه سریع‌تر
+            پاسخ بدهی امتیاز بیشتری می‌گیری. با بازیکن‌های آنلاین بجنگ یا یک اتاق خانوادگی بساز
+            و نامت را در تالار قهرمانان ببین.
+          </p>
+        </div>
       </section>
 
       <TabBar active="home" />

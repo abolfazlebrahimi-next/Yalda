@@ -6,7 +6,7 @@ import Link from 'next/link'
 import QRCode from 'qrcode'
 import { getSocket, useSession } from '@/lib/socket'
 import { CountdownRing, Confetti, NicknameGuard, OrnamentDivider } from '@/components/ui'
-import { WatermelonSlice, Star8, Crown, Lantern } from '@/components/art'
+import { WatermelonSlice, Star8, Crown } from '@/components/art'
 import ShareCard from '@/components/ShareCard'
 import { siteUrl } from '@/lib/site'
 import { getIdentity, isSignedIn } from '@/lib/identity'
@@ -169,59 +169,44 @@ export default function FamilyRoomPage() {
 
   const inPlay = room.status !== 'lobby' && room.status !== 'finished'
   return (
-    <main className={`lt page ${inPlay ? 'is-playing' : ''}`}>
-      <LightHead chip="اتاق خانوادگی" />
+    <main className={`lt page ${inPlay ? 'is-playing' : ''} ${room.status === 'lobby' ? 'is-lobby' : ''}`}>
+      <LightHead chip={null} />
       {toast && <div className="pts-toast" key={toast.id}>{toast.text}</div>}
 
       {room.status === 'lobby' && (
-        <div className="fade-up">
-          <div className="row center" style={{ gap: 6 }}>
-            <Lantern size={26} />
-            <h1 className="h-display h-gold" style={{ fontSize: 22 }}>اتاق خانوادگی آماده است</h1>
+        <div className="fade-up room-lobby">
+          <div className="room-lobby-head">
+            <h1 className="room-lobby-title">اتاق خانوادگی</h1>
+            <span className="room-lobby-pill">{faDigits(connectedCount)} / {faDigits(room.maxPlayers)}</span>
           </div>
 
-          <div className="room-ticket">
-            <p className="label">کد دعوت اتاق را با خانواده به اشتراک بگذار</p>
-            <div className="room-code">{room.code.split('').map((ch, i) => <span key={i}>{ch}</span>)}</div>
-            <div className="ticket-actions">
-              <button className="btn btn-ghost btn-sm" onClick={() => copy(room.code, 'code')}>{copied === 'code' ? 'کپی شد!' : 'کپی کد'}</button>
-              <button className="btn btn-ghost btn-sm" onClick={() => copy(inviteLink, 'link')}>{copied === 'link' ? 'کپی شد!' : 'کپی لینک دعوت'}</button>
-            </div>
-          </div>
+          {/* یک کارت، یک کار: لمس کن تا لینک دعوت کپی شود */}
+          <button className="room-invite" onClick={() => copy(inviteLink, 'link')} aria-label="کپی لینک دعوت">
+            {qr && <img className="room-invite-qr" src={qr} alt="بارکد دعوت" />}
+            <span className="room-invite-body">
+              <span className="room-invite-code" dir="ltr">{room.code.split('').map((ch, i) => <i key={i}>{ch}</i>)}</span>
+              <span className="room-invite-cap">{copied === 'link' ? 'لینک دعوت کپی شد' : 'برای دعوت، لمس کن'}</span>
+            </span>
+          </button>
 
-          <div className="row mt-16" style={{ gap: 14, justifyContent: 'center', alignItems: 'center' }}>
-            {qr && <div className="qr-box"><img src={qr} alt="بارکد دعوت به اتاق" /></div>}
-            <div className="col" style={{ flex: 1, maxWidth: 220 }}>
-              <p className="hint">بازیکن جدید؟ با دوربین گوشی بارکد را بخوان یا کد ۶ نویسه‌ای را در «رقابت خانوادگی» وارد کن.</p>
-              <p className="hint">{faDigits(room.participants.length)}/{faDigits(room.maxPlayers)} بازیکن — {faDigits(connectedCount)} آنلاین</p>
-            </div>
-          </div>
-
-          <OrnamentDivider>بازیکنان اتاق</OrnamentDivider>
-          <div className="participants">
+          <div className="room-players">
             {room.participants.map(p => (
-              <div key={p.playerId} className={`participant-card ${p.connected ? '' : 'offline'}`}>
-                <span className={`dot ${p.connected ? 'on' : 'off'}`} />
-                <span className="nick">{p.nickname}{p.playerId === room.me?.playerId ? ' (تو)' : ''}</span>
-                {p.isHost && <span className="host-crown" title="میزبان"><Crown size={20} /></span>}
-              </div>
+              <span key={p.playerId} className={`room-player ${p.connected ? '' : 'is-off'}`}>
+                {p.isHost && <Crown size={15} />}
+                {p.nickname}{p.playerId === room.me?.playerId ? ' (تو)' : ''}
+              </span>
             ))}
           </div>
 
           {error && <p className="error-text">{error}</p>}
 
-          <div className="col mt-16">
+          <div className="room-lobby-actions">
             {isHost ? (
-              <>
-                <button className="btn btn-gold btn-block" onClick={startGame} disabled={connectedCount < 2}>
-                  شروع نبرد خانوادگی
-                </button>
-                {connectedCount < 2 && <p className="hint center-text">حداقل ۲ نفر لازم است تا نبرد آغاز شود.</p>}
-              </>
+              <button className="room-cta" onClick={startGame} disabled={connectedCount < 2}>شروع بازی</button>
             ) : (
-              <div className="status-banner ok">همه چیز آماده است؛ منتظر شروع بازی توسط میزبان…</div>
+              <p className="room-wait">منتظر میزبان…</p>
             )}
-            <button className="btn btn-ghost btn-block" onClick={leave}>ترک اتاق</button>
+            <button className="room-leave" onClick={leave}>ترک اتاق</button>
           </div>
         </div>
       )}

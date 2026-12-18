@@ -1,5 +1,0 @@
-{"timestamp":"00:00:05.541","source":"Server","level":"LOG","message":""}
-{"timestamp":"00:00:08.644","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
-{"timestamp":"00:00:09.044","source":"Server","level":"ERROR","message":"Failed to proxy http://127.0.0.1:4000/api/leaderboard?page=1&size=20 Error: connect ECONNREFUSED 127.0.0.1:4000"}
-{"timestamp":"00:00:09.046","source":"Server","level":"ERROR","message":"Error: connect ECONNREFUSED 127.0.0.1:4000"}
-{"timestamp":"00:03:14.207","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}

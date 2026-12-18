@@ -1,0 +1,27 @@
+{
+  "name": "@yalda/backend",
+  "version": "2.0.0",
+  "private": true,
+  "description": "هفت‌خوان یلدا — backend: Express REST API + Socket.IO realtime engine + MySQL",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+ 
+"scripts": {
+  "dev": "cross-env NODE_ENV=development node --watch src/server.js",
+  "start": "cross-env NODE_ENV=production node src/server.js",
+  "qa": "node scripts/qa-test.mjs",
+  "oppo": "node scripts/oppo.mjs"
+},
+
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}

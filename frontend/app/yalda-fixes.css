@@ -454,3 +454,89 @@ body:has(.lb-page) .velvet-bg::after {
 .lt .card .section-title svg { color: #c99a35; }
 .lt .card .hint { color: #6f6a5d; }
 .lt .card .field-label { color: #8a5b14; }
+
+/* ==========================================================================
+   PROFILE — velvet glass instead of big white slabs.
+   Same red room as the rest of the app: dark cards, gold hairlines, cream ink.
+   ========================================================================== */
+
+/* hero */
+.lp .pf-hero {
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.78) 0%, rgba(52, 9, 16, 0.9) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.38);
+  box-shadow: 0 18px 40px rgba(24, 5, 9, 0.45), inset 0 1px 0 rgba(255, 220, 160, 0.14);
+  border-radius: 28px;
+}
+.lp .pf-hero-av {
+  box-shadow: 0 0 0 3px rgba(52, 9, 16, 0.96), 0 0 0 4.5px rgba(231, 184, 91, 0.6);
+}
+.lp .pf-hero h1 {
+  color: #fff3de;
+  text-shadow: 0 2px 10px rgba(24, 5, 9, 0.6);
+}
+.lp .pf-hero p,
+.lp .pf-hero-motto {
+  color: rgba(255, 244, 226, 0.72);
+}
+.lp .pf-hero-stats div {
+  background: rgba(255, 246, 232, 0.08);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+  border-radius: 14px;
+}
+.lp .pf-hero-stats b { color: #ffe9c4; }
+.lp .pf-hero-stats span { color: rgba(255, 244, 226, 0.7); }
+
+/* avatar grid */
+.lp .pf-card {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.22);
+  box-shadow: none;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.lp .pf-card b { color: #f6e3c6; }
+.lp .pf-card > span { color: rgba(255, 244, 226, 0.66); }
+.lp .pf-card.is-on {
+  border-color: rgba(231, 184, 91, 0.95);
+  background: rgba(231, 184, 91, 0.14);
+  box-shadow: 0 12px 26px rgba(24, 5, 9, 0.4);
+}
+.lp .pf-card.is-on b { color: #ffe1a8; }
+.lp .pf-badge {
+  background: rgba(24, 5, 9, 0.55);
+  color: rgba(255, 244, 226, 0.85);
+}
+
+/* section headings */
+.lp .lp-section-head h2 { color: #fbf0dd; }
+.lp .lp-section-head span,
+.lp .lp-section-head a { color: #e7b85b; }
+
+/* account rows */
+.lp .pf-info {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.26);
+  border-radius: 20px;
+}
+.lp .pf-info-row { border-bottom: 1px solid rgba(231, 184, 91, 0.18); }
+.lp .pf-info-row span { color: rgba(255, 244, 226, 0.66); }
+.lp .pf-info-row b { color: #fff3de; }
+
+/* actions: a quiet outline and a soft red, no white slabs */
+.lp .pf-actions .lp-btn--outline {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.45);
+  color: #ffe9c4;
+}
+.lp .pf-actions .lp-btn--outline:hover {
+  border-color: rgba(231, 184, 91, 0.8);
+  color: #fff;
+}
+.lp .pf-actions .lp-btn--danger {
+  background: rgba(196, 48, 63, 0.16);
+  border: 1.5px solid rgba(196, 48, 63, 0.55);
+  color: #ffc9cf;
+}
+.lp .pf-actions .lp-btn--danger:hover { background: rgba(196, 48, 63, 0.26); }
+
+/* the edit sheet keeps its paper sheet, but its buttons sit on the velvet */
+.lp .pf-link { color: var(--ink-900); }

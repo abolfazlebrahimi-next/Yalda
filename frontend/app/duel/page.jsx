@@ -231,6 +231,19 @@ export default function DuelPage() {
     emit('duel:queue:cancel', null, () => router.push('/'))
   }
 
+  // «بستن» — close the final menu for good: forget the stored result so it never
+  // shows again on this device, stop any demo engine and leave the duel screen
+  const closeResult = () => {
+    if (demoRef.current) { demoRef.current.stop(); demoRef.current = null }
+    try { sessionStorage.removeItem('duel_last_result') } catch {}
+    setResult(null)
+    setMatch(null)
+    setRematchReq(null)
+    setRematchSent(false)
+    setQueueHint('')
+    router.push('/')
+  }
+
   const sharePayload = result ? {
     mode: 'duel',
     nickname: result.me?.nickname,
@@ -347,6 +360,7 @@ export default function DuelPage() {
           rematchReq={rematchReq}
           onAcceptRematch={requestRematch}
           onShare={() => setShareOpen(true)}
+          onClose={closeResult}
         />
       )}
 
@@ -478,7 +492,7 @@ function Plaque({ p, mine, avatarId }) {
   )
 }
 
-function ResultView({ result, nickname, onRematch, rematchSent, rematchReq, onAcceptRematch, onShare }) {
+function ResultView({ result, nickname, onRematch, rematchSent, rematchReq, onAcceptRematch, onShare, onClose }) {
   return (
     <div className="fade-up">
       {result.myResult === 'win' && <Confetti />}
@@ -493,6 +507,7 @@ function ResultView({ result, nickname, onRematch, rematchSent, rematchReq, onAc
         onRematch={onRematch}
         onAcceptRematch={onAcceptRematch}
         onShare={onShare}
+        onClose={onClose}
         heroTitle={heroTitle(result.me?.score || 0)}
       />
     </div>

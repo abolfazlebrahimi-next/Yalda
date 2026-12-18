@@ -1,13 +1,11 @@
 'use client'
-// app/page.jsx — home: two equal mode cards built in our own type (artwork only
-// from the campaign images) + one wide leaderboard card.
+// app/page.jsx — home, fitted to one screen: two equal mode cards + one wide card.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { getIdentity, isSignedIn, fullName } from '@/lib/identity'
 import { resolveAvatar } from '@/lib/avatars'
 import { TabBar, Avatar, UsersIcon } from '@/components/light'
-import SocialSheet from '@/components/social-sheet'
 
 /** little lightning bolt for the quick-duel badge */
 function BoltIcon(props) {
@@ -18,7 +16,7 @@ function BoltIcon(props) {
   )
 }
 
-/** gold chevron used at the end of every card button */
+/** gold chevron at the end of every card button (points forward in RTL) */
 function Chevron(props) {
   return (
     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6"
@@ -31,7 +29,6 @@ function Chevron(props) {
 export default function LandingPage() {
   const router = useRouter()
   const [me, setMe] = useState(null)
-  const [social, setSocial] = useState(false)
 
   useEffect(() => { setMe(getIdentity()) }, [])
 
@@ -42,12 +39,11 @@ export default function LandingPage() {
   const go = path => router.push(signedIn ? path : `/login?next=${path}`)
 
   return (
-    <main className="home">
-      {/* ---------------- modes ---------------- */}
+    <main className="home home--modes">
       <section className="modes" aria-label="حالت‌های بازی">
         <div className="modes-top">
           <Link href={signedIn ? '/profile' : '/login'} className="home-user">
-            <Avatar avatar={avatar} size={34} />
+            <Avatar avatar={avatar} size={32} />
             <span>
               <b>{signedIn ? (label || 'پهلوان') : 'ورود / ثبت‌نام'}</b>
               {!signedIn && <i>با شمارهٔ موبایل</i>}
@@ -64,16 +60,14 @@ export default function LandingPage() {
           </span>
         </div>
 
-        {/* two equal cards — same shape, own type, real buttons */}
         <div className="modes-grid">
           <button
             type="button"
-            className="mode-card mode-card--family"
+            className="mode-card"
             onClick={() => go('/family')}
             aria-label="رقابت خانوادگی — ساخت اتاق"
           >
             <img className="mode-card-art" src="/art/mode-family.webp" alt="" width={760} height={449} loading="eager" />
-            <span className="mode-card-scrim" aria-hidden="true" />
             <span className="mode-badge">
               <UsersIcon />
               با خانواده
@@ -90,12 +84,11 @@ export default function LandingPage() {
 
           <button
             type="button"
-            className="mode-card mode-card--duel"
+            className="mode-card"
             onClick={() => go('/duel')}
             aria-label="نبرد تن‌به‌تن — ورود به نبرد"
           >
             <img className="mode-card-art" src="/art/mode-duel.webp" alt="" width={760} height={518} loading="eager" />
-            <span className="mode-card-scrim" aria-hidden="true" />
             <span className="mode-badge">
               <BoltIcon />
               رقابت سریع
@@ -111,7 +104,6 @@ export default function LandingPage() {
           </button>
         </div>
 
-        {/* one wide card */}
         <button
           type="button"
           className="mode-wide"
@@ -130,20 +122,6 @@ export default function LandingPage() {
           </span>
         </button>
       </section>
-
-      {/* ---------------- copy ---------------- */}
-      <div className="home-body">
-        <h1 className="intro-title">با بازی، دانش و مهارت بساز</h1>
-        <p className="intro-lede">
-          هفت پرسش (هفت‌خوان) در هر نبرد؛ با بازیکنان آنلاین بجنگ یا یک اتاق خانوادگی بساز و
-          رتبه‌ات را در تالار قهرمانان بالا ببر.
-        </p>
-        <button type="button" className="home-social" onClick={() => setSocial(true)}>
-          ما را در شبکه‌های اجتماعی دنبال کن
-        </button>
-      </div>
-
-      <SocialSheet open={social} onClose={() => setSocial(false)} />
 
       <TabBar active="home" />
     </main>

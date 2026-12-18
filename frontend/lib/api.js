@@ -33,7 +33,7 @@ async function request(path, options = {}) {
   }
   markOnline()
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || 'خطای غیرمنتظره در ارتباط با سرور')
+  if (!res.ok) throw new Error(data.error || 'یک لحظه مشکل پیش آمد؛ دوباره امتحان کن.')
   return data
 }
 
@@ -111,7 +111,7 @@ export async function submitLead(payload) {
     return await request('/api/leads', { method: 'POST', body: JSON.stringify(payload) })
   } catch (e) {
     // let the form tell the player their number was NOT stored
-    return { ok: false, offline: true, error: e?.message || 'ارتباط با سرور برقرار نشد.' }
+    return { ok: false, offline: true, error: 'الان نمی‌توانیم وصل شویم؛ اتصالت را چک کن و چند لحظه بعد دوباره امتحان کن.' }
   }
 }
 

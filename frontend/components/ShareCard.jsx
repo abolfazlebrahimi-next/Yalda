@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { shareText } from '@/lib/fa'
 import { resolveAvatar } from '@/lib/avatars'
 import { paintShareCard } from '@/lib/share-card'
+import { paintRoyalCard } from '@/lib/share-card-royal'
 
 /** load one of our local images for the canvas (same origin → no tainting) */
 function loadImage(src) {
@@ -23,6 +24,7 @@ async function drawCard(payload) {
   // the card is drawn with the display face; make sure both fonts are ready
   await Promise.all([
     document.fonts.load('900 68px "Shoor Rounded"').catch(() => {}),
+    document.fonts.load('900 30px "Shoor Rounded"').catch(() => {}),
     document.fonts.load('800 32px "Shoor Rounded"').catch(() => {}),
     document.fonts.load('600 30px Vazirmatn').catch(() => {}),
   ])
@@ -36,17 +38,20 @@ async function drawCard(payload) {
   const myAvatar = resolveAvatar(payload.avatar, payload.playerId || payload.me?.playerId)
   const rivalAvatar = payload.opponent ? resolveAvatar(payload.opponent.avatar, payload.opponent.playerId) : null
 
-  const [logo, me, opponent] = await Promise.all([
+  const [logo, me, opponent, bg] = await Promise.all([
     loadImage('/art/logo.webp'),
     loadImage(myAvatar?.face),
     payload.opponent ? loadImage(rivalAvatar?.face) : null,
+    // the ornamental burgundy frame; without it the card falls back to the light sheet
+    loadImage('/art/share-bg.webp'),
   ])
 
   // never print localhost / 127.0.0.1 onto a shared image
   const host = String(payload.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
   const url = isLocal(host) ? '' : host
 
-  paintShareCard(ctx, W, H, { ...payload, url }, { logo, me, opponent })
+  if (bg) paintRoyalCard(ctx, W, H, { ...payload, url }, { bg, logo, me, opponent })
+  else paintShareCard(ctx, W, H, { ...payload, url }, { logo, me, opponent })
 
   return canvas.toDataURL('image/png')
 }

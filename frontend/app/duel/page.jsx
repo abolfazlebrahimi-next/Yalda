@@ -234,11 +234,8 @@ export default function DuelPage() {
       <LightHead chip={demo ? 'حالت نمایش' : 'میدان نبرد'} />
       {demo && (
         <div className="demo-banner">
-          <b>حالت نمایش بدون بک‌اند</b>
-          <span>
-            حریفت یکی از شخصیت‌های شاهنامه است؛ هرچه امتیازش بالاتر، سخت‌تر بازی می‌کند.
-            {process.env.NEXT_PUBLIC_SERVER_HINT ? ` (سرور: ${process.env.NEXT_PUBLIC_SERVER_HINT})` : ''}
-          </span>
+          <b>الان به میدان آنلاین وصل نیستیم</b>
+          <span>می‌توانی تمرینی بازی کنی؛ حریفت یکی از شخصیت‌های شاهنامه است و امتیاز این نبرد ذخیره نمی‌شود.</span>
         </div>
       )}
       {toast && <div className="pts-toast" key={toast.id}>{toast.text}</div>}

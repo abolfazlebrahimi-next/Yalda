@@ -72,7 +72,7 @@ export default function ProfilePage() {
   return (
     <main className="lp pf-page">
       <div className="lp-inner lp-fadein">
-        <LightHead chip={signed ? 'حساب فعال' : 'مهمان'} />
+        <LightHead chip="پروفایل" />
 
         {/* ---------------- hero ---------------- */}
         <section className="pf-hero" style={{ '--tint': avatar.bg, '--ring': avatar.ring }}>
@@ -146,10 +146,6 @@ export default function ProfilePage() {
             <div className="pf-info-row">
               <span>شمارهٔ موبایل</span>
               <b dir="ltr">{me?.phone ? faDigits(maskPhone(me.phone)) : '—'}</b>
-            </div>
-            <div className="pf-info-row">
-              <span>وضعیت</span>
-              <b className={signed ? 'pf-ok' : 'pf-off'}>{signed ? 'تأییدشده با کد پیامکی' : 'بدون ورود'}</b>
             </div>
           </div>
 

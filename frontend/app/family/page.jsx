@@ -55,9 +55,9 @@ function FamilyPageInner() {
     getRoomInfo(c)
       .then(r => {
         if (r.ok) setInfo(r)
-        else setError('برای بررسی کد دعوت باید سرور در دسترس باشد.')
+        else setError('الان نمی‌توانیم این کد را بررسی کنیم؛ چند لحظه بعد دوباره امتحان کن.')
       })
-      .catch(() => setError('برای بررسی کد دعوت باید سرور در دسترس باشد.'))
+      .catch(() => setError('الان نمی‌توانیم این کد را بررسی کنیم؛ چند لحظه بعد دوباره امتحان کن.'))
   }, [params])
 
 
@@ -75,8 +75,7 @@ function FamilyPageInner() {
     const c = normalizeFaCode(raw ?? code)
     if (c.length !== 6) { setError('کد اتاق ۶ نویسه است؛ آن را کامل وارد کن.'); return }
     if (!connected) {
-      if (c === 'DEMO24') { setError(''); setDemoRoom(true); return }
-      setError('بدون بک‌اند فقط اتاق نمایشی با کد DEMO24 باز می‌شود.')
+      setError('برای پیوستن به اتاق باید به بازی وصل باشیم؛ چند لحظه بعد دوباره امتحان کن.')
       return
     }
     setBusy(true); setError('')
@@ -115,7 +114,7 @@ function FamilyPageInner() {
 
   return (
     <main className={`lt page ${demoPlaying ? 'is-playing' : ''}`}>
-      <LightHead chip={demo ? 'اتاق نمایشی' : 'رقابت خانوادگی'} />
+      <LightHead chip={demo ? 'اتاق تمرینی' : 'رقابت خانوادگی'} />
 
       {demoRoom ? (
         <DemoFamily
@@ -129,7 +128,7 @@ function FamilyPageInner() {
       </div>
       <p className="subtitle">زیر چراغ یلدا، خانواده را به نبردِ دانایی دعوت کن. یک اتاق بساز یا با کد دعوت وارد شو.</p>
       {demo && (
-        <p className="hint center-text">سرور در دسترس نیست؛ اتاق نمایشی فقط با انتخاب خودت باز می‌شود.</p>
+        <p className="hint center-text">الان به بازی وصل نیستیم؛ می‌توانی یک اتاق تمرینی بسازی که فقط روی همین دستگاه اجرا می‌شود.</p>
       )}
 
       {info && info.exists && (

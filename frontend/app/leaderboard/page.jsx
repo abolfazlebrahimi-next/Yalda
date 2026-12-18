@@ -96,11 +96,8 @@ export default function LeaderboardPage() {
 
         {data?.demo && (
           <div className="demo-banner">
-            <b>پیش‌نمایش آفلاین</b>
-            <span>
-              سرور در دسترس نیست؛ جدول زیر نمونه است و نبردها ذخیره نمی‌شوند.
-              {process.env.NEXT_PUBLIC_SERVER_HINT ? ` تلاش برای ${process.env.NEXT_PUBLIC_SERVER_HINT}` : ''}
-            </span>
+            <b>الان به بازی وصل نیستیم</b>
+            <span>چند لحظه بعد صفحه را تازه کن؛ تا آن موقع این جدول نمونه‌ای است و نبردها ذخیره نمی‌شوند.</span>
           </div>
         )}
 

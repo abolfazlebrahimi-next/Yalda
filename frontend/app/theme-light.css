@@ -1542,8 +1542,6 @@ body:has(.home) .snowfall { display: block; }
 }
 .lp-btn--danger:active { background: #fdf0ef; }
 
-.pf-ok { color: var(--brand-green-deep) !important; }
-.pf-off { color: var(--ink-300) !important; }
 
 .pf-links .pf-link { flex-direction: row; align-items: center; gap: 10px; padding: 12px 14px; }
 .pf-link-ico {

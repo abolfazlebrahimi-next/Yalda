@@ -68,7 +68,7 @@ export default function DemoFamily({ nickname, onPhase, onExit }) {
       <>
         <div className="demo-banner">
           <b>اتاق نمایشی</b>
-          <span>بک‌اند وصل نیست؛ یک بازی خانوادگی محلی با سه مهمان اجرا می‌شود.</span>
+          <span>این اتاق تمرینی است: با سه مهمان فقط روی همین دستگاه اجرا می‌شود و نتیجه‌ای ذخیره نمی‌شود.</span>
         </div>
 
         <div className="card mt-16 fade-up">

@@ -1,8 +1,8 @@
 {
-  "name": "yalda-shahnameh-baz",
+  "name": "haftkhan-yalda",
   "version": "2.0.0",
   "private": true,
-  "description": "شاهنامه‌باز | نبرد قهرمانان — realtime Yalda quiz (Next.js frontend + Node/Socket.IO backend + MySQL)",
+  "description": "هفت‌خوان یلدا — realtime Yalda quiz (Next.js frontend + Node/Socket.IO backend + MySQL)",
   "workspaces": [
     "frontend",
     "backend"

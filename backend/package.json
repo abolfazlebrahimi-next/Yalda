@@ -2,7 +2,7 @@
   "name": "@yalda/backend",
   "version": "2.0.0",
   "private": true,
-  "description": "شاهنامه‌باز — backend: Express REST API + Socket.IO realtime engine + MySQL",
+  "description": "هفت‌خوان یلدا — backend: Express REST API + Socket.IO realtime engine + MySQL",
   "main": "src/server.js",
   "engines": {
     "node": ">=20"

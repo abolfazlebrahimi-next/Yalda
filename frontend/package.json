@@ -2,7 +2,7 @@
   "name": "@yalda/frontend",
   "version": "2.0.0",
   "private": true,
-  "description": "شاهنامه‌باز — frontend: Next.js 16 App Router (RTL, mobile-first)",
+  "description": "هفت‌خوان یلدا — frontend: Next.js 16 App Router (RTL, mobile-first)",
   "engines": {
     "node": ">=20"
   },

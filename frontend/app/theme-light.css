@@ -3866,3 +3866,43 @@ body:has(.lp) .velvet-bg::after {
   .velvet-bg__fill,
   .velvet-bg__art { transform: none; }
 }
+
+/* ================================================================ the supplied cards
+   Last word on the two home cards: they are the artwork itself — no panel, no
+   frame, no glow, no shadow, no overlay. These rules sit at the very end of the
+   sheet and are marked important on purpose: a stale or duplicated copy of the
+   old card styles must never put a halo back around them. */
+
+.modes-grid > .mode-card {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+  overflow: visible !important;
+  aspect-ratio: auto !important;
+  height: 100% !important;
+  width: auto !important;
+}
+
+.modes-grid > .mode-card::before,
+.modes-grid > .mode-card::after {
+  content: none !important;
+  display: none !important;
+}
+
+.modes-grid > .mode-card img {
+  display: block;
+  height: 100% !important;
+  width: auto !important;
+  max-width: 100%;
+  border-radius: 0;
+  border: 0;
+  background: none;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}

@@ -60,7 +60,7 @@ export default function LandingPage() {
             onClick={() => go('/duel')}
             aria-label="نبرد تن‌به‌تن — ورود به نبرد"
           >
-            <img src="/art/card-duel.webp" alt="نبرد تن‌به‌تن — رقابت سریع" width={760} height={1140} loading="eager" />
+            <img src="/art/card-duel.webp?v=2" alt="نبرد تن‌به‌تن — رقابت سریع" width={760} height={1140} loading="eager" />
           </button>
 
           <button
@@ -69,7 +69,7 @@ export default function LandingPage() {
             onClick={() => go('/family')}
             aria-label="رقابت خانوادگی — ساخت اتاق"
           >
-            <img src="/art/card-family.webp" alt="رقابت خانوادگی — با خانواده" width={760} height={832} loading="eager" />
+            <img src="/art/card-family.webp?v=2" alt="رقابت خانوادگی — با خانواده" width={760} height={832} loading="eager" />
           </button>
         </div>
 

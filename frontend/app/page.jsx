@@ -51,13 +51,12 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <div className="modes-hero">
-          <h1 className="modes-title">هفت‌خوان یلدا</h1>
-          <div className="modes-brand">
-            <img className="modes-logo" src="/art/logo.webp" alt="هفت‌خوان یلدا" width={160} height={160} loading="eager" />
-            <span className="modes-year">شب یلدا ۱۴۰۵</span>
-          </div>
+        <div className="modes-brand">
+          <img className="modes-logo" src="/art/logo.webp" alt="هفت‌خوان یلدا" width={160} height={160} loading="eager" />
+          <span className="modes-year">شب یلدا ۱۴۰۵</span>
         </div>
+
+        <h1 className="modes-title">هفت‌خوان یلدا</h1>
 
         <div className="modes-board">
         <div className="modes-grid">

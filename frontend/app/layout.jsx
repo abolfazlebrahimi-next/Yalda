@@ -26,6 +26,10 @@ export default function RootLayout({ children }) {
           attributes like cz-shortcut-listen on <body> before React hydrates,
           which otherwise logs a hydration mismatch on every load */}
       <body suppressHydrationWarning>
+        {/* one fixed layer for every page: the velvet never moves while the
+            content scrolls (a fixed div, not background-attachment: fixed,
+            which iOS Safari ignores) */}
+        <div className="velvet-bg" aria-hidden="true" />
         <Snowfall />
         {children}
       </body>

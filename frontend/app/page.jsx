@@ -1,5 +1,7 @@
 'use client'
-// app/page.jsx — full-screen onboarding: bento collage → headline → CTAs → nav
+// app/page.jsx — Yalda-night home: two equal mode cards + one wide leaderboard card
+// (velvet & gold, exactly the composition the campaign posters use), then the
+// short intro copy and the two brand tiles.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -24,21 +26,77 @@ export default function LandingPage() {
 
   return (
     <main className="home">
-      {/* ---------------- full-bleed collage hero ---------------- */}
-      <section className="collage collage--bleed" aria-label="حالت‌های بازی">
-        <div className="tile tile--hero">
-          <img className="art art--boy" src="/art/hero-boy.webp" alt="" width="501" height="719" />
-          <span className="fun-pill"><i>★</i> بازی‌های جذاب</span>
-          <Link href="/leaderboard" className="collage-dot" aria-label="تالار قهرمانان">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
-              <path d="M8 5.5H5.5A2.5 2.5 0 0 0 8 9M16 5.5h2.5A2.5 2.5 0 0 1 16 9" />
-              <path d="M12 13v3.5M8.5 20h7M10 20l.5-3.5h3l.5 3.5" />
-            </svg>
+      {/* ---------------- velvet modes block ---------------- */}
+      <section className="modes" aria-label="حالت‌های بازی">
+        <div className="modes-top">
+          <Link href={signedIn ? '/profile' : '/login'} className="home-user">
+            <Avatar avatar={avatar} size={34} />
+            <span>
+              <b>{signedIn ? (label || 'پهلوان') : 'ورود / ثبت‌نام'}</b>
+              {!signedIn && <i>با شمارهٔ موبایل</i>}
+            </span>
           </Link>
+          <span className="modes-year">شب یلدا ۱۴۰۵</span>
         </div>
 
-        <div className="stack">
+        <div className="modes-head">
+          <img className="modes-logo" src="/art/logo.webp" alt="هفت‌خوان یلدا" width={64} height={34} />
+          <span className="modes-brand">
+            <b>هفت‌خوان یلدا</b>
+            <span>بازی. یادگیری. رشد</span>
+          </span>
+        </div>
+
+        {/* two equal cards */}
+        <div className="modes-grid">
+          <button
+            type="button"
+            className="mode-card"
+            onClick={() => go('/family')}
+            aria-label="رقابت خانوادگی — ساخت اتاق"
+          >
+            <img src="/art/mode-family.webp" alt="" width={760} height={1056} loading="eager" />
+          </button>
+
+          <button
+            type="button"
+            className="mode-card"
+            onClick={() => go('/duel')}
+            aria-label="نبرد تن‌به‌تن — ورود به نبرد"
+          >
+            <img src="/art/mode-duel.webp" alt="" width={806} height={1119} loading="eager" />
+          </button>
+        </div>
+
+        {/* one wide card */}
+        <button
+          type="button"
+          className="mode-wide"
+          onClick={() => router.push('/leaderboard')}
+          aria-label="تالار قهرمانان — دیدن جدول رتبه‌ها"
+        >
+          <img className="mode-wide-art" src="/art/podium.webp" alt="" width={1000} height={570} loading="lazy" />
+          <span className="mode-wide-body">
+            <img className="mode-wide-crown" src="/art/crown.webp" alt="" width={520} height={148} loading="lazy" />
+            <b>تالار قهرمانان</b>
+            <span>بهترین‌های امشب یلدا</span>
+            <em>
+              دیدن جدول
+              <i aria-hidden="true">‹</i>
+            </em>
+          </span>
+        </button>
+      </section>
+
+      {/* ---------------- copy + brand tiles ---------------- */}
+      <div className="home-body">
+        <h1 className="intro-title">با بازی، دانش و مهارت بساز</h1>
+        <p className="intro-lede">
+          هفت پرسش (هفت‌خوان) در هر نبرد؛ با بازیکنان آنلاین بجنگ یا یک اتاق خانوادگی بساز و
+          رتبه‌ات را در تالار قهرمانان بالا ببر.
+        </p>
+
+        <div className="modes-extra">
           <a
             className="tile tile--friends tile--link"
             href="https://luko.ir"
@@ -46,7 +104,7 @@ export default function LandingPage() {
             rel="noopener noreferrer"
             aria-label="چالش با دوستان"
           >
-            <img className="art art--friends" src={TILE_FRIENDS_URI} alt="" width="240" height="400" />
+            <img className="art art--friends" src={TILE_FRIENDS_URI} alt="" width={240} height={400} />
             <span className="tile-strip">چالش با دوستان</span>
           </a>
           <button
@@ -55,40 +113,10 @@ export default function LandingPage() {
             onClick={() => setSocial(true)}
             aria-label="ما را در شبکه‌های اجتماعی دنبال کنید"
           >
-            <img className="art art--trophy" src={TILE_SOCIAL_URI} alt="" width="240" height="400" />
+            <img className="art art--trophy" src={TILE_SOCIAL_URI} alt="" width={240} height={400} />
             <span className="tile-strip">ما را در شبکه‌ها دنبال کنید</span>
           </button>
         </div>
-
-        {/* floating brand + account row */}
-        <div className="home-top">
-          <Link href={signedIn ? '/profile' : '/login'} className="home-user">
-            <Avatar avatar={avatar} size={34} />
-            <span>
-              <b>{signedIn ? (label || 'پهلوان') : 'ورود / ثبت‌نام'}</b>
-              {!signedIn && <i>با شمارهٔ موبایل</i>}
-            </span>
-          </Link>
-        </div>
-      </section>
-
-      {/* ---------------- copy + actions ---------------- */}
-      <div className="home-body">
-        <h1 className="intro-title">با بازی، دانش و مهارت بساز</h1>
-        <p className="intro-lede">
-          هفت پرسش (هفت‌خوان) در هر نبرد؛ با بازیکنان آنلاین بجنگ یا یک اتاق خانوادگی بساز و
-          رتبه‌ات را در تالار قهرمانان بالا ببر.
-        </p>
-
-        <div className="intro-actions">
-          <button className="lp-btn lp-btn--red lp-btn--full intro-cta" onClick={() => go('/duel')}>
-            شروع بازی
-          </button>
-          <button className="lp-btn lp-btn--outline lp-btn--full intro-cta" onClick={() => go('/family')}>
-            ساخت اتاق خانوادگی
-          </button>
-        </div>
-
       </div>
 
       <SocialSheet open={social} onClose={() => setSocial(false)} />

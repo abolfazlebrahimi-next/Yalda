@@ -1,15 +1,32 @@
 'use client'
-// app/page.jsx — Yalda-night home: two equal mode cards + one wide leaderboard card
-// (velvet & gold, exactly the composition the campaign posters use), then the
-// short intro copy and the two brand tiles.
+// app/page.jsx — home: two equal mode cards built in our own type (artwork only
+// from the campaign images) + one wide leaderboard card.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { getIdentity, isSignedIn, fullName } from '@/lib/identity'
 import { resolveAvatar } from '@/lib/avatars'
-import { TILE_FRIENDS_URI, TILE_SOCIAL_URI } from '@/lib/tile-images'
-import { TabBar, Avatar } from '@/components/light'
+import { TabBar, Avatar, UsersIcon } from '@/components/light'
 import SocialSheet from '@/components/social-sheet'
+
+/** little lightning bolt for the quick-duel badge */
+function BoltIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M13.5 2 4.8 13.2h5.4L9.9 22l8.9-11.4h-5.6z" />
+    </svg>
+  )
+}
+
+/** gold chevron used at the end of every card button */
+function Chevron(props) {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+      <path d="M15 5 8 12l7 7" />
+    </svg>
+  )
+}
 
 export default function LandingPage() {
   const router = useRouter()
@@ -26,7 +43,7 @@ export default function LandingPage() {
 
   return (
     <main className="home">
-      {/* ---------------- velvet modes block ---------------- */}
+      {/* ---------------- modes ---------------- */}
       <section className="modes" aria-label="حالت‌های بازی">
         <div className="modes-top">
           <Link href={signedIn ? '/profile' : '/login'} className="home-user">
@@ -47,24 +64,50 @@ export default function LandingPage() {
           </span>
         </div>
 
-        {/* two equal cards */}
+        {/* two equal cards — same shape, own type, real buttons */}
         <div className="modes-grid">
           <button
             type="button"
-            className="mode-card"
+            className="mode-card mode-card--family"
             onClick={() => go('/family')}
             aria-label="رقابت خانوادگی — ساخت اتاق"
           >
-            <img src="/art/mode-family.webp" alt="" width={760} height={1056} loading="eager" />
+            <img className="mode-card-art" src="/art/mode-family.webp" alt="" width={760} height={449} loading="eager" />
+            <span className="mode-card-scrim" aria-hidden="true" />
+            <span className="mode-badge">
+              <UsersIcon />
+              با خانواده
+            </span>
+            <span className="mode-card-text">
+              <b className="mode-card-title">رقابت خانوادگی</b>
+              <span className="mode-card-sub">ساختن دنیای محبت و دوستان</span>
+              <span className="mode-cta">
+                ساخت اتاق
+                <Chevron />
+              </span>
+            </span>
           </button>
 
           <button
             type="button"
-            className="mode-card"
+            className="mode-card mode-card--duel"
             onClick={() => go('/duel')}
             aria-label="نبرد تن‌به‌تن — ورود به نبرد"
           >
-            <img src="/art/mode-duel.webp" alt="" width={806} height={1119} loading="eager" />
+            <img className="mode-card-art" src="/art/mode-duel.webp" alt="" width={760} height={518} loading="eager" />
+            <span className="mode-card-scrim" aria-hidden="true" />
+            <span className="mode-badge">
+              <BoltIcon />
+              رقابت سریع
+            </span>
+            <span className="mode-card-text">
+              <b className="mode-card-title">نبرد تن‌به‌تن</b>
+              <span className="mode-card-sub">رقابت با بازیکن‌های واقعی</span>
+              <span className="mode-cta">
+                ورود به نبرد
+                <Chevron />
+              </span>
+            </span>
           </button>
         </div>
 
@@ -80,43 +123,24 @@ export default function LandingPage() {
             <img className="mode-wide-crown" src="/art/crown.webp" alt="" width={520} height={148} loading="lazy" />
             <b>تالار قهرمانان</b>
             <span>بهترین‌های امشب یلدا</span>
-            <em>
+            <span className="mode-cta mode-cta--wide">
               دیدن جدول
-              <i aria-hidden="true">‹</i>
-            </em>
+              <Chevron />
+            </span>
           </span>
         </button>
       </section>
 
-      {/* ---------------- copy + brand tiles ---------------- */}
+      {/* ---------------- copy ---------------- */}
       <div className="home-body">
         <h1 className="intro-title">با بازی، دانش و مهارت بساز</h1>
         <p className="intro-lede">
           هفت پرسش (هفت‌خوان) در هر نبرد؛ با بازیکنان آنلاین بجنگ یا یک اتاق خانوادگی بساز و
           رتبه‌ات را در تالار قهرمانان بالا ببر.
         </p>
-
-        <div className="modes-extra">
-          <a
-            className="tile tile--friends tile--link"
-            href="https://luko.ir"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="چالش با دوستان"
-          >
-            <img className="art art--friends" src={TILE_FRIENDS_URI} alt="" width={240} height={400} />
-            <span className="tile-strip">چالش با دوستان</span>
-          </a>
-          <button
-            type="button"
-            className="tile tile--trophy tile--btn"
-            onClick={() => setSocial(true)}
-            aria-label="ما را در شبکه‌های اجتماعی دنبال کنید"
-          >
-            <img className="art art--trophy" src={TILE_SOCIAL_URI} alt="" width={240} height={400} />
-            <span className="tile-strip">ما را در شبکه‌ها دنبال کنید</span>
-          </button>
-        </div>
+        <button type="button" className="home-social" onClick={() => setSocial(true)}>
+          ما را در شبکه‌های اجتماعی دنبال کن
+        </button>
       </div>
 
       <SocialSheet open={social} onClose={() => setSocial(false)} />

@@ -1856,50 +1856,31 @@ h1, h2, h3, h4,
 @keyframes sspulse { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
 
 /* ==========================================================================
-   10. home — Yalda-night modes block (two equal cards + one wide card)
+   10. home — two equal mode cards + one wide card (our own type)
    ========================================================================== */
 
 .modes {
-  position: relative;
-  padding: 12px 12px 16px;
-  border-radius: 0 0 30px 30px;
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(120, 18, 26, 0.55), transparent 70%),
-    url('/art/velvet-bg.webp') 50% 0% / cover no-repeat,
-    linear-gradient(180deg, #4a0a10, #2c0509);
-  box-shadow: 0 18px 40px rgba(43, 9, 17, 0.28);
-  overflow: hidden;
-  isolation: isolate;
+  padding: 12px 12px 0;
+  background: transparent;
 }
-
-/* keep the velvet dark enough at the edges for the gold type */
-.modes::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(20, 3, 5, 0.45) 0%, rgba(20, 3, 5, 0.12) 45%, rgba(20, 3, 5, 0.6) 100%);
-}
-.modes > * { position: relative; z-index: 1; }
 
 .modes-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .modes-year {
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 800;
-  color: var(--gold-soft);
-  padding: 5px 11px;
+  color: var(--brand-red-deep, #96202d);
+  padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(231, 184, 91, 0.45);
-  background: rgba(28, 4, 7, 0.45);
+  border: 1px solid rgba(201, 150, 63, 0.55);
+  background: #fdf7e9;
   white-space: nowrap;
 }
 
@@ -1909,55 +1890,141 @@ h1, h2, h3, h4,
   gap: 8px;
   margin: 0 2px 12px;
 }
-.modes-logo {
-  width: 46px;
-  height: auto;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
-}
+.modes-logo { width: 46px; height: auto; }
 .modes-brand { display: flex; flex-direction: column; line-height: 1.2; }
 .modes-brand b {
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 900;
-  color: var(--gold-soft);
+  color: var(--ink-900);
   letter-spacing: -0.2px;
 }
-.modes-brand span {
-  font-size: 9.5px;
-  font-weight: 600;
-  color: rgba(255, 243, 222, 0.62);
-}
+.modes-brand span { font-size: 9.5px; font-weight: 600; color: var(--ink-500); }
 
-/* ---- the two equal cards ---- */
+/* ---------------- the two equal cards ---------------- */
+
 .modes-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  align-items: stretch;
 }
 
 .mode-card {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 5 / 8;
   padding: 0;
-  border: 0;
-  background: none;
+  border: 1px solid rgba(231, 184, 91, 0.6);
   border-radius: 20px;
+  overflow: hidden;
+  background: #3d0a11;
+  color: var(--cream);
+  font-family: var(--font);
+  text-align: right;
   cursor: pointer;
-  transition: transform 0.18s ease, filter 0.18s ease;
+  box-shadow: 0 10px 22px rgba(43, 9, 17, 0.2);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.mode-card img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 20px;
-  /* the artwork carries its own gold frame — only a soft lift, no halo */
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.4));
-}
-.mode-card:active { transform: scale(0.985); }
-.mode-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.mode-card:active { transform: scale(0.985); box-shadow: 0 6px 14px rgba(43, 9, 17, 0.24); }
+.mode-card:focus-visible { outline: 2px solid var(--brand-red, #c4303f); outline-offset: 3px; }
 
-/* ---- the wide leaderboard card ---- */
+.mode-card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  display: block;
+}
+.mode-card--duel .mode-card-art { object-position: 50% 18%; }
+
+/* keeps the lower half dark so the type never fights the artwork */
+.mode-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    #3d0a11 0%,
+    rgba(61, 10, 17, 0.98) 26%,
+    rgba(61, 10, 17, 0.78) 46%,
+    rgba(61, 10, 17, 0.28) 68%,
+    rgba(61, 10, 17, 0) 88%
+  );
+}
+
+.mode-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe7b4, #e7b85b);
+  color: #3a0a10;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.4);
+}
+.mode-badge svg { width: 12px; height: 12px; }
+
+.mode-card-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 10px 11px;
+}
+
+.mode-card-title {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 900;
+  line-height: 1.28;
+  color: var(--gold-soft, #f5d9a0);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  letter-spacing: -0.2px;
+}
+
+.mode-card-sub {
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.65;
+  color: rgba(255, 243, 222, 0.78);
+}
+
+/* the button — bright gold on deep wine, impossible to miss */
+.mode-cta {
+  margin-top: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 35px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffeec4 0%, #f6cf85 42%, #dfa848 100%);
+  color: #3a0a10;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -0.1px;
+  border: 1px solid rgba(255, 241, 208, 0.8);
+  box-shadow: 0 5px 13px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.mode-cta svg { width: 13px; height: 13px; opacity: 0.85; }
+.mode-card:active .mode-cta { background: linear-gradient(180deg, #f6cf85 0%, #e0b25c 45%, #c9922f 100%); }
+
+/* ---------------- the wide leaderboard card ---------------- */
+
 .mode-wide {
   position: relative;
   display: grid;
@@ -1965,29 +2032,28 @@ h1, h2, h3, h4,
   align-items: center;
   gap: 6px;
   width: 100%;
-  min-height: 140px;
-  margin-top: 10px;
-  padding: 8px 12px 8px 8px;
+  min-height: 142px;
+  margin-top: 12px;
+  padding: 10px 12px 10px 8px;
   border-radius: 20px;
-  border: 1px solid rgba(231, 184, 91, 0.5);
-  background:
-    linear-gradient(160deg, rgba(122, 20, 30, 0.92), rgba(48, 7, 12, 0.96));
-  box-shadow: inset 0 1px 0 rgba(255, 220, 160, 0.18), 0 12px 24px rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-  text-align: right;
+  border: 1px solid rgba(231, 184, 91, 0.6);
+  background: linear-gradient(160deg, #6e1220 0%, #450c14 55%, #30070c 100%);
+  box-shadow: 0 12px 26px rgba(43, 9, 17, 0.24), inset 0 1px 0 rgba(255, 220, 160, 0.18);
   color: var(--cream);
-  transition: transform 0.18s ease;
+  font-family: var(--font);
+  text-align: right;
+  cursor: pointer;
+  transition: transform 0.16s ease;
 }
 .mode-wide:active { transform: scale(0.99); }
-.mode-wide:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.mode-wide:focus-visible { outline: 2px solid var(--brand-red, #c4303f); outline-offset: 3px; }
 
 .mode-wide-art {
   width: 100%;
   height: auto;
-  max-height: 136px;
+  max-height: 132px;
   object-fit: contain;
   object-position: 50% 100%;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
 }
 
 .mode-wide-body {
@@ -1997,54 +2063,46 @@ h1, h2, h3, h4,
   gap: 2px;
   min-width: 0;
 }
-.mode-wide-crown {
-  width: 52px;
-  height: auto;
-  margin-bottom: 4px;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
-}
+.mode-wide-crown { width: 50px; height: auto; margin-bottom: 3px; }
 .mode-wide-body b {
   font-family: var(--font-display);
   font-size: 19px;
   font-weight: 900;
-  color: var(--gold-soft);
+  color: var(--gold-soft, #f5d9a0);
   letter-spacing: -0.2px;
 }
-.mode-wide-body > span {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: rgba(255, 243, 222, 0.72);
-}
-.mode-wide-body em {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 7px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 800;
-  color: #3a0a10;
-  background: linear-gradient(180deg, #f7dc9e, var(--gold));
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-}
-.mode-wide-body em i { font-style: normal; font-size: 13px; line-height: 1; }
+.mode-wide-body > span { font-size: 10.5px; font-weight: 600; color: rgba(255, 243, 222, 0.76); }
 
-/* ---- the two brand tiles, kept as a compact pair ---- */
-.modes-extra {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 16px;
+.mode-cta--wide {
+  width: auto;
+  height: 31px;
+  padding: 0 14px;
+  margin-top: 8px;
+  font-size: 11px;
 }
-.modes-extra .tile { height: 118px; border-radius: 20px; }
-.modes-extra .tile-strip { font-size: 10.5px; }
+
+/* ---------------- small social entry ---------------- */
+
+.home-social {
+  align-self: center;
+  margin-top: 14px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-500);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
 
 @media (min-width: 720px) {
-  .modes { border-radius: 26px; }
+  .modes { padding: 14px 0 0; }
 }
 @media (max-width: 359px) {
+  .mode-card-title { font-size: 15px; }
+  .mode-card-sub { font-size: 8.5px; }
   .mode-wide-body b { font-size: 17px; }
-  .mode-wide { grid-template-columns: 44% 1fr; }
 }

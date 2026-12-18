@@ -2,6 +2,7 @@ import './globals.css'
 import './design.css'
 import './theme-light.css'
 import './yalda-fixes.css'
+import './talar-royal.css'
 import { Snowfall } from '@/components/art'
 
 export const metadata = {

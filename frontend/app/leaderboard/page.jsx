@@ -1,8 +1,8 @@
 'use client'
-// app/leaderboard/page.jsx — تالار قهرمانان: سکوی سه‌نفره + شیت رتبه‌ها (طرح مرجع)
+// app/leaderboard/page.jsx — تالار قهرمانان سلطنتی: تاج یاقوت‌دار، سکوی مخمل سرخ با
+// لبهٔ طلایی و طوقهٔ برگ زیتون دور شماره‌ها، روی تالار شب‌رنگ با قاب طلایی
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { CrownTiny } from '@/components/characters'
 import { TabBar } from '@/components/light'
 import { getLeaderboard } from '@/lib/api'
 import { getIdentity } from '@/lib/identity'
@@ -15,6 +15,91 @@ const SORTS = [
   { key: 'elo', label: 'بیشترین امتیاز' },
   { key: 'wins', label: 'بیشترین برد' },
 ]
+
+/* ------------------------------------------------------------- royal pieces */
+
+/** تاج سلطنتی با نگین‌های یاقوتی — نقش ثابت بالای سکوی نفر اول */
+function RoyalCrown() {
+  return (
+    <svg viewBox="0 0 72 50" className="royal-crown" aria-hidden="true">
+      <defs>
+        <linearGradient id="talar-crown-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff4d6" />
+          <stop offset="0.45" stopColor="#f2c46c" />
+          <stop offset="1" stopColor="#b8862c" />
+        </linearGradient>
+      </defs>
+      {/* پنج تیغهٔ تاج */}
+      <path
+        d="M8 33 L6 11 L19 21 L27 5 L36 19 L45 5 L53 21 L66 11 L64 33 Z"
+        fill="url(#talar-crown-gold)"
+        stroke="#8a5f1c"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      {/* نوار پایهٔ تاج */}
+      <rect x="7" y="31" width="58" height="10" rx="3.5" fill="url(#talar-crown-gold)" stroke="#8a5f1c" strokeWidth="1" />
+      {/* نگین‌های یاقوتی */}
+      <circle cx="36" cy="9.5" r="3.4" fill="#d2202f" stroke="#7e0f18" strokeWidth="1" />
+      <circle cx="20" cy="36" r="2.5" fill="#d2202f" stroke="#7e0f18" strokeWidth="0.8" />
+      <circle cx="36" cy="36" r="2.5" fill="#d2202f" stroke="#7e0f18" strokeWidth="0.8" />
+      <circle cx="52" cy="36" r="2.5" fill="#d2202f" stroke="#7e0f18" strokeWidth="0.8" />
+    </svg>
+  )
+}
+
+/** شاخهٔ برگ زیتون طلایی — دوبار (چپ/راست) دور شمارهٔ سکو بسته می‌شود */
+function Laurel({ side }) {
+  const leaves = [7, 14, 21, 28, 35, 41]
+  return (
+    <svg viewBox="0 0 22 48" className={`laurel laurel--${side}`} aria-hidden="true">
+      <path d="M17 3 C9 16 9 34 17 45" fill="none" stroke="#c9962f" strokeWidth="1.7" strokeLinecap="round" />
+      {leaves.map((y, i) => (
+        <path
+          key={i}
+          d={`M14 ${y} q-9 -1 -11 7 q9 3 11 -7`}
+          fill="#d9a642"
+          opacity={0.9 - i * 0.09}
+        />
+      ))}
+    </svg>
+  )
+}
+
+/** شمارهٔ رتبه روی سکو، در قاب طوقهٔ طلایی */
+function LaurelNumber({ place }) {
+  return (
+    <div className="lbp-num">
+      <Laurel side="left" />
+      <span>{faDigits(place)}</span>
+      <Laurel side="right" />
+    </div>
+  )
+}
+
+/** خط تزئینی طلایی با لوزی میانی — زیر عنوان تالار */
+function OrnamentDivider() {
+  return (
+    <svg viewBox="0 0 140 12" className="royal-divider" aria-hidden="true">
+      <defs>
+        <linearGradient id="talar-line-l" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#e7b85b" stopOpacity="0" />
+          <stop offset="1" stopColor="#e7b85b" stopOpacity="0.9" />
+        </linearGradient>
+        <linearGradient id="talar-line-r" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#e7b85b" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#e7b85b" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <line x1="6" y1="6" x2="58" y2="6" stroke="url(#talar-line-l)" strokeWidth="1.4" />
+      <rect x="65" y="1.5" width="9" height="9" transform="rotate(45 69.5 6)" fill="#e7b85b" />
+      <rect x="67.5" y="4" width="4" height="4" transform="rotate(45 69.5 6)" fill="#7e0f18" />
+      <line x1="82" y1="6" x2="134" y2="6" stroke="url(#talar-line-r)" strokeWidth="1.4" />
+    </svg>
+  )
+}
+
+/* -------------------------------------------------------------------- page */
 
 export default function LeaderboardPage() {
   const [data, setData] = useState(null)
@@ -72,10 +157,9 @@ export default function LeaderboardPage() {
 
           <div className="lb-head-title">
             <h1>تالار قهرمانان</h1>
-            <span>{monthLabel}</span>
-            {data?.me && (
-              <em>رتبهٔ تو: {faDigits(data.me.rank)} از {faNumber(data.total)}</em>
-            )}
+            <OrnamentDivider />
+            <span className="royal-chip"><i />{monthLabel}</span>
+            {data?.me && <em>رتبهٔ تو: {faDigits(data.me.rank)} از {faNumber(data.total)}</em>}
           </div>
 
           <button className={`lb-round ${menu ? 'is-on' : ''}`} aria-label="مرتب‌سازی" onClick={() => setMenu(v => !v)}>
@@ -117,7 +201,7 @@ export default function LeaderboardPage() {
               return (
                 <div className={`lbp lbp--${place}`} key={p.id}>
                   <div className="lbp-face">
-                    {place === 1 && <CrownTiny size={30} className="lbp-crown" />}
+                    {place === 1 && <RoyalCrown />}
                     <span className="lbp-av" style={{ '--ring': av.ring, '--tint': av.bg }}>
                       <img src={av.face} alt="" />
                     </span>
@@ -126,7 +210,7 @@ export default function LeaderboardPage() {
                     <span className={`lbp-badge ${up ? 'up' : 'down'}`}>{up ? '▲' : '▼'} {faDigits(up ? p.wins : p.losses)}</span>
                   </div>
                   <div className="lbp-block">
-                    <span>{faDigits(place)}</span>
+                    <LaurelNumber place={place} />
                   </div>
                 </div>
               )

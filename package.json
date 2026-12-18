@@ -1,0 +1,29 @@
+{
+  "name": "haftkhan-yalda",
+  "version": "2.0.0",
+  "private": true,
+  "description": "هفت‌خوان یلدا — realtime Yalda quiz (Next.js frontend + Node/Socket.IO backend + MySQL)",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c magenta,cyan \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:backend": "npm run dev --workspace @yalda/backend",
+    "dev:frontend": "npm run dev --workspace @yalda/frontend",
+    "build": "npm run build --workspace @yalda/frontend",
+    "start": "concurrently -n backend,frontend -c magenta,cyan \"npm:start:backend\" \"npm:start:frontend\"",
+    "start:backend": "npm run start --workspace @yalda/backend",
+    "start:frontend": "npm run start --workspace @yalda/frontend",
+    "db:up": "docker compose up -d mysql",
+    "db:down": "docker compose down",
+    "db:shell": "docker compose exec mysql mysql -uyalda -pyalda yalda",
+    "qa": "npm run qa --workspace @yalda/backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

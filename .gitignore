@@ -1,0 +1,47 @@
+# dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# builds
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# env & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+!**/.env.example
+
+# logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# databases (MySQL should live in a real server / volume, never in git)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sql.gz
+mysql-data/
+
+# Next.js dev artefacts
+frontend/AGENTS.md
+
+# tooling caches
+.DS_Store
+coverage/
+.eslintcache
+.zcode-site/stage/
+
+# local previews (not shipped)
+.arena-preview/
+.next-build/
+
+# local design previews
+.preview/

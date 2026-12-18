@@ -1,0 +1,15 @@
+__turbopack_load_page_chunks__("/_app", [
+  "static/chunks/node_modules_next_dist_compiled_1tesar7iakfo2._.js",
+  "static/chunks/node_modules_next_dist_shared_lib_214ht6af7uzqj._.js",
+  "static/chunks/node_modules_next_dist_client_09yupwighi3kh._.js",
+  "static/chunks/node_modules_next_dist_02d6eefagedp4._.js",
+  "static/chunks/node_modules_next_app_0yrdk3r5ni6li.js",
+  "static/chunks/[next]_entry_page-loader_ts_0z3haqkb6-d3h._.js",
+  "static/chunks/node_modules_react-dom_cjs_react-dom-client_development_1nq9a-7w2rk6e.js",
+  "static/chunks/node_modules_react-dom_cjs_react-dom_development_0d3scg3xnfy6h.js",
+  "static/chunks/node_modules_react-dom_090j-kvlogteh._.js",
+  "static/chunks/node_modules_1c-jaaxcxd1tj._.js",
+  "static/chunks/[root-of-the-server]__1jq98-p5jpt1p._.js",
+  "static/chunks/frontend_pages__app_0du2_q-cjzmdk._.js",
+  "static/chunks/turbopack-frontend_pages__app_1nwdxh6gqn0l6._.js"
+])

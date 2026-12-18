@@ -1,0 +1,14 @@
+{"timestamp":"00:00:02.320","source":"Server","level":"LOG","message":""}
+{"timestamp":"00:00:13.195","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:00:21.980","source":"Server","level":"ERROR","message":"Failed to proxy http://127.0.0.1:4000/api/leaderboard?page=1&size=20 Error: connect ECONNREFUSED 127.0.0.1:4000"}
+{"timestamp":"00:00:21.988","source":"Server","level":"ERROR","message":"Error: connect ECONNREFUSED 127.0.0.1:4000"}
+{"timestamp":"00:03:33.603","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"01:34:25.620","source":"Server","level":"ERROR","message":"⨯ PageNotFoundError: Cannot find module for page: route not found /_not-found/page"}
+{"timestamp":"01:34:26.503","source":"Server","level":"ERROR","message":"Failed to proxy http://127.0.0.1:4000/socket.io/?EIO=4&transport=polling&t=38s6qb43 Error: connect ECONNREFUSED 127.0.0.1:4000"}
+{"timestamp":"01:34:26.505","source":"Server","level":"ERROR","message":"Error: connect ECONNREFUSED 127.0.0.1:4000"}
+{"timestamp":"01:34:26.543","source":"Server","level":"ERROR","message":"⨯ PageNotFoundError: Cannot find module for page: route not found /_not-found/page"}
+{"timestamp":"01:34:26.553","source":"Server","level":"ERROR","message":"Failed to proxy http://127.0.0.1:4000/socket.io/?EIO=4&transport=websocket Error: connect ECONNREFUSED 127.0.0.1:4000"}
+{"timestamp":"01:34:26.581","source":"Server","level":"ERROR","message":"⨯ PageNotFoundError: Cannot find module for page: route not found /_not-found/page"}
+{"timestamp":"01:34:26.616","source":"Server","level":"ERROR","message":"⨯ PageNotFoundError: Cannot find module for page: route not found /_not-found/page"}
+{"timestamp":"01:34:27.279","source":"Browser","level":"ERROR","message":"Uncaught PageNotFoundError: Cannot find module for page: route not found /_not-found/page"}
+{"timestamp":"01:34:27.279","source":"Server","level":"ERROR","message":"[browser] \"\\u001b[31mUncaught PageNotFoundError: Cannot find module for page: route not found /_not-found/page\\u001b[39m\""}

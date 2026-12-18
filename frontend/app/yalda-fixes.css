@@ -169,3 +169,71 @@
   color: #f6d79b;
   filter: drop-shadow(0 3px 10px rgba(24, 5, 9, 0.7));
 }
+
+/* ==========================================================================
+   RED SKIN — every page except the home screen sits on the velvet too.
+   The page itself is transparent (so the backdrop shows), page-level ink turns
+   cream, and every surface that keeps a white/cream fill gets its dark ink back
+   so nothing ends up light-on-light.
+   ========================================================================== */
+
+.lp,
+.lt,
+.auth,
+.lb-page {
+  background: transparent;
+  --ink-900: #fbf0dd;
+  --ink-700: #f3e3c9;
+  --ink-500: #d9c5aa;
+  --ink-300: #bda98f;
+  --line: rgba(231, 184, 91, 0.26);
+  /* the green / amber accents read as gold on the velvet */
+  --brand-green-soft: rgba(255, 246, 232, 0.14);
+  --brand-green: #e7b85b;
+  --brand-green-deep: #f5d9a0;
+  --brand-amber: #f2c46c;
+  --brand-red-soft: rgba(255, 246, 232, 0.14);
+}
+
+/* the surfaces that still wear a light fill keep their dark ink */
+:is(
+  .lt .card, .lt .btn-ghost, .lt .input, .lt .question-card, .lt .q-chip,
+  .lt .option, .lt .option .letter, .lt .round-chip, .lt .plaque, .lt .vs-badge,
+  .lt .tips-box, .lt .room-ticket, .lt .qr-box, .lt .live-board > *,
+  .lt .stat-cell, .lt .modal, .lt .tabs, .lt .intro-flash, .lt .rank-row,
+  .lt .participants > *, .lt .letter, .auth-back, .auth-art-face, .auth-input,
+  .code-box, .auth-signed, .pf-hero, .pf-info, .pf-link, .pf-handle, .pf-card,
+  .pf-link-ico, .soc-btn, .ds-flow-step, .lb-round, .lb-menu, .lb-sheet,
+  .lbr-chip:not(.up):not(.down), .server-status, .fam-session, .res-sheet,
+  .explain-box, .demo-banner
+) {
+  --ink-900: #1a1b18;
+  --ink-700: #2c2d29;
+  --ink-500: #6f6a5d;
+  --ink-300: #8a8578;
+  --line: #e7e1d3;
+}
+
+/* headings and quiet lines that sit straight on the velvet */
+.lt .topbar b,
+.lt .section-title,
+.lp h1, .lp h2, .lp h3,
+.auth h1, .auth h2 {
+  color: #fbf0dd;
+}
+.lt .topbar .small,
+.lt .subtitle,
+.lt .hint,
+.lt .muted,
+.lt .field-label,
+.lb-head .lb-head-title {
+  color: rgba(250, 238, 220, 0.78);
+}
+
+/* no green / amber blocks anywhere: the accents are gold now */
+.lb-row--me { background: rgba(231, 184, 91, 0.16); }
+.lbr-chip.up { background: rgba(231, 184, 91, 0.18); color: #8a5b14; }
+.lbr-chip.down { background: rgba(196, 48, 63, 0.14); color: #96202d; }
+.lb-chip--up { background: rgba(231, 184, 91, 0.18); color: #8a5b14; }
+.nick-input:focus { border-color: var(--brand-amber); }
+.tile--friends, .tile--trophy { background: none; }

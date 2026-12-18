@@ -1,6 +1,13 @@
 /* ============ شاهنامه‌باز — Yalda game theme (RTL, mobile-first) ============ */
 
 @font-face {
+  font-family: 'Nastaliq';
+  src: url('/fonts/Nastaliq-Regular.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200D;
+}
+@font-face {
   font-family: 'Vazirmatn';
   src: url('/fonts/Vazirmatn-Regular.woff2') format('woff2');
   font-weight: 400;

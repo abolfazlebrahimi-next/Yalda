@@ -237,3 +237,57 @@
 .lb-chip--up { background: rgba(231, 184, 91, 0.18); color: #8a5b14; }
 .nick-input:focus { border-color: var(--brand-amber); }
 .tile--friends, .tile--trophy { background: none; }
+
+/* ==========================================================================
+   Flat red for the inner pages (the velvet photo belongs to the home screen).
+   ========================================================================== */
+
+body:has(.lp) .velvet-bg,
+body:has(.lt) .velvet-bg,
+body:has(.auth) .velvet-bg,
+body:has(.lb-page) .velvet-bg {
+  background-color: #5c1019;
+  background-image: linear-gradient(180deg, #6d1220 0%, #4d0d16 52%, #320810 100%);
+}
+
+body:has(.lp) .velvet-bg__art,
+body:has(.lt) .velvet-bg__art,
+body:has(.auth) .velvet-bg__art,
+body:has(.lb-page) .velvet-bg__art,
+body:has(.lp) .velvet-bg__fill,
+body:has(.lt) .velvet-bg__fill,
+body:has(.auth) .velvet-bg__fill,
+body:has(.lb-page) .velvet-bg__fill {
+  display: none;
+}
+
+body:has(.lp) .velvet-bg::after,
+body:has(.lt) .velvet-bg::after,
+body:has(.auth) .velvet-bg::after,
+body:has(.lb-page) .velvet-bg::after {
+  background: radial-gradient(120% 80% at 50% 0%, rgba(255, 120, 90, 0.10) 0%, rgba(24, 5, 9, 0) 55%);
+}
+
+/* ==========================================================================
+   The family choices are the artwork only — no amber, no green, no padding.
+   (last word: a stale copy of the old tile rules must not paint them again)
+   ========================================================================== */
+
+.fam-choice,
+.fam-choice--create,
+.fam-choice--join {
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: inherit;
+  line-height: 0;
+}
+
+.fam-choice img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

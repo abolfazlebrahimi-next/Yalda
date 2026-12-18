@@ -48,7 +48,7 @@ export function TrophyIcon(props) {
 
 /* ------------------------------------------------------------------ pieces */
 
-/** brand row used on top of every light screen */
+/** brand row used on top of every light screen — chip={null} hides the tag pill */
 export function LightHead({ chip = 'یلدا ۱۴۰۵' }) {
   return (
     <header className="lm-head">
@@ -59,7 +59,7 @@ export function LightHead({ chip = 'یلدا ۱۴۰۵' }) {
           <span>بازی. یادگیری. رشد</span>
         </span>
       </div>
-      <span className="lm-chip"><i />{chip}</span>
+      {chip ? <span className="lm-chip"><i />{chip}</span> : null}
     </header>
   )
 }

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { LightHead, TabBar, SectionHead, Avatar } from '@/components/light'
 import { getIdentity, saveProfile, signOut, isSignedIn, fullName, maskPhone } from '@/lib/identity'
-import { PRESET_AVATARS, avatarForPlayer, resolveAvatar } from '@/lib/avatars'
+import { PRESET_AVATARS, resolveAvatar } from '@/lib/avatars'
 import { getLeaderboard } from '@/lib/api'
 import { faDigits, faNumber } from '@/lib/fa'
 
@@ -38,7 +38,6 @@ export default function ProfilePage() {
 
   const signed = Boolean(me && isSignedIn(me))
   const avatar = useMemo(() => resolveAvatar(me?.avatar, me?.playerId), [me])
-  const defaultAvatar = useMemo(() => avatarForPlayer(me?.playerId || ''), [me?.playerId])
   const name = fullName(me) || me?.nickname || 'مهمانِ میدان'
   const openNameSheet = () => {
     setFirstName(me?.firstName || me?.nickname || '')
@@ -72,7 +71,7 @@ export default function ProfilePage() {
   return (
     <main className="lp pf-page">
       <div className="lp-inner lp-fadein">
-        <LightHead chip="پروفایل" />
+        <LightHead chip={null} />
 
         {/* ---------------- hero ---------------- */}
         <section className="pf-hero" style={{ '--tint': avatar.bg, '--ring': avatar.ring }}>
@@ -103,7 +102,6 @@ export default function ProfilePage() {
           <div className="pf-grid">
             {PRESET_AVATARS.map(a => {
               const on = a.id === avatar.id
-              const isDefault = a.id === defaultAvatar.id
               return (
                 <button
                   key={a.id}
@@ -118,21 +116,17 @@ export default function ProfilePage() {
                     <img src={a.face} alt="" loading="lazy" />
                   </span>
                   <b className="pf-card-name">{a.name}</b>
-                  {isDefault && <span className="pf-card-dot" title="پیش‌فرض این دستگاه" />}
                 </button>
               )
             })}
           </div>
-          <div className="pf-actions">
-            <button type="button" className="lp-btn lp-btn--ghost" onClick={() => pick(defaultAvatar.id)}>
-              چهرهٔ پیش‌فرض دستگاه
-            </button>
-            {!signed && (
+          {!signed && (
+            <div className="pf-actions">
               <Link href="/login?next=/profile" className="lp-btn lp-btn--outline">
                 ورود با شمارهٔ موبایل
               </Link>
-            )}
-          </div>
+            </div>
+          )}
         </section>
 
         {/* ---------------- account ---------------- */}

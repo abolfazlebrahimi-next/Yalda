@@ -2,10 +2,9 @@
 // app/family/page.jsx — رقابت خانوادگی: create a room or join with a 6-char code
 import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
 import { getSocket, useSession } from '@/lib/socket'
 import { NicknameGuard } from '@/components/ui'
-import { Lantern, DivanBook, SwordsIcon } from '@/components/art'
+import { DivanBook, SwordsIcon } from '@/components/art'
 import { getIdentity, isSignedIn } from '@/lib/identity'
 import { getRoomInfo } from '@/lib/api'
 import { normalizeFaCode } from '@/lib/fa'
@@ -14,7 +13,7 @@ import DemoFamily from '@/components/demo-family'
 
 export default function FamilyPage() {
   return (
-    <Suspense fallback={<main className="lt page"><LightHead chip="رقابت خانوادگی" /><p className="subtitle center-text mt-20">در حال بارگذاری…</p></main>}>
+    <Suspense fallback={<main className="lt page"><LightHead chip={null} /><p className="subtitle center-text mt-20">در حال بارگذاری…</p></main>}>
       <FamilyPageInner />
     </Suspense>
   )
@@ -89,7 +88,7 @@ function FamilyPageInner() {
   if (replaced) {
     return (
       <main className="lt page">
-        <LightHead chip="رقابت خانوادگی" />
+        <LightHead chip={null} />
         <div className="card ornate center-text mt-20">
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>از دستگاه یا تب دیگری وارد شده‌ای</h2>
           <p className="subtitle">هر قهرمان فقط در یک میدان می‌تواند باشد.</p>
@@ -101,7 +100,7 @@ function FamilyPageInner() {
   if (!nickname) {
     return (
       <main className="lt page">
-        <LightHead chip="رقابت خانوادگی" />
+        <LightHead chip={null} />
         <NicknameGuard
           title="رقابت خانوادگی یلدا"
           description="اول لقب قهرمانی‌ات را انتخاب کن تا در اتاق خانواده دیده شوی."
@@ -114,7 +113,7 @@ function FamilyPageInner() {
 
   return (
     <main className={`lt page ${demoPlaying ? 'is-playing' : ''}`}>
-      <LightHead chip={demo ? 'اتاق تمرینی' : 'رقابت خانوادگی'} />
+      <LightHead chip={demo ? 'اتاق تمرینی' : null} />
 
       {demoRoom ? (
         <DemoFamily
@@ -123,10 +122,6 @@ function FamilyPageInner() {
           onExit={() => { setDemoRoom(false); setDemoPlaying(false) }}
         />
       ) : (<>
-      <div className="row center" style={{ gap: 6, marginTop: 4 }}>
-        <h1 className="h-display h-gold" style={{ fontSize: 24 }}>رقابت خانوادگی</h1>
-      </div>
-      <p className="subtitle">زیر چراغ یلدا، خانواده را به نبردِ دانایی دعوت کن. یک اتاق بساز یا با کد دعوت وارد شو.</p>
       {demo && (
         <p className="hint center-text">الان به بازی وصل نیستیم؛ می‌توانی یک اتاق تمرینی بسازی که فقط روی همین دستگاه اجرا می‌شود.</p>
       )}
@@ -190,7 +185,6 @@ function FamilyPageInner() {
       )}
 
       {error && <p className="error-text">{error}</p>}
-      <Link href="/" className="small muted row center mt-16">بازگشت به خانه</Link>
       </>)}
     
       <TabBar active="family" />

@@ -29,7 +29,10 @@ export default function RootLayout({ children }) {
         {/* one fixed layer for every page: the velvet never moves while the
             content scrolls (a fixed div, not background-attachment: fixed,
             which iOS Safari ignores) */}
-        <div className="velvet-bg" aria-hidden="true" />
+        <div className="velvet-bg" aria-hidden="true">
+          <span className="velvet-bg__fill" />
+          <span className="velvet-bg__art" />
+        </div>
         <Snowfall />
         {children}
       </body>

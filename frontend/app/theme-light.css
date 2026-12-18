@@ -2140,19 +2140,45 @@ h1, h2, h3, h4,
 /* ================================================================ velvet backdrop
    One fixed layer behind every page (see app/layout.jsx). Because the layer is
    position:fixed the folds never shift while a page scrolls, and it cannot be
-   pulled out of place by the long pages either. */
+   pulled out of place by the long pages either.
+
+   The artwork is shown WHOLE and undistorted (background-size: contain); the
+   sliver above and below it is filled with a blurred copy of the same picture,
+   so the panel reads as one continuous velvet instead of a cropped photo. */
 
 .velvet-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
+  background-color: #2c070c;
+}
+
+.velvet-bg__fill {
+  position: absolute;
+  inset: -40px;
+  background: url('/art/velvet-bg.webp') 50% 50% / cover no-repeat;
+  filter: blur(30px) saturate(1.06) brightness(0.92);
+  transform: translateZ(0);
+}
+
+.velvet-bg__art {
+  position: absolute;
+  inset: 0;
   background-image: url('/art/velvet-bg.webp');
   background-repeat: no-repeat;
-  background-position: 50% 18%;
-  background-size: cover;
+  background-position: 50% 50%;
+  /* the whole picture, edge to edge: nothing is cropped away on a phone */
+  background-size: 100% 100%;
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
+}
+
+/* wider screens would distort that much: keep the true proportions instead and
+   let the blurred copy above fill the sides */
+@media (min-aspect-ratio: 3/4) {
+  .velvet-bg__art { background-size: contain; }
 }
 
 /* a light Yalda scrim keeps every page's ink readable on top of the folds */
@@ -2162,21 +2188,22 @@ h1, h2, h3, h4,
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(251, 247, 238, 0.42) 0%,
-    rgba(251, 247, 238, 0.6) 34%,
-    rgba(251, 247, 238, 0.78) 72%,
-    rgba(251, 247, 238, 0.86) 100%
+    rgba(251, 247, 238, 0.3) 0%,
+    rgba(251, 247, 238, 0.44) 34%,
+    rgba(251, 247, 238, 0.68) 74%,
+    rgba(251, 247, 238, 0.8) 100%
   );
 }
 
 /* the dark landing page keeps the velvet at full depth */
 body:has(.lp) .velvet-bg::after {
-  background: linear-gradient(180deg, rgba(43, 9, 17, 0.35), rgba(43, 9, 17, 0.62));
+  background: linear-gradient(180deg, rgba(43, 9, 17, 0.3), rgba(43, 9, 17, 0.58));
 }
 
 /* leaderboard used its own paper tone */
 .lb-page { background: rgba(251, 247, 238, 0.62); }
 
 @media (prefers-reduced-motion: reduce) {
-  .velvet-bg { transform: none; }
+  .velvet-bg__fill,
+  .velvet-bg__art { transform: none; }
 }

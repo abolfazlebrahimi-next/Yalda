@@ -39,7 +39,11 @@ export default function LeaderboardPage() {
   }, [page])
 
   const myId = useMemo(() => (typeof window !== 'undefined' ? getIdentity().playerId : ''), [])
-  const myAvatar = useMemo(() => resolveAvatar(undefined, myId), [myId])
+  // the avatar the player picked on the profile screen (falls back to the hashed default)
+  const myAvatar = useMemo(() => {
+    const id = typeof window !== 'undefined' ? getIdentity() : { avatar: '', playerId: myId }
+    return resolveAvatar(id.avatar || (data?.me?.avatar || undefined), myId)
+  }, [myId, data])
 
   const entries = useMemo(() => {
     const list = [...(data?.entries || [])]
@@ -52,7 +56,8 @@ export default function LeaderboardPage() {
   const rest = firstPage ? entries.slice(3) : entries
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
 
-  const face = p => resolveAvatar(undefined, p.id)
+  // server stores the chosen face; without one, keep the stable hashed pick
+  const face = p => resolveAvatar(p.avatar || undefined, p.id)
 
   return (
     <main className="lb-page">

@@ -4,6 +4,7 @@
 // Each preset pairs one rendered character with a tint + a motto, so the same
 // six options can dress the login screen, the profile picker and the leaderboard.
 // Order matters: 1 رستم · 2 سهراب · 3 فرانک · 4 شهرناز · 5 ضحاک · 6 کاوهٔ آهنگر
+import { TILE_FRIENDS_URI, TILE_SOCIAL_URI } from './tile-images'
 
 export const PRESET_AVATARS = [
   {
@@ -21,7 +22,7 @@ export const PRESET_AVATARS = [
     face: '/art/av-friend.webp',
     name: 'سهراب',
     motto: 'جوانِ جویای نام',
-    src: '/art/hero-girl-question.webp',
+    src: TILE_FRIENDS_URI,
     bg: '#E4F1E9',
     ring: '#1E7A4F',
     ink: '#155C3B',
@@ -31,7 +32,7 @@ export const PRESET_AVATARS = [
     face: '/art/av-champion.webp',
     name: 'فرانک',
     motto: 'مهرِ مادر',
-    src: '/art/hero-girl-trophy.webp',
+    src: TILE_SOCIAL_URI,
     bg: '#FBF1DF',
     ring: '#E9A93C',
     ink: '#8A5B14',

@@ -52,7 +52,10 @@ export function saveProfile(patch = {}) {
   }
   if (!next.joinedAt) next.joinedAt = Date.now()
   write(next)
-  if (next.nickname) saveToServer(next.playerId, next.nickname).catch(() => {})
+  if (next.nickname) {
+    // the picked face goes to the server too, so the leaderboard shows it
+    saveToServer(next.playerId, next.nickname, patch.avatar ? next.avatar : undefined).catch(() => {})
+  }
   return next
 }
 

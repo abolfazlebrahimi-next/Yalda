@@ -53,7 +53,7 @@ function genCode(existing) {
 class Engine {
   constructor(io) {
     this.io = io
-    this.sessions = new Map()       // playerId -> { socket, playerId, nickname }
+    this.sessions = new Map()       // playerId -> { socket, playerId, nickname, avatar }
     this.queue = new Map()          // playerId -> { joinedAt, timer }
     this.matches = new Map()        // matchId -> match
     this.rooms = new Map()          // code -> room
@@ -148,6 +148,9 @@ class Engine {
   async register(socket, auth) {
     const playerId = this.isId(auth && auth.playerId) ? auth.playerId : null
     const nickname = this.safeStr(auth && auth.nickname, 24) || 'قهرمان بی‌نام'
+    // the face the player picked on the profile screen ("" = hashed default)
+    const avatarRaw = this.safeStr(auth && auth.avatar, 32) || ''
+    const avatar = /^[a-zA-Z0-9-_]{1,32}$/.test(avatarRaw) ? avatarRaw : ''
     if (!playerId) {
       socket.emit('session:error', { code: 'bad_identity', message: 'شناسه بازیکن معتبر نیست.' })
       return
@@ -158,8 +161,8 @@ class Engine {
       try { prev.socket.emit('session:replaced', {}) } catch { /* already gone */ }
       try { prev.socket.disconnect(true) } catch { /* already gone */ }
     }
-    await DB.upsertPlayer(playerId, nickname)
-    this.sessions.set(playerId, { socket, playerId, nickname })
+    await DB.upsertPlayer(playerId, nickname, avatar || undefined)
+    this.sessions.set(playerId, { socket, playerId, nickname, avatar })
     socket.data.playerId = playerId
     socket.data.nickname = nickname
     socket.join(`player:${playerId}`)
@@ -369,7 +372,7 @@ class Engine {
       m.parts.set(pid, {
         playerId: pid,
         nickname: isBot ? bot.nickname : sess.nickname,
-        avatar: isBot ? bot.avatar : null,
+        avatar: isBot ? (bot.avatar || null) : (sess.avatar || null),
         elo: isBot ? bot.elo : null,
         skill: isBot ? skillOf(bot.elo) : null,
         bot: isBot,
@@ -637,7 +640,7 @@ class Engine {
         matchId: m.id, durationMs,
         winnerId,
         me: {
-          playerId: pid, nickname: part.nickname, score: part.score, correct: part.correct,
+          playerId: pid, nickname: part.nickname, avatar: part.avatar || null, score: part.score, correct: part.correct,
           wrong: part.wrong, unanswered: part.unanswered, result: myResult,
           elo: stats?.elo ?? 1000, eloDelta: (stats?.elo ?? 1000) - (pid === pidA ? eloA : eloB),
         },
@@ -758,7 +761,10 @@ class Engine {
     if (this.playerMatch.has(pid)) return { ok: false, code: 'in_match', message: 'شما در میانه یک نبرد هستید.' }
     const room = this.rooms.get(clean)
     if (!room || room.status === 'closed') return { ok: false, code: 'not_found', message: 'اتاقی با این کد پیدا نشد. کد را دوباره بررسی کنید.' }
-    if (room.status !== 'lobby') return { ok: false, code: 'started', message: 'بازی این اتاق آغاز شده و امکان ورود نیست.' }
+    // newcomers only enter lobbies; existing participants may reconnect to a running game
+    if (room.status !== 'lobby' && !room.parts.has(pid)) {
+      return { ok: false, code: 'started', message: 'بازی این اتاق آغاز شده و امکان ورود نیست.' }
+    }
 
     const current = this.playerRoom.get(pid)
     if (current && current !== clean && this.rooms.has(current)) await this.removeRoomParticipant(this.rooms.get(current), pid)

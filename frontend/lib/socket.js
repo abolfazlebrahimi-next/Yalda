@@ -48,7 +48,11 @@ export function useSession() {
 
     const register = () => {
       const id = getIdentity()
-      socket.emit('session:register', { playerId: id.playerId, nickname: id.nickname || 'قهرمان بی‌نام' })
+      socket.emit('session:register', {
+        playerId: id.playerId,
+        nickname: id.nickname || 'قهرمان بی‌نام',
+        avatar: id.avatar || '',   // chosen face → server stores + echoes back in duels/leaderboard
+      })
     }
 
     socket.on('connect', register)

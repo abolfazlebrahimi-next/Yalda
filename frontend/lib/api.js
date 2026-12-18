@@ -61,11 +61,15 @@ const demoQuestionBank = () => ({
 
 /* ------------------------------------------------------------------ public API */
 
-export function saveNickname(playerId, nickname) {
+export function saveNickname(playerId, nickname, avatar) {
+  // avatar is optional: when given, the server stores it so the leaderboard
+  // shows the chosen character instead of the hashed default
+  const body = { playerId, nickname }
+  if (avatar) body.avatar = avatar
   return fetch(apiUrl('/api/session'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ playerId, nickname }),
+    body: JSON.stringify(body),
   }).then(r => r.json()).catch(() => ({}))
 }
 

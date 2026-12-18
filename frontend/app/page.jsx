@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { getIdentity, isSignedIn, fullName } from '@/lib/identity'
 import { resolveAvatar } from '@/lib/avatars'
+import { TILE_FRIENDS_URI, TILE_SOCIAL_URI } from '@/lib/tile-images'
 import { TabBar, Avatar } from '@/components/light'
 import SocialSheet from '@/components/social-sheet'
 
@@ -45,7 +46,8 @@ export default function LandingPage() {
             rel="noopener noreferrer"
             aria-label="چالش با دوستان"
           >
-            <img className="art art--friends" src="/art/hero-girl-question.webp" alt="" width="1000" height="1000" />
+            <img className="art art--friends" src={TILE_FRIENDS_URI} alt="" width="240" height="400" />
+            <span className="tile-strip">چالش با دوستان</span>
           </a>
           <button
             type="button"
@@ -53,7 +55,8 @@ export default function LandingPage() {
             onClick={() => setSocial(true)}
             aria-label="ما را در شبکه‌های اجتماعی دنبال کنید"
           >
-            <img className="art art--trophy" src="/art/hero-girl-trophy.webp" alt="" width="1000" height="1000" />
+            <img className="art art--trophy" src={TILE_SOCIAL_URI} alt="" width="240" height="400" />
+            <span className="tile-strip">ما را در شبکه‌ها دنبال کنید</span>
           </button>
         </div>
 

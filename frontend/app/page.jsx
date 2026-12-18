@@ -56,44 +56,20 @@ export default function LandingPage() {
         <div className="modes-grid">
           <button
             type="button"
-            className="mode-card"
-            onClick={() => go('/family')}
-            aria-label="رقابت خانوادگی — ساخت اتاق"
+            className="mode-card mode-card--duel"
+            onClick={() => go('/duel')}
+            aria-label="نبرد تن‌به‌تن — ورود به نبرد"
           >
-            <img className="mode-card-art" src="/art/mode-family-v2.webp" alt="" width={900} height={390} loading="eager" />
-            <span className="mode-badge">
-              <UsersIcon />
-              با خانواده
-            </span>
-            <span className="mode-card-text">
-              <b className="mode-card-title">رقابت خانوادگی</b>
-              <span className="mode-card-sub">ساخت اتاق و دعوت دوستان</span>
-              <span className="mode-cta">
-                ساخت اتاق
-                <Chevron />
-              </span>
-            </span>
+            <img src="/art/card-duel.webp" alt="نبرد تن‌به‌تن — رقابت سریع" width={760} height={1140} loading="eager" />
           </button>
 
           <button
             type="button"
-            className="mode-card"
-            onClick={() => go('/duel')}
-            aria-label="نبرد تن‌به‌تن — ورود به نبرد"
+            className="mode-card mode-card--family"
+            onClick={() => go('/family')}
+            aria-label="رقابت خانوادگی — ساخت اتاق"
           >
-            <img className="mode-card-art" src="/art/mode-duel-v2.webp" alt="" width={900} height={489} loading="eager" />
-            <span className="mode-badge">
-              <BoltIcon />
-              رقابت سریع
-            </span>
-            <span className="mode-card-text">
-              <b className="mode-card-title">نبرد تن‌به‌تن</b>
-              <span className="mode-card-sub">رقابت با بازیکن‌های واقعی</span>
-              <span className="mode-cta">
-                ورود به نبرد
-                <Chevron />
-              </span>
-            </span>
+            <img src="/art/card-family.webp" alt="رقابت خانوادگی — با خانواده" width={760} height={832} loading="eager" />
           </button>
         </div>
 
@@ -115,12 +91,6 @@ export default function LandingPage() {
         </button>
         </div>
 
-        <div className="home-note">
-          <p className="home-note-title">با لوکو هفت‌خان رستم رو رد کن</p>
-          <p className="home-note-sub">
-            هفت پرسش و چهار گزینه؛ هرچه سریع‌تر پاسخ بدهی امتیاز بیشتری می‌گیری. تنها یا با خانواده.
-          </p>
-        </div>
       </section>
 
       <TabBar active="home" />

@@ -21,7 +21,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fa" dir="rtl">
-      <body>
+      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla) inject
+          attributes like cz-shortcut-listen on <body> before React hydrates,
+          which otherwise logs a hydration mismatch on every load */}
+      <body suppressHydrationWarning>
         <Snowfall />
         {children}
       </body>

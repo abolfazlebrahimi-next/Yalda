@@ -163,6 +163,24 @@ export default function DuelPage() {
     }
   }, [])
 
+  // rematch must never wedge: if the rival never answers (ack lost, socket
+  // dropped, server restarted), leave the result screen and re-join the queue
+  useEffect(() => {
+    if (!rematchSent || view !== 'result') return
+    const t = setTimeout(() => {
+      setRematchSent(false)
+      setQueueHint('حریف برای مسابقهٔ دوباره پاسخ نداد؛ دوباره وارد صف می‌شویم…')
+      setView('loading')
+    }, 8000)
+    return () => clearTimeout(t)
+  }, [rematchSent, view])
+
+  // the socket died while we were waiting for the rival's rematch — make the
+  // button clickable again right away (demo/queue path takes over from here)
+  useEffect(() => {
+    if (!connected && rematchSent) setRematchSent(false)
+  }, [connected, rematchSent])
+
   // toast cleanup
   useEffect(() => {
     if (!toast) return
@@ -182,21 +200,29 @@ export default function DuelPage() {
   }
 
   const requestRematch = () => {
-    // offline demo: stop the old engine and kick off a fresh local match.
-    // demoRunId (a state) re-runs the demo effect — just flipping a ref did nothing.
-    if (demoRef.current || demo) {
+    // offline demo (or the realtime server is simply gone): stop the old engine
+    // and kick off a fresh local match. demoRunId (a state) re-runs the demo
+    // effect — just flipping a ref did nothing.
+    if (demoRef.current || demo || !connected) {
       if (demoRef.current) { demoRef.current.stop(); demoRef.current = null }
       setResult(null)
       setMatch(null)
       setRematchReq(null)
       setRematchSent(false)
+      setQueueHint('')
       setView('loading')
       setDemoRunId(n => n + 1)
       return
     }
     setRematchSent(true)
     emit('duel:rematch', null, (ack) => {
-      if (!ack?.ok) { setRematchSent(false); setQueueHint(ack?.message || '') }
+      // the server refused (opponent gone, match expired, …) — never stay stuck:
+      // surface the reason and re-join the queue so the button always works
+      if (!ack?.ok) {
+        setRematchSent(false)
+        setQueueHint(ack?.message || 'مسابقهٔ دوباره ممکن نشد؛ دوباره وارد صف می‌شویم.')
+        setView('loading')
+      }
     })
   }
 

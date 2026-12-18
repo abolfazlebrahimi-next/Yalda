@@ -60,6 +60,7 @@ export default function LandingPage() {
           </span>
         </div>
 
+        <div className="modes-board">
         <div className="modes-grid">
           <button
             type="button"
@@ -74,7 +75,6 @@ export default function LandingPage() {
             </span>
             <span className="mode-card-text">
               <b className="mode-card-title">رقابت خانوادگی</b>
-              <span className="mode-card-sub">ساختن دنیای محبت و دوستان</span>
               <span className="mode-cta">
                 ساخت اتاق
                 <Chevron />
@@ -95,7 +95,6 @@ export default function LandingPage() {
             </span>
             <span className="mode-card-text">
               <b className="mode-card-title">نبرد تن‌به‌تن</b>
-              <span className="mode-card-sub">رقابت با بازیکن‌های واقعی</span>
               <span className="mode-cta">
                 ورود به نبرد
                 <Chevron />
@@ -121,6 +120,7 @@ export default function LandingPage() {
             </span>
           </span>
         </button>
+        </div>
       </section>
 
       <TabBar active="home" />

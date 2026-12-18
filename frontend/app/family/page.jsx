@@ -229,18 +229,20 @@ function FamilyPageInner() {
 
       {/* دو انتخاب روشن: ساختن اتاق یا وارد شدن با کد دعوت — هیچ‌کدام خودکار نیست */}
       <div className="fam-choices">
-        <button className="fam-choice fam-choice--create" onClick={createRoom} disabled={busy || !connected}>
-          <span className="fam-choice-ico"><SwordsIcon size={30} /></span>
-          <b>ساخت اتاق</b>
-          <span>یک کد دعوت ۶ نویسه‌ای می‌سازی و خانواده را خبر می‌کنی</span>
+        <button
+          className="fam-choice fam-choice--create"
+          onClick={createRoom}
+          disabled={busy || !connected}
+          aria-label="ساخت اتاق خانوادگی"
+        >
+          <img src="/art/card-create.webp?v=1" alt="ساخت اتاق" width={760} height={828} loading="eager" />
         </button>
         <button
           className={`fam-choice fam-choice--join ${joinOpen ? 'is-open' : ''}`}
           onClick={() => { setJoinOpen(v => !v); setError('') }}
+          aria-label="ورود با کد دعوت"
         >
-          <span className="fam-choice-ico"><DivanBook size={30} /></span>
-          <b>ورود با کد دعوت</b>
-          <span>کدی که برایت فرستاده‌اند را وارد کن</span>
+          <img src="/art/card-join.webp?v=1" alt="ورود با کد دعوت" width={760} height={828} loading="eager" />
         </button>
       </div>
 

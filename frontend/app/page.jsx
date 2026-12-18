@@ -52,6 +52,8 @@ export default function LandingPage() {
           <span className="modes-year">شب یلدا ۱۴۰۵</span>
         </div>
 
+        <h1 className="modes-title">هفت‌خوان یلدا</h1>
+
         <div className="modes-board">
         <div className="modes-grid">
           <button

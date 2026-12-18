@@ -177,22 +177,26 @@ export function paintRoyalCard(ctx, W, H, payload = {}, assets = {}) {
 
   const isFamily = payload.mode === 'family' && Array.isArray(payload.ranks) && payload.ranks.length > 0
 
-  /* ---------------- brand row ---------------- */
+  /* ---------------- brand row ----------------
+     logo pinned to the right edge, text block clearly to its left —
+     the old coordinates put the name/slogan on top of the logo */
   const logo = assets.logo
+  let brandTextRight = W - 64
   if (logo) {
     const box = 62
     const scale = Math.min(box / logo.width, box / logo.height)
     const lw = logo.width * scale
     const lh = logo.height * scale
-    ctx.drawImage(logo, W - 216 - lw, 246 - lh / 2, lw, lh)
+    ctx.drawImage(logo, W - 64 - lw, 246 - lh / 2, lw, lh)
+    brandTextRight = W - 64 - lw - 26
   }
   ctx.textAlign = 'right'
   ctx.fillStyle = GOLD_BRIGHT
   ctx.font = '900 44px "Shoor Rounded"'
-  ctx.fillText('هفت‌خوان یلدا', W - 196, 236)
+  ctx.fillText('هفت‌خوان یلدا', brandTextRight, 236)
   ctx.fillStyle = CREAM_DIM
   ctx.font = '500 25px Vazirmatn'
-  ctx.fillText('بازی. یادگیری. رشد', W - 196, 276)
+  ctx.fillText('بازی. یادگیری. رشد', brandTextRight, 276)
 
   ctx.textAlign = 'center'
   pill(ctx, 236, 246, 300, 58, 'rgba(24,3,5,0.4)', GOLD)
@@ -300,12 +304,10 @@ export function paintRoyalCard(ctx, W, H, payload = {}, assets = {}) {
   ctx.font = '800 36px "Shoor Rounded"'
   ctx.fillText('بیا رکورد من رو بشکن!', W / 2, inviteY + 66)
 
-  const url = String(payload.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
-  if (url) {
-    ctx.fillStyle = CREAM_DIM
-    ctx.font = '600 28px Vazirmatn'
-    ctx.fillText(url, W / 2, inviteY + 116)
-  }
+  const url = 'luko.ir' // the landing address is always stamped at the bottom
+  ctx.fillStyle = CREAM
+  ctx.font = '700 30px Vazirmatn'
+  ctx.fillText(url, W / 2, inviteY + 116)
 
   brandBadge(ctx, W, H, 'هفت‌خوان یلدا')
 

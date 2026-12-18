@@ -154,22 +154,25 @@ export function paintShareCard(ctx, W, H, payload = {}, assets = {}) {
   ctx.lineWidth = 2
   ctx.stroke()
 
-  /* ---------------- brand row ---------------- */
+  /* ---------------- brand row ----------------
+     logo pinned to the right edge, text block clearly to its left */
   const logo = assets.logo
+  let brandTextRight = W - 56
   if (logo) {
     const box = 70
     const scale = Math.min(box / logo.width, box / logo.height)
     const lw = logo.width * scale
     const lh = logo.height * scale
-    ctx.drawImage(logo, W - 132 - lw, 148 - lh / 2, lw, lh)
+    ctx.drawImage(logo, W - 56 - lw, 148 - lh / 2, lw, lh)
+    brandTextRight = W - 56 - lw - 24
   }
   ctx.textAlign = 'right'
   ctx.fillStyle = INK
   ctx.font = '900 44px "Shoor Rounded"'
-  ctx.fillText('هفت‌خوان یلدا', W - 226, 150)
+  ctx.fillText('هفت‌خوان یلدا', brandTextRight, 150)
   ctx.fillStyle = INK_SOFT
   ctx.font = '500 26px Vazirmatn'
-  ctx.fillText('بازی. یادگیری. رشد', W - 226, 190)
+  ctx.fillText('بازی. یادگیری. رشد', brandTextRight, 190)
 
   ctx.textAlign = 'center'
   pill(ctx, 232, 158, 250, 66, PAPER, LINE)
@@ -298,12 +301,10 @@ export function paintShareCard(ctx, W, H, payload = {}, assets = {}) {
   ctx.font = '800 38px "Shoor Rounded"'
   ctx.fillText('بیا رکورد من رو بشکن!', W / 2, inviteY + 78)
 
-  const url = String(payload.url || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
-  if (url) {
-    ctx.fillStyle = INK_SOFT
-    ctx.font = '600 30px Vazirmatn'
-    ctx.fillText(url, W / 2, inviteY + 134)
-  }
+  const url = 'luko.ir' // the landing address is always stamped at the bottom
+  ctx.fillStyle = INK_SOFT
+  ctx.font = '700 30px Vazirmatn'
+  ctx.fillText(url, W / 2, inviteY + 134)
 
   /* ---------------- footer ---------------- */
   ctx.fillStyle = LINE

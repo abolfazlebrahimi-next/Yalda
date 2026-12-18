@@ -214,22 +214,6 @@
   --line: #e7e1d3;
 }
 
-/* headings and quiet lines that sit straight on the velvet */
-.lt .topbar b,
-.lt .section-title,
-.lp h1, .lp h2, .lp h3,
-.auth h1, .auth h2 {
-  color: #fbf0dd;
-}
-.lt .topbar .small,
-.lt .subtitle,
-.lt .hint,
-.lt .muted,
-.lt .field-label,
-.lb-head .lb-head-title {
-  color: rgba(250, 238, 220, 0.78);
-}
-
 /* no green / amber blocks anywhere: the accents are gold now */
 .lb-row--me { background: rgba(231, 184, 91, 0.16); }
 .lbr-chip.up { background: rgba(231, 184, 91, 0.18); color: #8a5b14; }
@@ -291,3 +275,147 @@ body:has(.lb-page) .velvet-bg::after {
   width: 100%;
   height: auto;
 }
+
+/* ==========================================================================
+   CONTRAST + UX PASS — family lobby, invite code, session manager, answers
+   ========================================================================== */
+
+/* ---- the sessions manager was see-through: give it a solid sheet ---- */
+.fam-sessions {
+  background: #fff8ec;
+  border: 1px solid rgba(231, 184, 91, 0.35);
+  box-shadow: 0 14px 30px rgba(24, 5, 9, 0.28);
+  --ink-900: #1a1b18;
+  --ink-700: #2c2d29;
+  --ink-500: #6f6a5d;
+  --line: #ece1c9;
+  color: #1a1b18;
+}
+.fam-sessions .section-title { color: #3a0a10; }
+.fam-sessions .hint { color: #6f6a5d; }
+
+.fam-session {
+  background: #fff;
+  border: 1px solid #ece1c9;
+  box-shadow: 0 2px 8px rgba(26, 27, 24, 0.05);
+}
+.fam-session-code { color: #96202d; letter-spacing: 0.26em; font-size: 16px; }
+
+/* roles and statuses: gold instead of green, red for closed */
+.fam-session-role {
+  background: rgba(231, 184, 91, 0.22);
+  color: #8a5b14;
+}
+.fam-session-status { background: rgba(26, 27, 24, 0.07); color: #4b463c; }
+.fam-session-status.ok { background: rgba(231, 184, 91, 0.22); color: #8a5b14; }
+.fam-session-status.play { background: rgba(201, 154, 53, 0.24); color: #7a4f10; }
+.fam-session-status.off { background: rgba(196, 48, 63, 0.12); color: #96202d; }
+.fam-session-confirm { color: #45101d; }
+
+/* ---- the invite-code card: bigger code, clear actions ---- */
+.lt .room-ticket {
+  background: #fff8ec;
+  border: 1.5px dashed rgba(201, 154, 53, 0.7);
+  border-radius: 22px;
+  padding: 18px 16px 14px;
+  text-align: center;
+  --ink-900: #1a1b18;
+  --ink-500: #6f6a5d;
+}
+.lt .room-ticket .label {
+  color: #6f6a5d;
+  font-size: 11px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.lt .room-code {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+  color: #96202d;
+  margin: 2px 0 12px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.lt .room-code span {
+  background: #fff;
+  border: 1px solid #ecd9ac;
+  border-radius: 10px;
+  padding: 2px 8px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+.lt .ticket-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.lt .ticket-actions .btn {
+  flex: 1 1 0;
+  min-height: 42px;
+  font-size: 12.5px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e7d6ae;
+  color: #3a0a10;
+  box-shadow: none;
+}
+.lt .qr-box {
+  background: #fff;
+  border: 1px solid #ece1c9;
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 8px 20px rgba(24, 5, 9, 0.22);
+}
+.lt .qr-box img { width: 112px; height: 112px; display: block; }
+
+/* ---- the answer options: amber until the round is judged ---- */
+.lt .option {
+  background: #fdf3dc;
+  border: 1.5px solid rgba(201, 154, 53, 0.55);
+  color: #3a2410;
+}
+.lt .option .letter {
+  background: rgba(231, 184, 91, 0.3);
+  color: #8a5b14;
+}
+.lt .option.selected {
+  background: #f7dfae;
+  border-color: #c99a35;
+  box-shadow: 0 4px 14px rgba(201, 154, 53, 0.28);
+}
+.lt .option.selected .letter { background: #c99a35; color: #fff; }
+.lt .option.correct {
+  background: #f6e2ad;
+  border-color: #b98a26;
+  box-shadow: 0 0 0 2px rgba(201, 154, 53, 0.22);
+}
+.lt .option.correct .letter { background: #b98a26; color: #fff; }
+.lt .option.wrong {
+  background: #fbe0e2;
+  border-color: #c4303f;
+  color: #6d1620;
+  box-shadow: 0 0 0 2px rgba(196, 48, 63, 0.16);
+}
+.lt .option.wrong .letter { background: #c4303f; color: #fff; }
+.lt .option.dim { opacity: 0.5; }
+
+/* ---- participants: cream chips, gold presence dot (no green) ---- */
+.lt .participant-card {
+  background: #fff8ec;
+  border: 1px solid #ece1c9;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: #1a1b18;
+}
+.lt .participant-card .nick { color: #1a1b18; font-weight: 800; }
+.lt .participant-card .dot.on { background: #c99a35; box-shadow: 0 0 0 3px rgba(201, 154, 53, 0.18); }
+.lt .participant-card .dot.off { background: #b9a68e; box-shadow: none; }
+.lt .participant-card.offline { opacity: 0.6; }
+
+/* the join field card: dark ink on the cream sheet, clear label */
+.lt .card .section-title { color: #3a0a10; }
+.lt .card .section-title svg { color: #c99a35; }
+.lt .card .hint { color: #6f6a5d; }
+.lt .card .field-label { color: #8a5b14; }

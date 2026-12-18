@@ -60,13 +60,14 @@ export default function LandingPage() {
             onClick={() => go('/family')}
             aria-label="رقابت خانوادگی — ساخت اتاق"
           >
-            <img className="mode-card-art" src="/art/mode-family.webp" alt="" width={760} height={449} loading="eager" />
+            <img className="mode-card-art" src="/art/mode-family-v2.webp" alt="" width={900} height={390} loading="eager" />
             <span className="mode-badge">
               <UsersIcon />
               با خانواده
             </span>
             <span className="mode-card-text">
               <b className="mode-card-title">رقابت خانوادگی</b>
+              <span className="mode-card-sub">ساخت اتاق و دعوت دوستان</span>
               <span className="mode-cta">
                 ساخت اتاق
                 <Chevron />
@@ -80,13 +81,14 @@ export default function LandingPage() {
             onClick={() => go('/duel')}
             aria-label="نبرد تن‌به‌تن — ورود به نبرد"
           >
-            <img className="mode-card-art" src="/art/mode-duel.webp" alt="" width={760} height={518} loading="eager" />
+            <img className="mode-card-art" src="/art/mode-duel-v2.webp" alt="" width={900} height={489} loading="eager" />
             <span className="mode-badge">
               <BoltIcon />
               رقابت سریع
             </span>
             <span className="mode-card-text">
               <b className="mode-card-title">نبرد تن‌به‌تن</b>
+              <span className="mode-card-sub">رقابت با بازیکن‌های واقعی</span>
               <span className="mode-cta">
                 ورود به نبرد
                 <Chevron />
@@ -103,13 +105,12 @@ export default function LandingPage() {
         >
           <img className="mode-wide-art" src="/art/podium.webp" alt="" width={1000} height={570} loading="lazy" />
           <span className="mode-wide-body">
-            <img className="mode-wide-crown" src="/art/crown.webp" alt="" width={520} height={148} loading="lazy" />
             <b>تالار قهرمانان</b>
-            <span className="mode-wide-sub">بهترین‌های امشب یلدا</span>
-            <span className="mode-cta mode-cta--wide">
-              دیدن جدول
-              <Chevron />
-            </span>
+            <span className="mode-wide-sub">جدول برترین‌های هفت‌خوان یلدا</span>
+          </span>
+          <span className="mode-cta mode-cta--pill">
+            مشاهده جدول
+            <Chevron />
           </span>
         </button>
         </div>

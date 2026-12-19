@@ -319,7 +319,7 @@ export default function DuelPage() {
 
       {view === 'timeout' && (
         <div className="card ornate center-text mt-20">
-          <div className="art-frame case-art-frame"><img src="/art/av-champion.webp" alt="" /></div>
+          <div className="art-frame case-art-frame"><img src="/art/av-thinker.webp" alt="" /></div>
           <h2 className="h-display h-gold" style={{ fontSize: 20 }}>هنوز حریفی نیامده</h2>
           <p className="subtitle">{queueHint || 'میدان کمی خلوت است؛ کمی بعد دوباره تلاش کن یا دوستانت را دعوت کن.'}</p>
           <div className="col mt-12">

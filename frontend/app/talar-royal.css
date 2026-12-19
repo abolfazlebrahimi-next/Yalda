@@ -495,3 +495,46 @@ body:has(.lb-page) .lb-prizes-rest span {
   line-height: 1.8;
   color: rgba(251, 240, 221, 0.85);
 }
+
+/* Official supplied rank plaques replace the CSS-only podium counters. */
+body:has(.lb-page) .lbp-block--art {
+  height: auto !important;
+  min-height: 0;
+  padding: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+body:has(.lb-page) .lbp-block--art::before { display: none; }
+body:has(.lb-page) .lbp-block--art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(10, 0, 2, .48));
+}
+/* Premium prizes read as distinct, clear award cards rather than a text list. */
+body:has(.lb-page) .lb-prizes-top { gap: 9px; }
+body:has(.lb-page) .lb-prize-place {
+  position: relative;
+  overflow: hidden;
+  min-height: 94px;
+  padding: 13px 12px;
+  background: linear-gradient(145deg, rgba(130, 20, 35, .82), rgba(42, 5, 12, .94));
+  border: 1px solid rgba(231, 184, 91, .42);
+  box-shadow: inset 0 1px rgba(255,255,255,.07), 0 8px 18px rgba(0,0,0,.2);
+}
+body:has(.lb-page) .lb-prize-place--1 {
+  background: linear-gradient(145deg, rgba(126, 23, 33, .95), rgba(55, 7, 15, .98));
+  border-color: rgba(255, 215, 126, .8);
+}
+body:has(.lb-page) .lb-prize-title { color: #fff3d8; font-weight: 850; }
+body:has(.lb-page) .lb-prize-pack { color: #f4c96e; font-weight: 800; }
+body:has(.lb-page) .lb-prizes-rest {
+  padding: 14px 16px;
+  background: linear-gradient(110deg, rgba(231,184,91,.17), rgba(92,16,25,.7));
+  border: 1px solid rgba(231,184,91,.55);
+  border-radius: 16px;
+  color: #fff0d4;
+}
+body:has(.lb-page) .lb-prizes-rest b { color: #ffd77e; font-size: 17px; }

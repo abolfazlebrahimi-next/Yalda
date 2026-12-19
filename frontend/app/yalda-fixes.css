@@ -1413,3 +1413,9 @@ body:has(.home) .lp-tabs-inner {
 .lt .podium .nick { color: #fff3de; }
 .lt .podium .sc { color: #ffe1a8; }
 .lt .rank-list .row { color: #fff3de; }
+
+/* Six profile presets (now including Manijeh) in a balanced 3 × 2 grid. */
+.pf-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+.pf-grid > *,
+.pf-grid > *:nth-child(4),
+.pf-grid > *:nth-child(5) { grid-column: span 2 !important; }

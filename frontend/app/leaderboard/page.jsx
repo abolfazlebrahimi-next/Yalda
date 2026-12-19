@@ -209,8 +209,13 @@ export default function LeaderboardPage() {
                     <i>{faNumber(p.elo)} امتیاز</i>
                     <span className={`lbp-badge ${up ? 'up' : 'down'}`}>{up ? '▲' : '▼'} {faDigits(up ? p.wins : p.losses)}</span>
                   </div>
-                  <div className="lbp-block">
-                    <LaurelNumber place={place} />
+                  <div className={`lbp-block lbp-block--art lbp-block--art-${place}`} aria-label={`سکوی رتبهٔ ${faDigits(place)}`}>
+                    <img
+                      src={`/art/podium-${place === 1 ? 'first' : place === 2 ? 'second' : 'third'}.webp`}
+                      alt={`سکوی رتبهٔ ${faDigits(place)}`}
+                      width="240"
+                      height="240"
+                    />
                   </div>
                 </div>
               )

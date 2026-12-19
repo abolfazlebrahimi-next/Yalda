@@ -58,6 +58,16 @@ export const PRESET_AVATARS = [
     ring: '#C4303F',
     ink: '#8E2230',
   },
+  {
+    id: 'manijeh',
+    face: '/art/av-manijeh.webp',
+    name: 'منیژه',
+    motto: 'بانویِ مهر و وفاداری',
+    src: '/art/av-manijeh.webp',
+    bg: '#E5F3F2',
+    ring: '#36A7A5',
+    ink: '#176F70',
+  },
 ]
 
 export const DEFAULT_AVATAR = 'thinker'

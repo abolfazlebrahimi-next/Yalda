@@ -2,7 +2,7 @@
 // lib/socket.js — socket.io singleton + React session hook (identity, reconnect, resume)
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { io } from 'socket.io-client'
-import { getIdentity, saveNickname } from './identity'
+import { getIdentity, saveNickname, syncIdentity } from './identity'
 
 // Same origin by default: Next.js rewrites /socket.io/* to the backend, so the
 // browser never needs the backend host. Set NEXT_PUBLIC_SOCKET_URL only when the
@@ -75,6 +75,12 @@ export function useSession() {
     })
     socket.on('session:replaced', () => { replacedRef.current = true; setReplaced(true); socket.disconnect() })
     socket.on('session:error', () => {})
+
+    // account sync (once per page load): when the phone re-keys this device to
+    // its canonical player, register again so the session follows the account
+    syncIdentity().then((id) => {
+      if (id && id.playerId && id.playerId !== identity.playerId) register()
+    }).catch(() => {})
 
     if (!socket.connected) socket.connect()
     else register()

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Spark } from './characters'
-import { getIdentity } from '@/lib/identity'
+import { getIdentity, syncIdentity } from '@/lib/identity'
 import { resolveAvatar } from '@/lib/avatars'
 
 /* ------------------------------------------------------------------ icons */
@@ -91,6 +91,10 @@ export function TabBar({ active = 'home' }) {
   const avatar = resolveAvatar(me?.avatar, me?.playerId)
 
   useEffect(() => { setMe(getIdentity()) }, [])
+
+  // one account sync per page load: bind the phone, adopt the canonical
+  // account (same phone on any device = same player) and refresh the bar
+  useEffect(() => { syncIdentity().then(setMe).catch(() => {}) }, [])
 
   // slide the active pill under the current tab (measured, so it also survives resize / RTL)
   useEffect(() => {

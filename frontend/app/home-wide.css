@@ -1,0 +1,152 @@
+/* ==========================================================================
+   home-wide.css — the home screen above phone size.
+   Request: «صفحه اصلی توی نسخه‌های بالاتر ریسپانسیو و زیبا نیست — توی
+   جاهایی که سایز عکس یاری نمیکنه رنگ ساده بزار».
+
+   Three ideas, all already used elsewhere in this app:
+   1. Where a fixed-size painting cannot cover the surface, drop the picture
+      and paint one simple colour. The 900×1598 velvet photo is a phone-size
+      picture: on a wide screen it cannot cover without a heavy upscale, so
+      from 760px up the home page wears the same flat wine gradient the inner
+      pages wear (yalda-fixes.css, «Flat red for the inner pages»).
+   2. yalda-fixes.css pins EVERY page to a 500px column — right for forms and
+      tables, but on the home screen it leaves the two paintings small and
+      floating in a wide flat field. The home column therefore grows in two
+      gentle steps (620px on tablets, 640px on desktop) and its own nav pill
+      grows with it, so the first screen reads as one composed poster.
+   3. The card row keeps the exact fill-to-width rule from the phone
+      (height = cardWidth ÷ the 760:838 painting aspect), so the ornate
+      frames meet the top of their boxes on big screens too; whatever a
+      rounding cap leaves over is covered by the solid wine fill.
+   This file is imported last on purpose.
+   ========================================================================== */
+
+/* --------------------------------------------------------------- backdrop */
+
+/* ---------------------------------------------------------------- phone ---
+   The card row: 55.2vw - 13px is the exact height the paintings need to
+   fill their half of the row (width (100vw-24px)/2 ÷ the 760:838 aspect),
+   so the ornate frame meets the top of its box instead of floating under
+   an empty strip. Same rule as the sheet above, with the tight ceilings —
+   this file is imported after theme-light.css, so it has the last word. */
+.modes-grid {
+  height: min(calc(55.2vw - 13px), 250px, 34dvh);
+}
+
+/* and where the picture still cannot fill its box (tall phones, wide
+   screens), the button carries one simple solid wine fill with soft
+   corners — the request's «رنگ ساده» — instead of a hole in the page.
+   This overrides the frameless lock at the end of theme-light.css
+   (imported later, so the important flags land after theirs). */
+.modes-grid > .mode-card {
+  border-radius: 18px !important;
+  background: #4a0d16 !important;
+  overflow: hidden !important;
+}
+
+@media (min-width: 760px) {
+  body:has(.home) .velvet-bg {
+    background-color: #5c1019;
+    background-image: linear-gradient(180deg, #6d1220 0%, #4d0d16 52%, #320810 100%);
+  }
+  body:has(.home) .velvet-bg__art,
+  body:has(.home) .velvet-bg__fill {
+    display: none;
+  }
+  body:has(.home) .velvet-bg::after {
+    background: radial-gradient(120% 80% at 50% 0%, rgba(255, 120, 90, 0.10) 0%, rgba(24, 5, 9, 0) 55%);
+  }
+}
+
+/* ------------------------------------------------------- tablets  ≥ 720px */
+
+@media (min-width: 720px) {
+  /* the one-page column: wider than the global 500px cap (see above) */
+  .home.home--modes {
+    max-width: 620px !important;
+  }
+  /* the nav pill wears the width of the content column on this page too */
+  body:has(.home) .lp-tabs {
+    max-width: 572px !important;
+  }
+
+  .home { align-items: center; }
+  .modes,
+  .home-body {
+    width: 100%;
+    max-width: 620px;
+    padding-inline: 12px;
+  }
+
+  /* the card row: same fill-to-width rule as on phones, higher ceilings */
+  .modes-grid {
+    height: min(calc(55.2vw - 13px), 330px, 40dvh);
+  }
+  /* on tall tablets the free velvet splits around the cards instead of
+     pooling under the title */
+  .modes-board {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  .modes-logo { width: 64px; height: 64px; }
+  .modes-year { font-size: 12.5px; padding: 6px 14px; }
+  .home-user { padding: 6px 16px 6px 8px; }
+  .home-user b { font-size: 12.5px; }
+  .home-user i { font-size: 10px; }
+
+  .modes-title {
+    margin-top: clamp(24px, 6dvh, 64px);
+    font-size: clamp(40px, 5.4vw, 54px);
+  }
+
+  /* the champions-hall bar grows with the column */
+  .mode-wide {
+    height: clamp(88px, 12dvh, 108px);
+    padding: 6px 10px 6px 148px;
+    border-radius: 22px;
+  }
+  .mode-wide-art { width: 132px; }
+  .mode-wide-body b { font-size: 18px; }
+  .mode-wide-sub { font-size: 10.5px; }
+  .mode-wide-crown { width: 54px; }
+  .mode-cta--pill {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+  .mode-cta--pill svg { width: 12px; height: 12px; }
+}
+
+/* ------------------------------------------------------- desktop ≥ 1024px */
+
+@media (min-width: 1024px) {
+  .home.home--modes {
+    max-width: 640px !important;
+  }
+  body:has(.home) .lp-tabs {
+    max-width: 612px !important;
+  }
+
+  .modes,
+  .home-body { max-width: 640px; }
+
+  .modes-grid {
+    height: min(calc(55.2vw - 13px), 340px, 44dvh);
+  }
+
+  .modes-logo { width: 72px; height: 72px; }
+  .modes-year { font-size: 13px; }
+  .home-user b { font-size: 13px; }
+  .home-user i { font-size: 10.5px; }
+
+  .modes-title {
+    margin-top: clamp(28px, 7dvh, 80px);
+    font-size: clamp(48px, 5vw, 60px);
+  }
+
+  .mode-wide { height: clamp(96px, 12dvh, 116px); }
+  .mode-wide-art { width: 144px; }
+  .mode-wide-body b { font-size: 19.5px; }
+  .mode-wide-sub { font-size: 11px; }
+}

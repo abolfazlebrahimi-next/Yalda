@@ -3,6 +3,7 @@ import './design.css'
 import './theme-light.css'
 import './yalda-fixes.css'
 import './talar-royal.css'
+import './home-wide.css'
 import { Snowfall } from '@/components/art'
 
 export const metadata = {

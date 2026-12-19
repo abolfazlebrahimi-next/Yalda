@@ -592,3 +592,8 @@ body:has(.lb-page) .lbp--2 .lbp-block--art img { top: 18px; }
 body:has(.lb-page) .lbp--3 .lbp-block--art img { top: 36px; }
 body:has(.lb-page) .lb-prize-confirm { font-family: inherit; }
 body:has(.lb-page) .lb-prize-confirm { font-family: var(--font); font-size: 14px; }
+
+/* Final podium alignment: keep 2nd/3rd at the earlier offsets; only lower 1st slightly. */
+body:has(.lb-page) .lbp--1 .lbp-block--art img { position: relative; top: 10px; }
+body:has(.lb-page) .lbp--2 .lbp-block--art img { top: 10px; }
+body:has(.lb-page) .lbp--3 .lbp-block--art img { top: 20px; }

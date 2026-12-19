@@ -34,16 +34,44 @@ const ah = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(n
 
 function createApi(app, engine) {
   // ---- session / identity ----
+  // The phone is the real account: same phone on any device → ONE player row
+  // with ONE nickname (see DB.resolveAccount). `rename` is set only by the
+  // profile screen — everywhere else the stored nickname always wins.
   app.post('/api/session', ah(async (req, res) => {
-    const { playerId, nickname, avatar } = req.body || {}
+    const { playerId, nickname, avatar, phone, rename } = req.body || {}
     if (!isPlayerId(playerId)) {
       return res.status(400).json({ ok: false, error: 'شناسه بازیکن معتبر نیست.' })
     }
-    let nick = typeof nickname === 'string' ? nickname.trim().replace(/\s+/g, ' ').slice(0, 24) : ''
-    if (!nick) nick = 'قهرمان بی‌نام'
-    const face = isAvatarId(avatar) ? avatar : undefined // undefined = keep what is stored
-    await DB.upsertPlayer(playerId, nick, face)
-    res.json({ ok: true, player: await DB.playerStats(playerId) })
+    const ph = phone ? normalizePhone(phone) : ''
+    if (phone && !validPhone(ph)) {
+      return res.status(400).json({ ok: false, error: 'شماره موبایل معتبر نیست. شماره باید با ۰۹ شروع شود و ۱۱ رقم باشد.' })
+    }
+    const result = await DB.resolveAccount({
+      playerId,
+      nickname: typeof nickname === 'string' ? nickname : '',
+      avatar: isAvatarId(avatar) ? avatar : undefined,
+      phone: ph,
+      rename: rename === true,
+      busy: pid => engine.playerMatch.has(pid) || engine.playerRoom.has(pid),
+    })
+    res.json({ ok: true, player: result.player, adopted: result.adopted, deferred: result.deferred })
+  }))
+
+  // ---- account lookup (login flow): does this phone already have a player? ----
+  // Read-only on purpose: the OTP provider is still the demo one, so this must
+  // leak nothing beyond the public display name. When a real SMS gateway lands,
+  // move this lookup behind the verified-OTP check.
+  app.get('/api/account', ah(async (req, res) => {
+    const ph = normalizePhone(req.query.phone || '')
+    if (!validPhone(ph)) {
+      return res.status(400).json({ ok: false, error: 'شماره موبایل معتبر نیست. شماره باید با ۰۹ شروع شود و ۱۱ رقم باشد.' })
+    }
+    const rows = await DB.query(
+      'SELECT id, nickname, avatar FROM players WHERE phone = ? ORDER BY last_seen DESC LIMIT 1',
+      [ph]
+    )
+    const p = rows[0] || null
+    res.json({ ok: true, exists: Boolean(p), player: p ? { id: p.id, nickname: p.nickname, avatar: p.avatar } : null })
   }))
 
   // ---- global duel leaderboard ----
@@ -216,7 +244,7 @@ function createApi(app, engine) {
       'SELECT id, status, created_at, finished_at, winner_id FROM matches ORDER BY created_at DESC LIMIT 30'
     )
     const topPlayers = await DB.query(
-      `SELECT nickname, elo, wins, losses, draws, matches, total_points AS totalPoints
+      `SELECT nickname, phone, elo, wins, losses, draws, matches, total_points AS totalPoints
        FROM players WHERE matches > 0 ORDER BY elo DESC LIMIT 15`
     )
     const qStats = await DB.query(

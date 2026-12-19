@@ -5,6 +5,7 @@
 CREATE TABLE IF NOT EXISTS players (
   id              VARCHAR(64)  NOT NULL,
   nickname        VARCHAR(64)  NOT NULL,
+  phone           VARCHAR(16)  NULL,               -- canonical account key: the same phone on any device is ONE player
   elo             INT          NOT NULL DEFAULT 1000,
   wins            INT          NOT NULL DEFAULT 0,
   losses          INT          NOT NULL DEFAULT 0,
@@ -17,7 +18,8 @@ CREATE TABLE IF NOT EXISTS players (
   created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_players_leaderboard (elo DESC, wins DESC, total_points DESC),
-  KEY idx_players_matches (matches)
+  KEY idx_players_matches (matches),
+  KEY idx_players_phone (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS questions (

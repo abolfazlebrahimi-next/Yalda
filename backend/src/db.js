@@ -54,7 +54,7 @@ const CONN_OPTS = {
 let pool = null
 
 // ---------- question cache (synchronous reads) ----------
-/** @type {Map<string, {id:string,question:string,options:string[],correctAnswer:number,explanation:string,category:string,difficulty:string,active:number}>} */
+/** @type {Map<string, {id:string,question:string,options:string[],correctAnswer:number,explanation:string,category:string,difficulty:string,sourceUrl:string|null,active:number}>} */
 let questionCache = new Map()
 let activeQuestionIds = []
 
@@ -69,6 +69,7 @@ function rowToQuestion(r) {
     explanation: r.explanation || '',
     category: r.category,
     difficulty: r.difficulty,
+    sourceUrl: r.source_url || null,
     active: r.active,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -77,7 +78,7 @@ function rowToQuestion(r) {
 
 async function reloadQuestions() {
   const [rows] = await pool.query(
-    'SELECT id, question, options, correct_answer, explanation, category, difficulty, active, created_at, updated_at FROM questions'
+    'SELECT id, question, options, correct_answer, explanation, category, difficulty, source_url, active, created_at, updated_at FROM questions'
   )
   const next = new Map()
   const active = []
@@ -171,6 +172,13 @@ async function migrateColumns() {
     await run("ALTER TABLE players ADD COLUMN avatar VARCHAR(32) NOT NULL DEFAULT '' AFTER nickname")
     console.log('[db] migrated: players.avatar column added')
   }
+  // questions.source_url — the verified source page (Ganjoor/Wikipedia) for each
+  // question, shown to the content manager in /admin so a wrong answer can be
+  // checked against the Shahnameh text directly
+  if (!(await hasColumn('questions', 'source_url'))) {
+    await run('ALTER TABLE questions ADD COLUMN source_url VARCHAR(512) NULL AFTER difficulty')
+    console.log('[db] migrated: questions.source_url column added')
+  }
 }
 
 async function seedQuestions() {
@@ -182,9 +190,9 @@ async function seedQuestions() {
   await withTransaction(async (tx) => {
     for (const q of list) {
       await tx.run(
-        `INSERT IGNORE INTO questions (id, question, options, correct_answer, explanation, category, difficulty, active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
-        [q.id, q.question, JSON.stringify(q.options), q.correctAnswer, q.explanation || '', q.category || 'عمومی', q.difficulty || 'easy']
+        `INSERT IGNORE INTO questions (id, question, options, correct_answer, explanation, category, difficulty, source_url, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [q.id, q.question, JSON.stringify(q.options), q.correctAnswer, q.explanation || '', q.category || 'عمومی', q.difficulty || 'easy', typeof q.sourceUrl === 'string' ? q.sourceUrl.slice(0, 512) : null]
       )
     }
   })

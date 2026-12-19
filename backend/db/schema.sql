@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS questions (
   explanation    VARCHAR(600) NOT NULL DEFAULT '',
   category       VARCHAR(64)  NOT NULL DEFAULT 'عمومی',
   difficulty     ENUM('easy','medium','hard') NOT NULL DEFAULT 'easy',
+  source_url     VARCHAR(512) NULL,                   -- source page (Ganjoor/Wikipedia) used to verify the answer
   active         TINYINT      NOT NULL DEFAULT 1,
   created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

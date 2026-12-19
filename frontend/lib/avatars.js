@@ -3,7 +3,8 @@
 //
 // Each preset pairs one rendered character with a tint + a motto, so the same
 // six options can dress the login screen, the profile picker and the leaderboard.
-// Order matters: 1 رستم · 2 سهراب · 3 فرانک · 4 شهرناز · 5 ضحاک · 6 کاوهٔ آهنگر
+// Order matters: 1 رستم · 2 سهراب · 3 فرانک · 4 شهرناز · 5 کاوهٔ آهنگر
+// (ضحاک حذف شد — نه در چهره‌ها، نه در حریف‌ها، نه در بانک سؤال)
 import { TILE_FRIENDS_URI, TILE_SOCIAL_URI } from './tile-images'
 
 export const PRESET_AVATARS = [
@@ -12,7 +13,7 @@ export const PRESET_AVATARS = [
     face: '/art/av-thinker.webp',
     name: 'رستم',
     motto: 'پهلوانِ هفت‌خوان',
-    src: '/art/hero-boy.webp',
+    src: '/art/av-thinker.webp',
     bg: '#FBE9EA',
     ring: '#C4303F',
     ink: '#8E2230',
@@ -46,16 +47,6 @@ export const PRESET_AVATARS = [
     bg: '#EAF0FB',
     ring: '#3B5B9A',
     ink: '#2A4374',
-  },
-  {
-    id: 'gamer',
-    face: '/art/av-gamer.webp',
-    name: 'ضحاک',
-    motto: 'شاهِ اژدها',
-    src: '/art/hero-girl-gamer.webp',
-    bg: '#F2E9FB',
-    ring: '#6E4AA8',
-    ink: '#4E3280',
   },
   {
     id: 'yalda',

@@ -190,6 +190,21 @@ async function migrateColumns() {
     }
     console.log('[db] migrated: players.phone column added')
   }
+  // players.first_name / last_name — the signup name kept next to the nickname so
+  // the admin export has a real «نام» و «نام خانوادگی» column
+  if (!(await hasColumn('players', 'first_name'))) {
+    await run("ALTER TABLE players ADD COLUMN first_name VARCHAR(32) NOT NULL DEFAULT '' AFTER phone")
+    console.log('[db] migrated: players.first_name column added')
+  }
+  if (!(await hasColumn('players', 'last_name'))) {
+    await run("ALTER TABLE players ADD COLUMN last_name VARCHAR(32) NOT NULL DEFAULT '' AFTER first_name")
+    console.log('[db] migrated: players.last_name column added')
+  }
+  // ضحاک حذف شد: پرسش‌هایش می‌مانند (بخشی از شاهنامه‌اند) ولی زیر دستهٔ «فریدون» می‌روند
+  try {
+    const moved = await run("UPDATE questions SET category = 'فریدون' WHERE category = 'ضحاک'")
+    if (moved && moved.affectedRows) console.log('[db] migrated: questions category ضحاک → فریدون')
+  } catch { /* questions table may be empty on a fresh install */ }
 }
 
 async function seedQuestions() {

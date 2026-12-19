@@ -1180,3 +1180,236 @@ body:has(.home) .lp-tabs-inner {
 @media (min-width: 1400px) {
   body:has(.home) .velvet-bg__fill { filter: blur(46px) brightness(0.72); }
 }
+
+/* ==========================================================================
+   FAMILY RESULT — the end screen of a family battle.
+   Same velvet room as everything else: cream ink, gold hairlines, a connected
+   three-step podium, and rows you can actually read.
+   ========================================================================== */
+
+.lt .fam-res {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.lt .fam-res-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+.lt .fam-res-head .crown { width: 54px; height: auto; color: #e7b85b; }
+.lt .fam-res-title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1.7;
+  color: #fff3de !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff3de !important;
+  text-shadow: 0 2px 12px rgba(24, 5, 9, 0.55);
+}
+.lt .fam-res-sub {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 244, 226, 0.7);
+}
+
+/* the podium: 2nd · 1st · 3rd, steps joined so no corner lines show */
+.lt .fam-podium {
+  display: grid;
+  grid-template-columns: 1fr 1.16fr 1fr;
+  align-items: end;
+  gap: 0;
+  margin-top: 4px;
+}
+.lt .fam-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 0 3px;
+}
+.lt .fam-step-medal { font-size: 17px; line-height: 1.2; }
+.lt .fam-step-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff3de;
+}
+.lt .fam-step-score {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #ffe1a8;
+}
+.lt .fam-step-block {
+  width: 100%;
+  margin-top: 6px;
+  border-radius: 12px 12px 0 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 900;
+  color: rgba(255, 244, 226, 0.82);
+  background:
+    linear-gradient(180deg, rgba(255, 224, 160, 0.18) 0%, rgba(255, 224, 160, 0) 34%),
+    linear-gradient(180deg, #a3263a 0%, #6d1120 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(242, 196, 108, 0.8),
+    inset 0 0 0 1px rgba(231, 184, 91, 0.32);
+}
+.lt .fam-step--1 .fam-step-block { height: 88px; }
+.lt .fam-step--2 .fam-step-block { height: 62px; }
+.lt .fam-step--3 .fam-step-block { height: 46px; }
+
+/* ranking rows: translucent, cream ink, gold rank coins */
+.lt .fam-rank-list { display: flex; flex-direction: column; gap: 7px; }
+.lt .fam-rank-row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px solid rgba(231, 184, 91, 0.24);
+  color: #fff3de;
+}
+.lt .fam-rank-row.is-me {
+  border-color: rgba(231, 184, 91, 0.85);
+  background: rgba(231, 184, 91, 0.14);
+}
+.lt .fam-rank-pos {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(231, 184, 91, 0.85);
+  color: #2b0911;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.lt .fam-rank-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt .fam-rank-correct { font-size: 10.5px; color: rgba(255, 244, 226, 0.62); }
+.lt .fam-rank-score {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #ffe1a8;
+}
+
+.lt .fam-res-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+.lt .fam-btn {
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff;
+}
+.lt .fam-btn--red { background: linear-gradient(180deg, #c9303f, #96202d); }
+.lt .fam-btn--gold { background: linear-gradient(180deg, #f2c46c, #c9962f); color: #2b0911; }
+.lt .fam-btn--ghost {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.4);
+  color: #ffe9c4;
+}
+.lt .fam-btn--wide { grid-column: span 2; }
+.lt .fam-btn:disabled { opacity: 0.5; }
+.lt .fam-res-note {
+  margin: 0;
+  text-align: center;
+  font-size: 10.5px;
+  line-height: 1.9;
+  color: rgba(255, 244, 226, 0.5);
+}
+
+/* ==========================================================================
+   HOME — the champion bar now wears a real «دیدن جدول» button
+   ========================================================================== */
+
+.mode-wide {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  direction: ltr;
+}
+.mode-wide-art {
+  position: static;
+  width: 96px;
+  height: calc(100% - 6px);
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.mode-wide-body {
+  direction: rtl;
+  align-items: flex-start;
+  text-align: right;
+}
+.mode-wide-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f8e2b0 0%, #e7b85b 55%, #c9962f 100%);
+  color: #3a0a10;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(24, 5, 9, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.mode-wide-cta svg { flex: 0 0 auto; }
+
+/* ==========================================================================
+   PROFILE — five faces now (ضحاک حذف شد): 3 on top, 2 wide below
+   ========================================================================== */
+
+.pf-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+.pf-grid > * { grid-column: span 2; }
+.pf-grid > *:nth-child(4),
+.pf-grid > *:nth-child(5) { grid-column: span 3; }
+
+/* ==========================================================================
+   LEGACY RESULT CLASSES — anything still using the old family-podium markup
+   keeps cream ink instead of the old dark-on-dark title.
+   ========================================================================== */
+
+.lt .result-hero .result-title,
+.lt .result-title {
+  color: #fff3de !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff3de !important;
+  text-shadow: 0 2px 12px rgba(24, 5, 9, 0.5);
+}
+.lt .result-sub { color: rgba(255, 244, 226, 0.72) !important; }
+.lt .podium .nick { color: #fff3de; }
+.lt .podium .sc { color: #ffe1a8; }
+.lt .rank-list .row { color: #fff3de; }

@@ -99,6 +99,9 @@ export async function saveProfile(patch = {}, opts = {}) {
       nickname: next.nickname,
       avatar: patch.avatar ? next.avatar : undefined,
       phone: next.phone || undefined,
+      // the real name goes up too: the admin export lists نام و نام خانوادگی
+      firstName: next.firstName || undefined,
+      lastName: next.lastName || undefined,
       rename: opts.rename === true,
     })
     return adoptServerPlayer(res, next, opts.rename === true)

@@ -80,6 +80,12 @@ export default function LandingPage() {
             <b>تالار قهرمانان</b>
             <span className="mode-wide-sub">جدول برترین‌های هفت‌خوان یلدا</span>
           </span>
+          <span className="mode-wide-cta">
+            دیدن جدول
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M15 5 8 12l7 7" />
+            </svg>
+          </span>
         </button>
         </div>
 

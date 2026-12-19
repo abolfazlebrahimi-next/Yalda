@@ -79,7 +79,7 @@ export function Avatar({ avatar, size = 40, className = '', style }) {
       className={`av ${className}`}
       style={{ width: size, height: size, background: avatar?.bg || '#F6F3EC', '--av-ring': avatar?.ring || 'var(--line-strong)', ...style }}
     >
-      <img src={avatar?.face || avatar?.src || '/art/hero-boy.webp'} alt="" width={size} height={size} />
+      <img src={avatar?.face || avatar?.src || '/art/av-thinker.webp'} alt="" width={size} height={size} />
     </span>
   )
 }

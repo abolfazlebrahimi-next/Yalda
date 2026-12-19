@@ -259,6 +259,25 @@ export default function LeaderboardPage() {
             </div>
           )}
 
+          {/* ---------------- جوایز شب یلدا ---------------- */}
+          <section className="lb-prizes" aria-label="جوایز تالار قهرمانان">
+            <header className="lb-prizes-head">
+              <span className="lb-prizes-gem" />
+              <h2>جوایز شب یلدا</h2>
+              <span className="lb-prizes-note">پایان کمپین</span>
+            </header>
+
+            <div className="lb-prizes-top">
+              <PrizeRow place={1} title="اشتراک یک‌ساله" pack="پک ویژه" />
+              <PrizeRow place={2} title="اشتراک شش‌ماهه" pack="پک ویژه" />
+              <PrizeRow place={3} title="اشتراک سه‌ماهه" pack="پک ویژه" />
+            </div>
+            <div className="lb-prizes-rest">
+              <b>۴ تا ۱۰</b>
+              <span>اشتراک یک‌ماهه + نشان اختصاصی لوکو در پروفایل</span>
+            </div>
+          </section>
+
           {totalPages > 1 && (
             <div className="lb-pager">
               <button className="lp-btn lp-btn--outline lp-btn--sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>قبلی</button>
@@ -271,6 +290,17 @@ export default function LeaderboardPage() {
 
       <TabBar active="board" />
     </main>
+  )
+}
+
+function PrizeRow({ place, title, pack }) {
+  return (
+    <div className={`lb-prize-place lb-prize-place--${place}`}>
+      <span className="lb-prize-medal">{place === 1 ? '🥇' : place === 2 ? '🥈' : '🥉'}</span>
+      <b className="lb-prize-rank">نفر {faDigits(place)}</b>
+      <span className="lb-prize-title">{title}</span>
+      <span className="lb-prize-pack">{pack}</span>
+    </div>
   )
 }
 

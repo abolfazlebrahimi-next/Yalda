@@ -113,12 +113,21 @@ export default function LoginPage() {
     const res = verifyOtp(phone, code)
     if (!res.ok) { setError(res.error); return }
     setBusy(true)
-    // same phone = same account: when this number already has a name on the
-    // server, adopt it and skip the name step entirely
+    const p = normalizePhone(phone)
+    // 1) this device already signed in with this number → straight in, no name step
+    if (me && me.phone === p && (me.firstName || me.nickname)) {
+      const id = saveProfile({ phone: p, firstName: me.firstName || me.nickname, nickname: me.nickname || me.firstName, signedOutAt: 0 })
+      setBusy(false)
+      setMe(id)
+      router.push(next)
+      return
+    }
+    // 2) the number already owns an account on the server → adopt its name
     let adopted = null
-    try { adopted = await adoptExistingAccount(normalizePhone(phone)) } catch { adopted = null }
+    try { adopted = await adoptExistingAccount(p) } catch { adopted = null }
     setBusy(false)
     if (adopted) { setMe(adopted); router.push(next); return }
+    // 3) a genuinely new player: only now do we ask for a name
     setStep(2)
   }
 

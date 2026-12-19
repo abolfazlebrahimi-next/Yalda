@@ -340,3 +340,158 @@ body:has(.lb-page) .lb-empty .lp-btn--red {
   background: linear-gradient(180deg, #c4303f 0%, #96202d 100%);
   box-shadow: 0 10px 22px rgba(163, 18, 31, 0.4);
 }
+
+/* ==========================================================================
+   PODIUM FIX (this round) — «پله‌ها برعکسن و گوشهٔ سکوها دیده می‌شه»
+   The three steps are laid out as equal thirds (so with two players they sit
+   centred instead of one full-width block), they are joined edge to edge with
+   no gaps, and their bottoms slide UNDER the ranking sheet so no rounded
+   corner of a step is ever visible.
+   ========================================================================== */
+
+body:has(.lb-page) .lb-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0;
+  min-height: 0;
+  direction: ltr;
+}
+
+body:has(.lb-page) .lbp {
+  flex: 0 1 33.3333%;
+  max-width: 33.3333%;
+  min-width: 0;
+  direction: rtl;
+}
+
+body:has(.lb-page) .lbp-block {
+  width: 100%;
+  border-radius: 10px 10px 0 0;
+  /* the step continues behind the sheet below it, so the number stays clear */
+  margin-bottom: -14px;
+  padding-bottom: 22px;
+}
+
+body:has(.lb-page) .lbp--1 .lbp-block { height: 96px; }
+body:has(.lb-page) .lbp--2 .lbp-block { height: 72px; }
+body:has(.lb-page) .lbp--3 .lbp-block { height: 56px; }
+
+body:has(.lb-page) .lb-stage {
+  margin-bottom: 0;
+  overflow: visible;
+}
+
+body:has(.lb-page) .lb-sheet {
+  position: relative;
+  z-index: 2;
+  margin-top: 0;
+  border-radius: 22px 22px 0 0;
+}
+
+/* ==========================================================================
+   PRIZES — «جوایز شب یلدا»: ۱ · ۲ · ۳ + ۴ تا ۱۰
+   ========================================================================== */
+
+body:has(.lb-page) .lb-prizes {
+  margin: 14px 0 4px;
+  padding: 12px;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(231, 184, 91, 0.12) 0%, rgba(231, 184, 91, 0) 62%),
+    linear-gradient(180deg, rgba(48, 8, 16, 0.9) 0%, rgba(26, 4, 9, 0.94) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.4);
+}
+
+body:has(.lb-page) .lb-prizes-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+body:has(.lb-page) .lb-prizes-gem {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: #d2202f;
+  box-shadow: 0 0 6px rgba(210, 32, 47, 0.9);
+}
+body:has(.lb-page) .lb-prizes-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 900;
+  color: #f5d9a0;
+}
+body:has(.lb-page) .lb-prizes-note {
+  margin-inline-start: auto;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: rgba(233, 207, 157, 0.6);
+}
+
+body:has(.lb-page) .lb-prizes-top {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+body:has(.lb-page) .lb-prize-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 6px 10px;
+  border-radius: 15px;
+  background: rgba(255, 246, 232, 0.05);
+  border: 1px solid rgba(231, 184, 91, 0.26);
+  text-align: center;
+}
+body:has(.lb-page) .lb-prize-place--1 {
+  background: rgba(231, 184, 91, 0.14);
+  border-color: rgba(231, 184, 91, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.18);
+}
+body:has(.lb-page) .lb-prize-medal { font-size: 16px; line-height: 1.2; }
+body:has(.lb-page) .lb-prize-rank { font-size: 10px; font-weight: 800; color: #e9cf9d; }
+body:has(.lb-page) .lb-prize-title {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.6;
+  color: #fbf0dd;
+}
+body:has(.lb-page) .lb-prize-pack {
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #2b0911;
+  background: linear-gradient(180deg, #f2c46c, #c9962f);
+}
+
+body:has(.lb-page) .lb-prizes-rest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: rgba(255, 246, 232, 0.04);
+  border: 1px dashed rgba(231, 184, 91, 0.34);
+}
+body:has(.lb-page) .lb-prizes-rest b {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(231, 184, 91, 0.2);
+  color: #f5d9a0;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 900;
+}
+body:has(.lb-page) .lb-prizes-rest span {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.8;
+  color: rgba(251, 240, 221, 0.85);
+}

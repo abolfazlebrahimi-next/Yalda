@@ -38,7 +38,7 @@ function createApi(app, engine) {
   // with ONE nickname (see DB.resolveAccount). `rename` is set only by the
   // profile screen — everywhere else the stored nickname always wins.
   app.post('/api/session', ah(async (req, res) => {
-    const { playerId, nickname, avatar, phone, rename } = req.body || {}
+    const { playerId, nickname, avatar, phone, rename, firstName, lastName } = req.body || {}
     if (!isPlayerId(playerId)) {
       return res.status(400).json({ ok: false, error: 'شناسه بازیکن معتبر نیست.' })
     }
@@ -54,6 +54,18 @@ function createApi(app, engine) {
       rename: rename === true,
       busy: pid => engine.playerMatch.has(pid) || engine.playerRoom.has(pid),
     })
+    // the signup form asks for one name; keep it as first_name too so the admin
+    // export can show «نام» and «نام خانوادگی» as separate columns
+    const fn = typeof firstName === 'string' ? firstName.trim().slice(0, 32) : ''
+    const ln = typeof lastName === 'string' ? lastName.trim().slice(0, 32) : ''
+    if ((fn || ln) && result.player && result.player.id) {
+      try {
+        await DB.query(
+          "UPDATE players SET first_name = IF(? = '', first_name, ?), last_name = IF(? = '', last_name, ?) WHERE id = ?",
+          [fn, fn, ln, ln, result.player.id]
+        )
+      } catch { /* the name is cosmetic — never fail the login for it */ }
+    }
     res.json({ ok: true, player: result.player, adopted: result.adopted, deferred: result.deferred })
   }))
 
@@ -225,6 +237,60 @@ function createApi(app, engine) {
     if (!r.affectedRows) return res.status(404).json({ ok: false, error: 'سؤال پیدا نشد.' })
     await DB.reloadQuestions()
     res.json({ ok: true })
+  }))
+
+  // ---- admin: the sign-up list (phone + name), ordered like the leaderboard ----
+  // GET /api/admin/accounts?token=…&limit=500&format=csv
+  // Order = the leaderboard order (players who actually played first, then elo,
+  // wins, points), so the exported sheet and the تالار قهرمانان always agree.
+  app.get('/api/admin/accounts', requireAdmin, ah(async (req, res) => {
+    const limit = Math.min(5000, Math.max(1, parseInt(req.query.limit, 10) || 1000))
+    const rows = await DB.query(
+      `SELECT p.id, p.phone,
+              p.first_name  AS firstName,
+              p.last_name   AS lastName,
+              p.nickname    AS nickname,
+              p.elo, p.wins, p.losses, p.draws, p.matches,
+              p.total_points AS points,
+              ROUND(100 * p.wins / GREATEST(p.matches, 1)) AS winRate,
+              p.correct_answers AS correctAnswers,
+              p.created_at AS createdAt,
+              p.last_seen  AS lastSeen
+       FROM players p
+       ORDER BY (p.matches > 0) DESC, p.elo DESC, p.wins DESC, p.total_points DESC, p.created_at ASC
+       LIMIT ?`,
+      [limit]
+    )
+    const accounts = rows.map((r, i) => ({
+      rank: i + 1,
+      phone: r.phone || '',
+      firstName: r.firstName || r.nickname || '',
+      lastName: r.lastName || '',
+      nickname: r.nickname || '',
+      elo: r.elo ?? 1000,
+      points: r.points ?? 0,
+      wins: r.wins ?? 0,
+      losses: r.losses ?? 0,
+      draws: r.draws ?? 0,
+      matches: r.matches ?? 0,
+      winRate: r.winRate ?? 0,
+      correctAnswers: r.correctAnswers ?? 0,
+      createdAt: r.createdAt,
+      lastSeen: r.lastSeen,
+    }))
+
+    if (String(req.query.format || '').toLowerCase() === 'csv') {
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`
+      const head = ['rank', 'phone', 'firstName', 'lastName', 'nickname', 'elo', 'points', 'wins', 'losses', 'matches', 'winRate', 'createdAt', 'lastSeen']
+      const lines = [head.join(',')]
+      for (const a of accounts) lines.push(head.map(k => esc(a[k])).join(','))
+      // BOM so Excel opens the Persian names correctly
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+      res.setHeader('Content-Disposition', 'attachment; filename="yalda-accounts.csv"')
+      return res.send('\uFEFF' + lines.join('\n'))
+    }
+
+    res.json({ ok: true, count: accounts.length, order: 'leaderboard', accounts })
   }))
 
   app.get('/api/admin/stats', requireAdmin, ah(async (_req, res) => {

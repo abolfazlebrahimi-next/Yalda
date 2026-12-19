@@ -21,7 +21,6 @@ const BOT_CHARACTERS = [
   { playerId: 'bot-sohrab',   nickname: 'سهراب',       avatar: 'friend',   elo: 1150 },
   { playerId: 'bot-faranak',  nickname: 'فرانک',       avatar: 'champion', elo: 1060 },
   { playerId: 'bot-shahrnaz', nickname: 'شهرناز',      avatar: 'scholar',  elo: 980 },
-  { playerId: 'bot-zahhak',   nickname: 'ضحاک',        avatar: 'gamer',    elo: 900 },
   { playerId: 'bot-kaveh',    nickname: 'کاوهٔ آهنگر', avatar: 'yalda',    elo: 820 },
 ]
 

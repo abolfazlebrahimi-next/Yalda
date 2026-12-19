@@ -336,54 +336,60 @@ function FamilyGame({ room, offsetRef, onAnswer }) {
 
 function FamilyResults({ room, isHost, onRestart, onShare }) {
   const results = room.results || []
-  const top3 = results.slice(0, 3)
-  const order = [1, 0, 2] // 2nd, 1st, 3rd
   const me = results.find(r => r.playerId === room.me?.playerId)
+  // 2nd · 1st · 3rd — the champion always stands in the middle
+  const slots = [results[1], results[0], results[2]].filter(Boolean)
+  const place = r => results.indexOf(r) + 1
   return (
-    <div className="fade-up">
+    <div className="fade-up fam-res">
       {me?.rank === 1 && <Confetti />}
-      <div className="result-hero">
-        <Crown size={72} className="crown" />
-        <h1 className="result-title h-gold">نبرد خانوادگی به پایان رسید!</h1>
-        <p className="result-sub">اتاق {room.code} — {faDigits(results.length)} قهرمان</p>
+
+      <div className="fam-res-head">
+        <Crown size={54} className="crown" />
+        <h1 className="fam-res-title">نبرد خانوادگی به پایان رسید</h1>
+        <p className="fam-res-sub">اتاق {room.code} · {faDigits(results.length)} قهرمان</p>
       </div>
 
-      <div className="podium">
-        {order.filter(idx => top3[idx]).map((idx) => {
-          const r = top3[idx]
-          const bar = idx === 0 ? 'b1' : idx === 1 ? 'b2' : 'b3'
+      <div className="fam-podium">
+        {slots.map(r => {
+          const p = place(r)
           return (
-            <div className="col" key={r.playerId} style={{ gap: 6 }}>
-              <span>{idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'}</span>
-              <span className="nick">{r.nickname}</span>
-              <span className="sc">{faNumber(r.score)}</span>
-              <div className={`bar ${bar}`} />
+            <div className={`fam-step fam-step--${p}`} key={r.playerId}>
+              <span className="fam-step-medal">{p === 1 ? '🥇' : p === 2 ? '🥈' : '🥉'}</span>
+              <b className="fam-step-name">{r.nickname}</b>
+              <span className="fam-step-score">{faNumber(r.score)}</span>
+              <span className="fam-step-block">{faDigits(p)}</span>
             </div>
           )
         })}
       </div>
 
-      <div className="rank-list">
-        {results.map(r => (
-          <div key={r.playerId} className={`rank-row pos-${r.rank} ${r.playerId === room.me?.playerId ? 'me' : ''}`}>
-            <span className="pos">{faDigits(r.rank)}</span>
-            <span className="nm">{r.nickname}{r.playerId === room.me?.playerId ? ' (تو)' : ''}</span>
-            <span className="small muted">{faDigits(r.correct)} درست</span>
-            <span className="sc">{faNumber(r.score)}</span>
-          </div>
-        ))}
+      <div className="fam-rank-list">
+        {results.map(r => {
+          const mine = r.playerId === room.me?.playerId
+          return (
+            <div key={r.playerId} className={`fam-rank-row ${mine ? 'is-me' : ''}`}>
+              <span className="fam-rank-pos">{faDigits(r.rank)}</span>
+              <span className="fam-rank-name">{r.nickname}{mine ? ' (تو)' : ''}</span>
+              <span className="fam-rank-correct">{faDigits(r.correct)} درست</span>
+              <span className="fam-rank-score">{faNumber(r.score)}</span>
+            </div>
+          )
+        })}
       </div>
 
-      <div className="actions-grid">
-        <button className="btn btn-red" onClick={onShare}>اشتراک‌گذاری رتبه‌ها</button>
+      <div className="fam-res-actions">
+        <button className="fam-btn fam-btn--red" onClick={onShare}>اشتراک‌گذاری رتبه‌ها</button>
         {isHost ? (
-          <button className="btn btn-gold" onClick={onRestart}>نبرد دوباره</button>
+          <button className="fam-btn fam-btn--gold" onClick={onRestart}>نبرد دوباره</button>
         ) : (
-          <button className="btn btn-ghost" onClick={() => window.location.reload()} disabled>نبرد دوباره (توسط میزبان)</button>
+          <button className="fam-btn fam-btn--ghost" disabled>نبرد دوباره با میزبان</button>
         )}
-        <Link className="btn btn-ghost span-2" href="/">بازگشت به خانه</Link>
+        <Link className="fam-btn fam-btn--ghost fam-btn--wide" href="/">بازگشت به خانه</Link>
       </div>
-      <p className="hint center-text mt-8">نتیجه این اتاق جدا از لیدربرد جهانی ذخیره شد؛ امتیازهای خانوادگی در رتبه‌بندی عمومی اثر ندارد.</p>
+
+      <p className="fam-res-note">نتیجهٔ این اتاق جدا از لیدربورد جهانی ذخیره شد؛ امتیاز خانوادگی در رتبهٔ عمومی اثر ندارد.</p>
     </div>
   )
 }
+

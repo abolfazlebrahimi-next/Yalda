@@ -38,7 +38,7 @@ export const DEMO_PLAYERS = raw.map(([id, nickname, elo, wins, losses, matches])
   correctAnswers: Math.round(elo / 12),
 }))
 
-/* --------------------------------------------------- the six Shahnameh rivals */
+/* --------------------------------------------------- the Shahnameh rivals */
 // Offline stand-ins for the server-side bots: each one is a character from the
 // cast, and its rating decides how often — and how fast — it answers.
 export const DEMO_RIVALS = [
@@ -46,7 +46,6 @@ export const DEMO_RIVALS = [
   { id: 'rival-sohrab', nickname: 'سهرابِ نیم‌روز', avatar: 'friend', elo: 1150, motto: 'جوانِ جویای نام' },
   { id: 'rival-faranak', nickname: 'فرانک', avatar: 'champion', elo: 1060, motto: 'مهرِ مادر' },
   { id: 'rival-shahrnaz', nickname: 'شهرناز', avatar: 'scholar', elo: 980, motto: 'بانویِ خردمند' },
-  { id: 'rival-zahhak', nickname: 'ضحاکِ مارشانه', avatar: 'gamer', elo: 900, motto: 'جادوگرِ فریبکار' },
   { id: 'rival-kaveh', nickname: 'کاوهٔ آهنگر', avatar: 'yalda', elo: 820, motto: 'پرچمِ آزادی' },
 ]
 

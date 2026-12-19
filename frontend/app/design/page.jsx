@@ -55,7 +55,7 @@ export default function DesignPage() {
           <SectionHead title="کاراکترهای اصلی" action="تصویر ۳بعدی · ساختهٔ خودمان" />
           <div className="ds-cast">
             {[
-              ['/art/hero-boy.webp', 'پهلوانِ پرسش', '#FBE9EA', 'کارت قرمز · صفحهٔ اول'],
+              ['/art/av-thinker.webp', 'پهلوانِ پرسش', '#FBE9EA', 'کارت قرمز · صفحهٔ اول'],
               ['/art/hero-boy-book.webp', 'بانوی دانش', '#EAF0FB', 'آواتار · کتاب‌خوان'],
               ['/art/hero-girl-gamer.webp', 'شاهِ پیروز', '#F2E9FB', 'کارنامهٔ برد'],
               ['/art/hero-boy-lantern.webp', 'آهنگرِ پهلوان', '#FDEDE6', 'با دست‌های خودم می‌سازم'],
@@ -102,7 +102,7 @@ export default function DesignPage() {
           <div className="ds-avatars" style={{ marginTop: 10 }}>
             <Avatar avatar={avatarById('champion')} size={38} />
             <Avatar avatar={avatarById('thinker')} size={38} />
-            <Avatar avatar={avatarById('gamer')} size={38} />
+            <Avatar avatar={avatarById('yalda')} size={38} />
             <span className="ds-av-note">
               <Spark size={14} /> آواتار ناوبری از پروفایل انتخاب‌شده می‌آید
             </span>

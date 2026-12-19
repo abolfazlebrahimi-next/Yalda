@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { getSocket, useSession } from '@/lib/socket'
 import { NicknameGuard } from '@/components/ui'
 import { SwordsIcon } from '@/components/art'
-import { getIdentity, isSignedIn } from '@/lib/identity'
+import { getIdentity, isSignedIn, syncIdentity } from '@/lib/identity'
 import { getRoomInfo } from '@/lib/api'
 import { listSessions, rememberSession, forgetSession } from '@/lib/family-sessions'
 import { normalizeFaCode, faDigits } from '@/lib/fa'
@@ -50,6 +50,8 @@ function FamilyPageInner() {
     if (!isSignedIn(id)) { router.replace('/login?next=/family'); return }
     if (id.nickname) setNickname(id.nickname)
     setSessions(listSessions())
+    // the account sync may deliver the canonical name right after mount
+    syncIdentity().then((id2) => { if (id2?.nickname) setNickname(n => n || id2.nickname) }).catch(() => {})
   }, [router])
 
   // live status for every remembered session (open lobby / started / closed)

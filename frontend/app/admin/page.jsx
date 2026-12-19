@@ -170,11 +170,11 @@ export default function AdminPage() {
           <div className="card mt-12">
             <div className="section-title">برترین بازیکنان</div>
             <table className="admin-table">
-              <thead><tr><th>#</th><th>نام</th><th>Elo</th><th>برد/باخت/مساوی</th><th>نبردها</th><th>امتیاز کل</th></tr></thead>
+              <thead><tr><th>#</th><th>نام</th><th>شماره</th><th>Elo</th><th>برد/باخت/مساوی</th><th>نبردها</th><th>امتیاز کل</th></tr></thead>
               <tbody>
                 {stats.topPlayers.map((p, i) => (
                   <tr key={i}>
-                    <td>{faDigits(i + 1)}</td><td>{p.nickname}</td><td>{faNumber(p.elo)}</td>
+                    <td>{faDigits(i + 1)}</td><td>{p.nickname}</td><td dir="ltr">{p.phone || '—'}</td><td>{faNumber(p.elo)}</td>
                     <td>{faDigits(p.wins)}/{faDigits(p.losses)}/{faDigits(p.draws)}</td>
                     <td>{faDigits(p.matches)}</td><td>{faNumber(p.totalPoints)}</td>
                   </tr>

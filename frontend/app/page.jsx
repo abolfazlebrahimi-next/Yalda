@@ -16,16 +16,6 @@ function BoltIcon(props) {
   )
 }
 
-/** gold chevron at the end of every card button (points forward in RTL) */
-function Chevron(props) {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
-      <path d="M15 5 8 12l7 7" />
-    </svg>
-  )
-}
-
 export default function LandingPage() {
   const router = useRouter()
   const [me, setMe] = useState(null)
@@ -89,10 +79,6 @@ export default function LandingPage() {
           <span className="mode-wide-body">
             <b>تالار قهرمانان</b>
             <span className="mode-wide-sub">جدول برترین‌های هفت‌خوان یلدا</span>
-          </span>
-          <span className="mode-cta mode-cta--pill">
-            مشاهده جدول
-            <Chevron />
           </span>
         </button>
         </div>

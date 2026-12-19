@@ -17,7 +17,7 @@ const BOT_FALLBACK_MS = Math.max(0, parseInt(process.env.BOT_FALLBACK_MS || '100
 
 // سختیِ بات از روی امتیازش تعیین می‌شود: امتیاز بالاتر = دقیق‌تر و سریع‌تر
 const BOT_CHARACTERS = [
-  { playerId: 'bot-rostam',   nickname: 'رستم',        avatar: 'thinker',  elo: 1240 },
+  { playerId: 'bot-manijeh', nickname: 'منیژه', avatar: 'manijeh', elo: 1240 },
   { playerId: 'bot-sohrab',   nickname: 'سهراب',       avatar: 'friend',   elo: 1150 },
   { playerId: 'bot-faranak',  nickname: 'فرانک',       avatar: 'champion', elo: 1060 },
   { playerId: 'bot-shahrnaz', nickname: 'شهرناز',      avatar: 'scholar',  elo: 980 },

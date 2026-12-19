@@ -11,11 +11,6 @@ import { faDigits, faNumber } from '@/lib/fa'
 
 const PAGE_SIZE = 20
 
-const SORTS = [
-  { key: 'elo', label: 'بیشترین امتیاز' },
-  { key: 'wins', label: 'بیشترین برد' },
-]
-
 /* ------------------------------------------------------------- royal pieces */
 
 /** تاج سلطنتی با نگین‌های یاقوتی — نقش ثابت بالای سکوی نفر اول */
@@ -106,13 +101,19 @@ export default function LeaderboardPage() {
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [monthLabel, setMonthLabel] = useState('شب یلدا ۱۴۰۵')
-  const [sort, setSort] = useState('elo')
-  const [menu, setMenu] = useState(false)
+  const [showPrizes, setShowPrizes] = useState(false)
 
   useEffect(() => {
     try {
       setMonthLabel(new Intl.DateTimeFormat('fa-IR-u-ca-persian', { month: 'long', year: 'numeric' }).format(new Date()))
     } catch { /* keep fallback */ }
+    try {
+      const seen = window.localStorage.getItem('yalda-prizes-seen.v1')
+      if (!seen) {
+        setShowPrizes(true)
+        window.localStorage.setItem('yalda-prizes-seen.v1', '1')
+      }
+    } catch { /* private browsing: keep the popup available via the icon */ }
   }, [])
 
   useEffect(() => {
@@ -130,11 +131,7 @@ export default function LeaderboardPage() {
     return resolveAvatar(id.avatar || (data?.me?.avatar || undefined), myId)
   }, [myId, data])
 
-  const entries = useMemo(() => {
-    const list = [...(data?.entries || [])]
-    if (sort === 'wins') list.sort((a, b) => b.wins - a.wins || b.elo - a.elo)
-    return list
-  }, [data, sort])
+  const entries = useMemo(() => [...(data?.entries || [])], [data])
 
   const firstPage = page === 1
   const top3 = firstPage ? entries.slice(0, 3) : []
@@ -162,25 +159,11 @@ export default function LeaderboardPage() {
             {data?.me && <em>رتبهٔ تو: {faDigits(data.me.rank)} از {faNumber(data.total)}</em>}
           </div>
 
-          <button className={`lb-round ${menu ? 'is-on' : ''}`} aria-label="مرتب‌سازی" onClick={() => setMenu(v => !v)}>
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-              <circle cx="6" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="18" cy="12" r="1.8" />
+          <button className="lb-round lb-prize-trigger" aria-label="دیدن جوایز" onClick={() => setShowPrizes(true)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 8h14v12H5zM3 4h18v4H3zM12 8v12M12 8c-4.5 0-6-1.2-6-2.5S7 3 8.5 4.5C10 6 12 8 12 8Zm0 0c4.5 0 6-1.2 6-2.5S17 3 15.5 4.5C14 6 12 8 12 8Z" />
             </svg>
           </button>
-
-          {menu && (
-            <div className="lb-menu">
-              {SORTS.map(s => (
-                <button
-                  key={s.key}
-                  className={sort === s.key ? 'is-on' : ''}
-                  onClick={() => { setSort(s.key); setMenu(false) }}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          )}
         </header>
 
         {data?.demo && (
@@ -264,25 +247,6 @@ export default function LeaderboardPage() {
             </div>
           )}
 
-          {/* ---------------- جوایز شب یلدا ---------------- */}
-          <section className="lb-prizes" aria-label="جوایز تالار قهرمانان">
-            <header className="lb-prizes-head">
-              <span className="lb-prizes-gem" />
-              <h2>جوایز شب یلدا</h2>
-              <span className="lb-prizes-note">پایان کمپین</span>
-            </header>
-
-            <div className="lb-prizes-top">
-              <PrizeRow place={1} title="اشتراک یک‌ساله" pack="پک ویژه" />
-              <PrizeRow place={2} title="اشتراک شش‌ماهه" pack="پک ویژه" />
-              <PrizeRow place={3} title="اشتراک سه‌ماهه" pack="پک ویژه" />
-            </div>
-            <div className="lb-prizes-rest">
-              <b>۴ تا ۱۰</b>
-              <span>اشتراک یک‌ماهه + نشان اختصاصی لوکو در پروفایل</span>
-            </div>
-          </section>
-
           {totalPages > 1 && (
             <div className="lb-pager">
               <button className="lp-btn lp-btn--outline lp-btn--sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>قبلی</button>
@@ -293,18 +257,28 @@ export default function LeaderboardPage() {
         </div>
       </section>
 
+      {showPrizes && <PrizeDialog onClose={() => setShowPrizes(false)} />}
       <TabBar active="board" />
     </main>
   )
 }
 
-function PrizeRow({ place, title, pack }) {
+function PrizeDialog({ onClose }) {
   return (
-    <div className={`lb-prize-place lb-prize-place--${place}`}>
-      <span className="lb-prize-medal">{place === 1 ? '🥇' : place === 2 ? '🥈' : '🥉'}</span>
-      <b className="lb-prize-rank">نفر {faDigits(place)}</b>
-      <span className="lb-prize-title">{title}</span>
-      <span className="lb-prize-pack">{pack}</span>
+    <div className="lb-prize-overlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+      <section className="lb-prize-dialog" role="dialog" aria-modal="true" aria-labelledby="lb-prize-title">
+        <button className="lb-prize-close" onClick={onClose} aria-label="بستن">×</button>
+        <img className="lb-prize-gift" src="/art/yalda-prize-gift.webp" alt="جعبهٔ هدیهٔ یلدایی" />
+        <span className="lb-prize-kicker">ویژهٔ قهرمانان تالار</span>
+        <h2 id="lb-prize-title">جوایز شب یلدا</h2>
+        <div className="lb-prize-list">
+          <div className="lb-prize-item lb-prize-item--first"><b>🥇 نفر اول</b><span>اشتراک یک‌ساله <i>＋</i> پک ویژه</span></div>
+          <div className="lb-prize-item"><b>🥈 نفر دوم</b><span>اشتراک شش‌ماهه <i>＋</i> پک ویژه</span></div>
+          <div className="lb-prize-item"><b>🥉 نفر سوم</b><span>اشتراک سه‌ماهه <i>＋</i> پک ویژه</span></div>
+          <div className="lb-prize-item lb-prize-item--rest"><b>رتبه‌های ۴ تا ۱۰</b><span>اشتراک یک‌ماهه <i>＋</i> نشان اختصاصی در پروفایل</span></div>
+        </div>
+        <button className="lb-prize-confirm" onClick={onClose}>متوجه شدم</button>
+      </section>
     </div>
   )
 }

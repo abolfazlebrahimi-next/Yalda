@@ -1,41 +1,28 @@
-
-# =====================================
-# Dependencies
-# =====================================
+# dependencies
 node_modules/
 .pnp/
 .pnp.js
 
-# =====================================
-# Build outputs
-# =====================================
+# builds
 .next/
-**/.next/
 out/
 dist/
 build/
-.next-build/
 *.tsbuildinfo
 
-# =====================================
-# Environment variables & secrets
-# =====================================
-.env*
+# env & secrets
+.env
+.env.local
+.env.*.local
 !.env.example
 !**/.env.example
 
-# =====================================
-# Logs
-# =====================================
+# logs
 *.log
 npm-debug.log*
-yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
 
-# =====================================
-# Databases & local data
-# =====================================
+# databases (MySQL should live in a real server / volume, never in git)
 data/
 *.db
 *.db-wal
@@ -43,39 +30,18 @@ data/
 *.sql.gz
 mysql-data/
 
-# =====================================
-# Tooling caches
-# =====================================
+# Next.js dev artefacts
+frontend/AGENTS.md
+
+# tooling caches
 .DS_Store
-Thumbs.db
 coverage/
 .eslintcache
 .zcode-site/stage/
 
-# =====================================
-# Local previews (not shipped)
-# =====================================
+# local previews (not shipped)
 .arena-preview/
+.next-build/
+
+# local design previews
 .preview/
-
-# =====================================
-# IDE & editor files
-# =====================================
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# =====================================
-# Temporary files
-# =====================================
-*.tmp
-*.temp
-*.bak
-
-node_modules/
-.next/
-dist/
-build/
-.env
-.env.local

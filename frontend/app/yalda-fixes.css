@@ -116,3 +116,1067 @@
   font-weight: 800;
   color: #45101d;
 }
+
+/* ================================================================ red nav bar
+   The tab bar wears the Yalda velvet too: deep red surface, cream/white ink,
+   and a soft cream pill for the active tab so the current page stays obvious. */
+
+.lp-tabs-inner {
+  background: linear-gradient(180deg, #61111c 0%, #4a0c15 55%, #35080f 100%);
+  border: 1px solid rgba(231, 184, 91, 0.45);
+  box-shadow: 0 16px 34px rgba(24, 5, 9, 0.45), inset 0 1px 0 rgba(255, 220, 160, 0.18);
+  backdrop-filter: blur(10px);
+}
+
+.lp-tab {
+  color: rgba(255, 245, 232, 0.82);
+}
+.lp-tab svg { color: currentColor; }
+.lp-tab:hover { color: #fff7ec; }
+
+.lp-tab--active,
+.lp-tab--active:hover {
+  color: var(--brand-red-deep, #96202d);
+  background: #fff6e8;
+}
+
+.lp-tabs-pill {
+  background: #fff6e8;
+}
+
+/* same treatment on the light pages */
+.lt .lp-tabs-inner {
+  background: linear-gradient(180deg, #61111c 0%, #4a0c15 55%, #35080f 100%);
+  border-color: rgba(231, 184, 91, 0.45);
+}
+
+/* ================================================================ home title
+   The name of the game sits in the free velvet area above the cards. */
+
+/* a tighter stack under the header */
+.modes {
+  gap: 8px;
+  padding-top: calc(2px + env(safe-area-inset-top, 0px));
+}
+
+/* the brand sits in the header row itself, hard against the top-left corner */
+.modes-top {
+  align-items: flex-start;
+}
+
+.modes-brand {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: -6px 0 0;
+}
+
+.modes-title {
+  align-self: flex-end;      /* the left edge in RTL */
+  margin: clamp(14px, 5dvh, 40px) 4px 0;
+  font-family: 'Nastaliq', var(--font-display);
+  font-size: clamp(30px, 8.6vw, 40px);
+  font-weight: 400;
+  /* the nastaliq face needs room above and below its baseline */
+  line-height: 1.7;
+  padding: 0 0 4px;
+  letter-spacing: 0;
+  text-align: left;
+  background: linear-gradient(180deg, #fff4d6 0%, #f5cd86 42%, #cb9430 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #f6d79b;
+  filter: drop-shadow(0 3px 10px rgba(24, 5, 9, 0.7));
+}
+
+
+.modes-logo {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(24, 5, 9, 0.45));
+}
+
+.modes-year {
+  background: #fdf7e9;
+  box-shadow: 0 4px 12px rgba(24, 5, 9, 0.28);
+}
+
+/* ==========================================================================
+   RED SKIN — every page except the home screen sits on the velvet too.
+   The page itself is transparent (so the backdrop shows), page-level ink turns
+   cream, and every surface that keeps a white/cream fill gets its dark ink back
+   so nothing ends up light-on-light.
+   ========================================================================== */
+
+.lp,
+.lt,
+.auth,
+.lb-page {
+  background: transparent;
+  --ink-900: #fbf0dd;
+  --ink-700: #f3e3c9;
+  --ink-500: #d9c5aa;
+  --ink-300: #bda98f;
+  --line: rgba(231, 184, 91, 0.26);
+  /* the green / amber accents read as gold on the velvet */
+  --brand-green-soft: rgba(255, 246, 232, 0.14);
+  --brand-green: #e7b85b;
+  --brand-green-deep: #f5d9a0;
+  --brand-amber: #f2c46c;
+  --brand-red-soft: rgba(255, 246, 232, 0.14);
+}
+
+/* the surfaces that still wear a light fill keep their dark ink */
+:is(
+  .lt .card, .lt .btn-ghost, .lt .input, .lt .question-card, .lt .q-chip,
+  .lt .option, .lt .option .letter, .lt .round-chip, .lt .plaque, .lt .vs-badge,
+  .lt .tips-box, .lt .room-ticket, .lt .qr-box, .lt .live-board > *,
+  .lt .stat-cell, .lt .modal, .lt .tabs, .lt .intro-flash, .lt .rank-row,
+  .lt .participants > *, .lt .letter, .auth-back, .auth-art-face, .auth-input,
+  .code-box, .auth-signed, .pf-hero, .pf-info, .pf-link, .pf-handle, .pf-card,
+  .pf-link-ico, .soc-btn, .ds-flow-step, .lb-round, .lb-menu, .lb-sheet,
+  .lbr-chip:not(.up):not(.down), .server-status, .fam-session, .res-sheet,
+  .explain-box, .demo-banner
+) {
+  --ink-900: #1a1b18;
+  --ink-700: #2c2d29;
+  --ink-500: #6f6a5d;
+  --ink-300: #8a8578;
+  --line: #e7e1d3;
+}
+
+/* no green / amber blocks anywhere: the accents are gold now */
+.lb-row--me { background: rgba(231, 184, 91, 0.16); }
+.lbr-chip.up { background: rgba(231, 184, 91, 0.18); color: #8a5b14; }
+.lbr-chip.down { background: rgba(196, 48, 63, 0.14); color: #96202d; }
+.lb-chip--up { background: rgba(231, 184, 91, 0.18); color: #8a5b14; }
+.nick-input:focus { border-color: var(--brand-amber); }
+.tile--friends, .tile--trophy { background: none; }
+
+/* ==========================================================================
+   Flat red for the inner pages (the velvet photo belongs to the home screen).
+   ========================================================================== */
+
+body:has(.lp) .velvet-bg,
+body:has(.lt) .velvet-bg,
+body:has(.auth) .velvet-bg,
+body:has(.lb-page) .velvet-bg {
+  background-color: #5c1019;
+  background-image: linear-gradient(180deg, #6d1220 0%, #4d0d16 52%, #320810 100%);
+}
+
+body:has(.lp) .velvet-bg__art,
+body:has(.lt) .velvet-bg__art,
+body:has(.auth) .velvet-bg__art,
+body:has(.lb-page) .velvet-bg__art,
+body:has(.lp) .velvet-bg__fill,
+body:has(.lt) .velvet-bg__fill,
+body:has(.auth) .velvet-bg__fill,
+body:has(.lb-page) .velvet-bg__fill {
+  display: none;
+}
+
+body:has(.lp) .velvet-bg::after,
+body:has(.lt) .velvet-bg::after,
+body:has(.auth) .velvet-bg::after,
+body:has(.lb-page) .velvet-bg::after {
+  background: radial-gradient(120% 80% at 50% 0%, rgba(255, 120, 90, 0.10) 0%, rgba(24, 5, 9, 0) 55%);
+}
+
+/* ==========================================================================
+   The family choices are the artwork only — no amber, no green, no padding.
+   (last word: a stale copy of the old tile rules must not paint them again)
+   ========================================================================== */
+
+.fam-choice,
+.fam-choice--create,
+.fam-choice--join {
+  background: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  color: inherit;
+  line-height: 0;
+}
+
+.fam-choice img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ==========================================================================
+   CONTRAST + UX PASS — family lobby, invite code, session manager, answers
+   ========================================================================== */
+
+/* ---- the sessions manager was see-through: give it a solid sheet ---- */
+.fam-sessions {
+  background: #fff8ec;
+  border: 1px solid rgba(231, 184, 91, 0.35);
+  box-shadow: 0 14px 30px rgba(24, 5, 9, 0.28);
+  --ink-900: #1a1b18;
+  --ink-700: #2c2d29;
+  --ink-500: #6f6a5d;
+  --line: #ece1c9;
+  color: #1a1b18;
+}
+.fam-sessions .section-title { color: #3a0a10; }
+.fam-sessions .hint { color: #6f6a5d; }
+
+.fam-session {
+  background: #fff;
+  border: 1px solid #ece1c9;
+  box-shadow: 0 2px 8px rgba(26, 27, 24, 0.05);
+}
+.fam-session-code { color: #96202d; letter-spacing: 0.26em; font-size: 16px; }
+
+/* roles and statuses: gold instead of green, red for closed */
+.fam-session-role {
+  background: rgba(231, 184, 91, 0.22);
+  color: #8a5b14;
+}
+.fam-session-status { background: rgba(26, 27, 24, 0.07); color: #4b463c; }
+.fam-session-status.ok { background: rgba(231, 184, 91, 0.22); color: #8a5b14; }
+.fam-session-status.play { background: rgba(201, 154, 53, 0.24); color: #7a4f10; }
+.fam-session-status.off { background: rgba(196, 48, 63, 0.12); color: #96202d; }
+.fam-session-confirm { color: #45101d; }
+
+/* ---- the invite-code card: bigger code, clear actions ---- */
+.lt .room-ticket {
+  background: #fff8ec;
+  border: 1.5px dashed rgba(201, 154, 53, 0.7);
+  border-radius: 22px;
+  padding: 18px 16px 14px;
+  text-align: center;
+  --ink-900: #1a1b18;
+  --ink-500: #6f6a5d;
+}
+.lt .room-ticket .label {
+  color: #6f6a5d;
+  font-size: 11px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.lt .room-code {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+  color: #96202d;
+  margin: 2px 0 12px;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+.lt .room-code span {
+  background: #fff;
+  border: 1px solid #ecd9ac;
+  border-radius: 10px;
+  padding: 2px 8px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+.lt .ticket-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.lt .ticket-actions .btn {
+  flex: 1 1 0;
+  min-height: 42px;
+  font-size: 12.5px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e7d6ae;
+  color: #3a0a10;
+  box-shadow: none;
+}
+.lt .qr-box {
+  background: #fff;
+  border: 1px solid #ece1c9;
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 8px 20px rgba(24, 5, 9, 0.22);
+}
+.lt .qr-box img { width: 112px; height: 112px; display: block; }
+
+/* ---- the answer options: amber until the round is judged ---- */
+.lt .option {
+  background: #fdf3dc;
+  border: 1.5px solid rgba(201, 154, 53, 0.55);
+  color: #3a2410;
+}
+.lt .option .letter {
+  background: rgba(231, 184, 91, 0.3);
+  color: #8a5b14;
+}
+.lt .option.selected {
+  background: #f7dfae;
+  border-color: #c99a35;
+  box-shadow: 0 4px 14px rgba(201, 154, 53, 0.28);
+}
+.lt .option.selected .letter { background: #c99a35; color: #fff; }
+.lt .option.correct {
+  background: #f6e2ad;
+  border-color: #b98a26;
+  box-shadow: 0 0 0 2px rgba(201, 154, 53, 0.22);
+}
+.lt .option.correct .letter { background: #b98a26; color: #fff; }
+.lt .option.wrong {
+  background: #fbe0e2;
+  border-color: #c4303f;
+  color: #6d1620;
+  box-shadow: 0 0 0 2px rgba(196, 48, 63, 0.16);
+}
+.lt .option.wrong .letter { background: #c4303f; color: #fff; }
+.lt .option.dim { opacity: 0.5; }
+
+/* ---- participants: cream chips, gold presence dot (no green) ---- */
+.lt .participant-card {
+  background: #fff8ec;
+  border: 1px solid #ece1c9;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: #1a1b18;
+}
+.lt .participant-card .nick { color: #1a1b18; font-weight: 800; }
+.lt .participant-card .dot.on { background: #c99a35; box-shadow: 0 0 0 3px rgba(201, 154, 53, 0.18); }
+.lt .participant-card .dot.off { background: #b9a68e; box-shadow: none; }
+.lt .participant-card.offline { opacity: 0.6; }
+
+/* the join field card: dark ink on the cream sheet, clear label */
+.lt .card .section-title { color: #3a0a10; }
+.lt .card .section-title svg { color: #c99a35; }
+.lt .card .hint { color: #6f6a5d; }
+.lt .card .field-label { color: #8a5b14; }
+
+/* ==========================================================================
+   PROFILE — velvet glass instead of big white slabs.
+   Same red room as the rest of the app: dark cards, gold hairlines, cream ink.
+   ========================================================================== */
+
+/* hero */
+.lp .pf-hero {
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.78) 0%, rgba(52, 9, 16, 0.9) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.38);
+  box-shadow: 0 18px 40px rgba(24, 5, 9, 0.45), inset 0 1px 0 rgba(255, 220, 160, 0.14);
+  border-radius: 28px;
+}
+.lp .pf-hero-av {
+  box-shadow: 0 0 0 3px rgba(52, 9, 16, 0.96), 0 0 0 4.5px rgba(231, 184, 91, 0.6);
+}
+.lp .pf-hero h1 {
+  color: #fff3de;
+  text-shadow: 0 2px 10px rgba(24, 5, 9, 0.6);
+}
+.lp .pf-hero p,
+.lp .pf-hero-motto {
+  color: rgba(255, 244, 226, 0.72);
+}
+.lp .pf-hero-stats div {
+  background: rgba(255, 246, 232, 0.08);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+  border-radius: 14px;
+}
+.lp .pf-hero-stats b { color: #ffe9c4; }
+.lp .pf-hero-stats span { color: rgba(255, 244, 226, 0.7); }
+
+/* avatar grid */
+.lp .pf-card {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.22);
+  box-shadow: none;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.lp .pf-card b { color: #f6e3c6; }
+.lp .pf-card > span { color: rgba(255, 244, 226, 0.66); }
+.lp .pf-card.is-on {
+  border-color: rgba(231, 184, 91, 0.95);
+  background: rgba(231, 184, 91, 0.14);
+  box-shadow: 0 12px 26px rgba(24, 5, 9, 0.4);
+}
+.lp .pf-card.is-on b { color: #ffe1a8; }
+.lp .pf-badge {
+  background: rgba(24, 5, 9, 0.55);
+  color: rgba(255, 244, 226, 0.85);
+}
+
+/* section headings */
+.lp .lp-section-head h2 { color: #fbf0dd; }
+.lp .lp-section-head span,
+.lp .lp-section-head a { color: #e7b85b; }
+
+/* account rows */
+.lp .pf-info {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.26);
+  border-radius: 20px;
+}
+.lp .pf-info-row { border-bottom: 1px solid rgba(231, 184, 91, 0.18); }
+.lp .pf-info-row span { color: rgba(255, 244, 226, 0.66); }
+.lp .pf-info-row b { color: #fff3de; }
+
+/* actions: a quiet outline and a soft red, no white slabs */
+.lp .pf-actions .lp-btn--outline {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.45);
+  color: #ffe9c4;
+}
+.lp .pf-actions .lp-btn--outline:hover {
+  border-color: rgba(231, 184, 91, 0.8);
+  color: #fff;
+}
+.lp .pf-actions .lp-btn--danger {
+  background: rgba(196, 48, 63, 0.16);
+  border: 1.5px solid rgba(196, 48, 63, 0.55);
+  color: #ffc9cf;
+}
+.lp .pf-actions .lp-btn--danger:hover { background: rgba(196, 48, 63, 0.26); }
+
+/* the edit sheet keeps its paper sheet, but its buttons sit on the velvet */
+.lp .pf-link { color: var(--ink-900); }
+
+/* ==========================================================================
+   FAMILY + ROOM — quiet velvet.
+   Fewer words, fewer buttons: the two cards come first, everything else sits
+   under them, and nothing on these screens is a white slab any more.
+   ========================================================================== */
+
+/* ---- family: the join row, right under the two cards ---- */
+.fam-join {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px;
+  border-radius: 18px;
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.28);
+}
+.fam-join-input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: rgba(255, 246, 232, 0.08);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+  color: #fff3de;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.22em;
+  text-align: center;
+  outline: none;
+}
+.fam-join-input::placeholder {
+  color: rgba(255, 244, 226, 0.45);
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: normal;
+}
+.fam-join-input:focus { border-color: rgba(231, 184, 91, 0.7); }
+.fam-join-go {
+  min-width: 86px;
+  height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #c9303f, #96202d);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 14px;
+}
+.fam-join-go:disabled { opacity: 0.45; }
+
+/* ---- family: an invite that someone sent us (?code=) ---- */
+.fam-invite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+}
+.fam-invite-code {
+  direction: ltr;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.2em;
+  color: #ffe1a8;
+}
+.fam-invite-note { font-size: 11px; color: rgba(255, 244, 226, 0.66); }
+.fam-invite-go {
+  margin-inline-start: auto;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c9303f, #96202d);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 12px;
+}
+.fam-invite-go:disabled { opacity: 0.45; }
+
+.fam-resume-line {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: none;
+  border: 1px dashed rgba(231, 184, 91, 0.42);
+  color: #ffe9c4;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 12.5px;
+}
+
+/* ---- family: previous rooms, on velvet glass (was a white sheet) ---- */
+.fam-sessions {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.72) 0%, rgba(52, 9, 16, 0.88) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+  box-shadow: 0 14px 30px rgba(24, 5, 9, 0.4);
+  color: #fff3de;
+}
+.fam-sessions .hint { display: none; }
+.fam-sessions-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 10px;
+  color: #e7b85b;
+}
+.fam-sessions-head b {
+  color: #fbf0dd;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 13px;
+}
+.fam-sessions-head span {
+  margin-inline-start: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 246, 232, 0.08);
+  color: rgba(255, 244, 226, 0.6);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.fam-session {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.2);
+  border-radius: 15px;
+  padding: 9px 11px;
+  box-shadow: none;
+}
+.fam-session-code { color: #ffe1a8; letter-spacing: 0.24em; font-size: 15px; }
+.fam-session-status { background: rgba(255, 246, 232, 0.1); color: rgba(255, 244, 226, 0.78); }
+.fam-session-status.ok { background: rgba(231, 184, 91, 0.24); color: #ffe1a8; }
+.fam-session-status.play { background: rgba(231, 184, 91, 0.18); color: #ffe1a8; }
+.fam-session-status.off { background: rgba(196, 48, 63, 0.24); color: #ffc9cf; }
+.fam-session-actions { margin-top: 8px; }
+.fam-session-enter {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: none;
+  border: 1px solid rgba(231, 184, 91, 0.55);
+  color: #ffe9c4;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 11.5px;
+}
+.fam-session-enter:disabled { opacity: 0.4; }
+.fam-session-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-inline-start: auto;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px solid rgba(255, 246, 232, 0.16);
+  color: rgba(255, 201, 207, 0.92);
+}
+.fam-session-confirm { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 6px; }
+.fam-session-yes,
+.fam-session-no {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 11.5px;
+}
+.fam-session-yes { background: #c4303f; color: #fff; }
+.fam-session-no { background: rgba(255, 246, 232, 0.12); color: #fff3de; }
+
+.fam-demo-note {
+  margin: 14px 4px 0;
+  font-size: 11px;
+  line-height: 1.7;
+  color: rgba(255, 244, 226, 0.6);
+  text-align: center;
+}
+
+/* ==========================================================================
+   ROOM LOBBY — one card to share, the players, one button.
+   ========================================================================== */
+
+.lt.is-lobby { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+.lt.is-lobby .lm-head { margin-bottom: 4px; }
+
+.lt .room-lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+.lt .room-lobby-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px;
+}
+.lt .room-lobby-title {
+  margin: 0;
+  color: #fff3de;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1.3;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.lt .room-lobby-pill {
+  margin-inline-start: auto;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 246, 232, 0.09);
+  border: 1px solid rgba(231, 184, 91, 0.32);
+  color: #ffe9c4;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* the whole invite card is one tap: copies the invite link */
+.lt .room-invite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 20px;
+  background: #fff8ec;
+  border: 1.5px dashed rgba(201, 154, 53, 0.65);
+  box-shadow: 0 12px 26px rgba(24, 5, 9, 0.3);
+  text-align: start;
+}
+.lt .room-invite-qr {
+  flex-shrink: 0;
+  width: 78px;
+  height: 78px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #fff;
+}
+.lt .room-invite-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+.lt .room-invite-code {
+  display: flex;
+  gap: 3px;
+  direction: ltr;
+}
+.lt .room-invite-code i {
+  flex: 1;
+  padding: 4px 0;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #ecd9ac;
+  color: #96202d;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 900;
+  font-size: clamp(19px, 6vw, 24px);
+  line-height: 1.15;
+  text-align: center;
+}
+.lt .room-invite-cap {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8a5b14;
+}
+
+.lt .room-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.lt .room-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 246, 232, 0.09);
+  border: 1px solid rgba(231, 184, 91, 0.28);
+  color: #fff3de;
+  font-size: 12px;
+  font-weight: 800;
+}
+.lt .room-player svg { color: #e7b85b; }
+.lt .room-player.is-off { opacity: 0.55; }
+
+.lt .room-lobby-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.lt .room-cta {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #c9303f, #96202d);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 12px 26px rgba(24, 5, 9, 0.4);
+}
+.lt .room-cta:disabled { opacity: 0.42; box-shadow: none; }
+.lt .room-wait {
+  margin: 4px 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(255, 244, 226, 0.75);
+}
+.lt .room-leave {
+  padding: 8px 14px;
+  background: none;
+  border: 0;
+  color: rgba(255, 244, 226, 0.62);
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ==========================================================================
+   DUEL — matchmaking, the quiz and the final menu in the velvet language.
+   Cream ink on deep red, gold hairlines, amber answer tiles, no white slabs.
+   ========================================================================== */
+
+/* titles: cream, never red-on-red (the old .lt rule painted them brand-red) */
+.lt .h-display,
+.lt .h-gold {
+  color: #fff3de !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff3de !important;
+  text-shadow: 0 2px 12px rgba(24, 5, 9, 0.5);
+}
+
+/* ---------- waiting room ---------- */
+.lt .matchmaking { padding-top: 8px; }
+.lt .matchmaking .subtitle,
+.lt .subtitle { color: rgba(255, 244, 226, 0.74); line-height: 2; }
+.lt .queued-title {
+  margin: 12px 0 6px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1.5;
+}
+.lt .queued-sub { font-size: 12px; max-width: 30em; margin: 0 auto; }
+
+.lt .art-frame {
+  width: 168px;
+  height: 168px;
+  border-radius: 30px;
+  background: radial-gradient(circle at 50% 16%, rgba(231, 184, 91, 0.26), rgba(24, 5, 9, 0.55) 72%);
+  border: 1px solid rgba(231, 184, 91, 0.42);
+  box-shadow: 0 18px 40px rgba(24, 5, 9, 0.5), inset 0 1px 0 rgba(255, 220, 160, 0.16);
+}
+
+.lt .tips-box {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.26);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.lt .tip-line { color: rgba(255, 244, 226, 0.78); font-size: 11.5px; line-height: 1.95; }
+.lt .tip-line svg { color: #e7b85b; }
+
+.lt .matchmaking .btn-ghost {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.4);
+  color: #ffe9c4;
+  box-shadow: none;
+}
+
+.lt .demo-banner {
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px dashed rgba(231, 184, 91, 0.42);
+}
+.lt .demo-banner b { color: #ffe1a8; }
+.lt .demo-banner span { color: rgba(255, 244, 226, 0.7); }
+
+/* ---------- status banners: gold instead of green ---------- */
+.lt .status-banner,
+.lt .status-banner.ok {
+  background: rgba(231, 184, 91, 0.14);
+  border: 1px solid rgba(231, 184, 91, 0.34);
+  color: #ffe1a8;
+}
+.lt .status-banner.warn {
+  background: rgba(196, 48, 63, 0.16);
+  border: 1px solid rgba(196, 48, 63, 0.4);
+  color: #ffc9cf;
+}
+
+/* ---------- the quiz ---------- */
+.lt .round-chip {
+  background: rgba(255, 246, 232, 0.08);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+  color: #ffe9c4;
+}
+.lt .round-chip i { color: rgba(255, 244, 226, 0.6); }
+
+.lt .plaque {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.22);
+  border-radius: 18px;
+}
+.lt .plaque .nick { color: #fff3de; }
+.lt .plaque .score { color: #ffe1a8; }
+.lt .plaque .meta { color: rgba(255, 244, 226, 0.6); }
+.lt .plaque .av { box-shadow: 0 0 0 2px rgba(231, 184, 91, 0.5); }
+.lt .plaque.offline { opacity: 0.55; }
+.lt .vs-badge {
+  background: rgba(24, 5, 9, 0.62);
+  border: 1px solid rgba(231, 184, 91, 0.34);
+  color: #ffe1a8;
+  box-shadow: none;
+}
+
+.lt .question-card {
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.82) 0%, rgba(52, 9, 16, 0.92) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.32);
+  box-shadow: 0 18px 40px rgba(24, 5, 9, 0.45), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+  color: #fff3de;
+}
+.lt .q-text { color: #fff3de; }
+.lt .q-chip {
+  background: rgba(255, 246, 232, 0.08);
+  border: 1px solid rgba(231, 184, 91, 0.26);
+  color: #ffe9c4;
+}
+.lt .q-chip:first-child {
+  background: rgba(231, 184, 91, 0.2);
+  border-color: rgba(231, 184, 91, 0.42);
+  color: #ffe1a8;
+}
+.lt .timer-wrap circle:first-child { fill: rgba(43, 9, 17, 0.55); stroke: rgba(231, 184, 91, 0.28); }
+.lt .timer-wrap .urgent { color: #ffc9cf; }
+.lt .pts-badge { color: #ffe1a8; }
+.lt .pts-toast {
+  background: linear-gradient(180deg, #c99a35, #a87a24);
+  color: #2b1508;
+  box-shadow: 0 12px 26px rgba(201, 154, 53, 0.35);
+}
+
+.lt .explain-box {
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px solid rgba(231, 184, 91, 0.24);
+  color: rgba(255, 244, 226, 0.82);
+}
+.lt .explain-box b { color: #ffe1a8; }
+.lt .explain-points,
+.lt .explain-points b { color: #ffe9c4 !important; }
+
+.lt .intro-flash {
+  background: rgba(24, 5, 9, 0.62);
+  border: 1px solid rgba(231, 184, 91, 0.4);
+  color: #fff3de;
+}
+.lt .intro-flash .big { color: #ffe1a8; }
+
+/* ---------- the final menu (result sheet) ---------- */
+.lt .res-sheet {
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.88) 0%, rgba(46, 8, 14, 0.95) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.36);
+  box-shadow: 0 26px 60px rgba(24, 5, 9, 0.55), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+  color: #fff3de;
+}
+.lt .res-kicker { color: rgba(255, 244, 226, 0.58); }
+.lt .res-title { color: #fff3de; }
+.lt .res-sub { color: rgba(255, 244, 226, 0.72); }
+
+.lt .res-duelist-frame {
+  background: rgba(24, 5, 9, 0.45);
+  border: 1px solid rgba(231, 184, 91, 0.3);
+}
+.lt .res-duelist.is-winner .res-duelist-frame {
+  border-color: rgba(231, 184, 91, 0.95);
+  box-shadow: 0 12px 26px rgba(24, 5, 9, 0.45);
+}
+.lt .res-duelist-name { color: #fff3de; }
+.lt .res-duelist-score { color: #ffe1a8; }
+.lt .res-duelist-tag { background: rgba(255, 246, 232, 0.1); color: rgba(255, 244, 226, 0.78); }
+.lt .res-duelist-tag.is-win { background: rgba(231, 184, 91, 0.24); color: #ffe1a8; }
+.lt .res-vs,
+.lt .res-vs.win { background: rgba(24, 5, 9, 0.62); border: 1px solid rgba(231, 184, 91, 0.34); color: #ffe1a8; }
+.lt .res-vs.draw { background: rgba(255, 246, 232, 0.12); color: #fff3de; }
+
+.lt .res-pill {
+  background: rgba(255, 246, 232, 0.07);
+  border: 1px solid rgba(231, 184, 91, 0.24);
+  color: rgba(255, 244, 226, 0.78);
+}
+.lt .res-pill b { color: #ffe1a8; }
+.lt .res-score .n { color: #ffe9c4; }
+.lt .res-score .u { color: rgba(255, 244, 226, 0.6); }
+.lt .res-larger {
+  border: 1.5px solid rgba(231, 184, 91, 0.38);
+  background: rgba(255, 246, 232, 0.06);
+  color: #ffe9c4;
+}
+.lt .res-larger:hover { border-color: rgba(231, 184, 91, 0.85); color: #fff; }
+.lt .res-stats {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.24);
+}
+.lt .res-stat .v { color: #fff3de; }
+.lt .res-stat .k { color: rgba(255, 244, 226, 0.6); }
+.lt .res-rematch {
+  background: rgba(231, 184, 91, 0.14);
+  border: 1px solid rgba(231, 184, 91, 0.34);
+  color: #ffe1a8;
+}
+.lt .res-sheet .lp-btn--outline {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.45);
+  color: #ffe9c4;
+}
+.lt .res-sheet .lp-btn--ghost { color: rgba(255, 244, 226, 0.7); }
+.lt .res-sheet .lp-btn--red { background: linear-gradient(180deg, #c9303f, #96202d); color: #fff; }
+
+/* page-level cards (timeout / aborted / replaced) join the velvet too */
+.lt > .card {
+  background: linear-gradient(180deg, rgba(96, 17, 28, 0.74) 0%, rgba(52, 9, 16, 0.9) 100%);
+  border: 1px solid rgba(231, 184, 91, 0.28);
+  box-shadow: 0 16px 34px rgba(24, 5, 9, 0.42), inset 0 1px 0 rgba(255, 220, 160, 0.12);
+  color: #fff3de;
+}
+.lt > .card .subtitle,
+.lt > .card .hint,
+.lt > .card .field-label { color: rgba(255, 244, 226, 0.72); }
+.lt > .card .btn-ghost {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1.5px solid rgba(231, 184, 91, 0.4);
+  color: #ffe9c4;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   ANSWERS — the correct option is GREEN, the wrong pick is red.
+   (the amber «correct» from the last pass is gone: he asked for green)
+   ========================================================================== */
+
+.lt .option.correct {
+  background: #e6f3e5;
+  border-color: #2f8f5b;
+  color: #14432a;
+  box-shadow: 0 0 0 2px rgba(47, 143, 91, 0.2);
+}
+.lt .option.correct .letter { background: #2f8f5b; color: #fff; }
+.lt .option.correct .pts-badge { color: #1c7a4a; }
+.lt .option.wrong {
+  background: #fbe0e2;
+  border-color: #c4303f;
+  color: #6d1620;
+  box-shadow: 0 0 0 2px rgba(196, 48, 63, 0.16);
+}
+.lt .option.wrong .letter { background: #c4303f; color: #fff; }
+.lt .option.dim { opacity: 0.45; }
+/* the «درست» counter on the result sheet reads green like the answer */
+.lt .res-stat:first-child .v { color: #7fe0a8; }
+
+/* ==========================================================================
+   RESPONSIVE — one column, one navigation bar, at every screen size.
+   The profile page was already narrow and centred; every other page now
+   shares the same 500px column and the same 484px nav, so nothing jumps
+   when you switch pages and the wide screens stop stretching the artwork.
+   ========================================================================== */
+
+.home,
+.home--modes,
+.lp,
+.pf-page,
+.lb-page,
+.auth,
+.lt.page {
+  width: 100% !important;
+  max-width: 500px !important;
+  margin-inline: auto !important;
+}
+
+.lp,
+.pf-page,
+.lt.page { padding-inline: 8px; }
+
+.lp-inner { max-width: 100% !important; }
+
+/* the nav wears exactly the width of the content column on every page */
+.lp-tabs {
+  max-width: 500px;
+  margin-inline: auto;
+  padding-inline: 8px;
+}
+.lp-tabs-inner,
+body:has(.home) .lp-tabs-inner {
+  max-width: none !important;
+  width: 100% !important;
+}
+/* a slimmer bar: it never dominates the screen */
+.lp-tabs-inner { padding: 6px; }
+.lp-tab { padding: 5px 2px; font-size: 9px; }
+.lp-tab svg { width: 18px; height: 18px; }
+.lp-tab .av { width: 19px; height: 19px; }
+
+/* on a wide screen the velvet photo used to end with a hard vertical edge;
+   let it fade into the blurred copy instead of showing a seam */
+@media (min-width: 820px) {
+  .velvet-bg__art {
+    background-size: auto 100%;
+    background-position: 50% 50%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  }
+}
+
+/* very large screens: keep the column, and let the sides fall back to the same
+   flat red the inner pages use instead of a stretched photograph */
+@media (min-width: 1400px) {
+  body:has(.home) .velvet-bg__fill { filter: blur(46px) brightness(0.72); }
+}

@@ -44,17 +44,18 @@ export default function ProfilePage() {
     setSheet('name')
   }
 
-  const pick = id => {
-    const next = saveProfile({ avatar: id })
+  const pick = async id => {
+    const next = await saveProfile({ avatar: id })
     setMe(next)
     setPop(true)
     setTimeout(() => setPop(false), 420)
     setToast('چهره به‌روز شد')
   }
 
-  const saveName = () => {
+  const saveName = async () => {
     if (firstName.trim().length < 2) return
-    const next = saveProfile({ firstName: firstName.trim(), nickname: firstName.trim() })
+    // rename:true — the player intentionally changed the name from the profile
+    const next = await saveProfile({ firstName: firstName.trim(), nickname: firstName.trim() }, { rename: true })
     setMe(next)
     setSheet(null)
     setToast('نام ذخیره شد')

@@ -76,7 +76,7 @@ export function ResultSheet({
           <span className="res-pill">
             امتیاز رتبه: <b>{faNumber(me.elo)}</b>
             {me.eloDelta > 0
-              ? <b style={{ color: 'var(--brand-green)' }}>▲ {faNumber(me.eloDelta)}</b>
+              ? <b style={{ color: '#ffe1a8' }}>▲ {faNumber(me.eloDelta)}</b>
               : me.eloDelta < 0
                 ? <b>▼ {faNumber(Math.abs(me.eloDelta))}</b>
                 : null}

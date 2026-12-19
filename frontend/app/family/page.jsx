@@ -4,8 +4,8 @@ import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { getSocket, useSession } from '@/lib/socket'
 import { NicknameGuard } from '@/components/ui'
-import { DivanBook, SwordsIcon } from '@/components/art'
-import { getIdentity, isSignedIn } from '@/lib/identity'
+import { SwordsIcon } from '@/components/art'
+import { getIdentity, isSignedIn, syncIdentity } from '@/lib/identity'
 import { getRoomInfo } from '@/lib/api'
 import { listSessions, rememberSession, forgetSession } from '@/lib/family-sessions'
 import { normalizeFaCode, faDigits } from '@/lib/fa'
@@ -50,6 +50,8 @@ function FamilyPageInner() {
     if (!isSignedIn(id)) { router.replace('/login?next=/family'); return }
     if (id.nickname) setNickname(id.nickname)
     setSessions(listSessions())
+    // the account sync may deliver the canonical name right after mount
+    syncIdentity().then((id2) => { if (id2?.nickname) setNickname(n => n || id2.nickname) }).catch(() => {})
   }, [router])
 
   // live status for every remembered session (open lobby / started / closed)
@@ -161,28 +163,71 @@ function FamilyPageInner() {
           onExit={() => { setDemoRoom(false); setDemoPlaying(false) }}
         />
       ) : (<>
-      {demo && (
-        <p className="hint center-text">الان به بازی وصل نیستیم؛ می‌توانی یک اتاق تمرینی بسازی که فقط روی همین دستگاه اجرا می‌شود.</p>
-      )}
+      {/* دو انتخاب روشن، اول از همه: ساختن اتاق یا وارد شدن با کد دعوت — هیچ‌کدام خودکار نیست */}
+      <div className="fam-choices">
+        <button
+          className="fam-choice fam-choice--create"
+          onClick={createRoom}
+          disabled={busy || !connected}
+          aria-label="ساخت اتاق خانوادگی"
+        >
+          <img src="/art/card-create.webp?v=1" alt="ساخت اتاق" width={760} height={828} loading="eager" />
+        </button>
+        <button
+          className={`fam-choice fam-choice--join ${joinOpen ? 'is-open' : ''}`}
+          onClick={() => { setJoinOpen(v => !v); setError('') }}
+          aria-label="ورود با کد دعوت"
+        >
+          <img src="/art/card-join.webp?v=1" alt="ورود با کد دعوت" width={760} height={828} loading="eager" />
+        </button>
+      </div>
 
-      {info && info.exists && (
-        <div className="card ornate mt-16 fade-up">
-          <p className="field-label center-text">دعوت‌نامه فعال</p>
-          <p className="center-text" style={{ fontSize: 26, fontWeight: 900, letterSpacing: '0.25em', direction: 'ltr', color: 'var(--gold)' }}>{info.exists ? code : ''}</p>
-          <p className="hint center-text">
-            {info.open ? `${info.participants} نفر تا الان در اتاق هستند؛ هنوز بازی شروع نشده.` : 'بازی این اتاق آغاز شده و امکان ورود نیست.'}
-          </p>
-          <button className="btn btn-gold btn-block mt-12" onClick={() => joinRoom(code)} disabled={busy || !info.open}>
-            پیوستن به اتاق خانواده
+      {/* هر چیز دیگری زیر این دو کارت می‌نشیند، نه بالای آن‌ها */}
+
+      {joinOpen && (
+        <div className="fam-join fade-up">
+          <input
+            className="fam-join-input"
+            placeholder="کد ۶ نویسه‌ای"
+            dir="ltr"
+            maxLength={6}
+            autoFocus
+            value={code}
+            onChange={e => setCode(normalizeFaCode(e.target.value).slice(0, 6))}
+            onKeyDown={e => e.key === 'Enter' && joinRoom()}
+          />
+          <button className="fam-join-go" onClick={() => joinRoom()} disabled={busy || !connected}>
+            {busy ? '…' : 'ورود'}
           </button>
         </div>
       )}
 
-      {/* — نشست‌های من: مدیریت همه نشست‌های خانوادگی این دستگاه — */}
+      {info && info.exists && (
+        <div className="fam-invite fade-up">
+          <span className="fam-invite-code">{code}</span>
+          <span className="fam-invite-note">
+            {info.open ? `${faDigits(info.participants)} نفر · هنوز شروع نشده` : 'بازی آغاز شده'}
+          </span>
+          <button className="fam-invite-go" onClick={() => joinRoom(code)} disabled={busy || !info.open}>
+            پیوستن
+          </button>
+        </div>
+      )}
+
+      {resume.roomCode && (
+        <button className="fam-resume-line" onClick={() => router.push(`/family/${resume.roomCode}`)}>
+          بازگشت به اتاق {normalizeFaCode(resume.roomCode)}
+        </button>
+      )}
+
+      {/* — اتاق‌های قبلی این دستگاه: ورود دوباره یا پاک کردن — */}
       {sessions.length > 0 && (
         <section className="fam-sessions fade-up">
-          <div className="section-title"><SwordsIcon size={24} /> نشست‌های من</div>
-          <p className="hint">همه نشست‌های خانوادگیِ این دستگاه اینجاست؛ هر تعداد نشست می‌توانی بسازی، دوباره واردشون شوی یا پاک‌شان کنی.</p>
+          <div className="fam-sessions-head">
+            <SwordsIcon size={19} />
+            <b>اتاق‌های قبلی</b>
+            <span>{faDigits(sessions.length)}</span>
+          </div>
           <div className="fam-session-list">
             {sessions.map(s => {
               const st = sessionStatus[s.code]
@@ -192,31 +237,28 @@ function FamilyPageInner() {
                 <div className="fam-session" key={s.code}>
                   <div className="fam-session-top">
                     <span className="fam-session-code" dir="ltr">{s.code}</span>
-                    <span className="fam-session-role">{s.role === 'host' ? 'میزبان' : 'مهمان'}</span>
                     <span className={`fam-session-status ${st ? (st.open ? 'ok' : started ? 'play' : 'off') : 'wait'}`}>
                       {st
                         ? (st.open ? `باز · ${faDigits(st.participants)} نفر`
-                          : started ? 'بازی در جریان است'
+                          : started ? 'در جریان'
                           : 'بسته')
                         : '…'}
                     </span>
                   </div>
                   <div className="fam-session-actions">
-                    <button className="btn btn-gold btn-sm" onClick={() => enterSession(s.code)} disabled={busy || gone}>
-                      ورود دوباره
+                    <button className="fam-session-enter" onClick={() => enterSession(s.code)} disabled={busy || gone}>
+                      ورود
                     </button>
                     {confirmDelete === s.code ? (
                       <span className="fam-session-confirm">
-                        <span>پاک شود؟</span>
-                        <button className="btn btn-red btn-sm" onClick={() => deleteSession(s.code)}>حذف</button>
-                        <button className="btn btn-ghost btn-sm" onClick={() => setConfirmDelete(null)}>نه</button>
+                        <button className="fam-session-yes" onClick={() => deleteSession(s.code)}>حذف</button>
+                        <button className="fam-session-no" onClick={() => setConfirmDelete(null)}>نه</button>
                       </span>
                     ) : (
-                      <button className="btn btn-ghost btn-sm fam-session-del" onClick={() => setConfirmDelete(s.code)} aria-label={`حذف نشست ${s.code}`} title="حذف نشست">
+                      <button className="fam-session-del" onClick={() => setConfirmDelete(s.code)} aria-label={`حذف اتاق ${s.code}`} title="حذف">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6" />
                         </svg>
-                        حذف
                       </button>
                     )}
                   </div>
@@ -227,52 +269,12 @@ function FamilyPageInner() {
         </section>
       )}
 
-      {/* دو انتخاب روشن: ساختن اتاق یا وارد شدن با کد دعوت — هیچ‌کدام خودکار نیست */}
-      <div className="fam-choices">
-        <button className="fam-choice fam-choice--create" onClick={createRoom} disabled={busy || !connected}>
-          <span className="fam-choice-ico"><SwordsIcon size={30} /></span>
-          <b>ساخت اتاق</b>
-          <span>یک کد دعوت ۶ نویسه‌ای می‌سازی و خانواده را خبر می‌کنی</span>
-        </button>
-        <button
-          className={`fam-choice fam-choice--join ${joinOpen ? 'is-open' : ''}`}
-          onClick={() => { setJoinOpen(v => !v); setError('') }}
-        >
-          <span className="fam-choice-ico"><DivanBook size={30} /></span>
-          <b>ورود با کد دعوت</b>
-          <span>کدی که برایت فرستاده‌اند را وارد کن</span>
-        </button>
-      </div>
-
-      {joinOpen && (
-        <div className="card ornate mt-16 fade-up fam-join">
-          <div className="section-title"><DivanBook size={26} /> کد دعوت اتاق</div>
-          <input
-            className="input center"
-            placeholder="کد ۶ نویسه‌ای اتاق"
-            dir="ltr"
-            maxLength={6}
-            autoFocus
-            value={code}
-            onChange={e => setCode(normalizeFaCode(e.target.value).slice(0, 6))}
-            onKeyDown={e => e.key === 'Enter' && joinRoom()}
-          />
-          <button className="btn btn-red btn-block mt-12" onClick={() => joinRoom()} disabled={busy || !connected}>
-            {busy ? 'در حال پیوستن…' : 'ورود به این اتاق'}
-          </button>
-        </div>
-      )}
-
-      {resume.roomCode && (
-        <div className="card ornate mt-16 fam-resume">
-          <p className="hint">یک اتاق خانواده از قبل باز است؛ اگر می‌خواهی به همان برگرد.</p>
-          <button className="btn btn-ghost btn-block mt-12" onClick={() => router.push(`/family/${resume.roomCode}`)}>
-            بازگشت به اتاق {normalizeFaCode(resume.roomCode)}
-          </button>
-        </div>
-      )}
-
       {error && <p className="error-text">{error}</p>}
+
+      {demo && (
+        <p className="fam-demo-note">به بازی وصل نیستیم؛ اتاق تمرینی فقط روی همین دستگاه اجرا می‌شود.</p>
+      )}
+
       </>)}
     
       <TabBar active="family" />

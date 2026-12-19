@@ -22,6 +22,9 @@ export default function AdminPage() {
   const [editing, setEditing] = useState(null) // question object being edited
   const [creating, setCreating] = useState(false)
 
+  // admin API returns raw DB rows (snake_case); normalize the fields the UI edits
+  const normQ = (r) => ({ ...r, correctAnswer: r.correct_answer ?? r.correctAnswer, sourceUrl: r.source_url || '' })
+
   useEffect(() => {
     const t = sessionStorage.getItem('admin_token')
     if (t) { setToken(t); tryAuth(t) }
@@ -31,7 +34,7 @@ export default function AdminPage() {
     setAuthError('')
     try {
       const qs = await adminGetQuestions(t)
-      setQuestions(qs.questions); setAuthed(true)
+      setQuestions(qs.questions.map(normQ)); setAuthed(true)
       sessionStorage.setItem('admin_token', t)
       adminGetStats(t).then(setStats).catch(() => {})
     } catch (e) {
@@ -42,7 +45,7 @@ export default function AdminPage() {
 
   const refresh = async () => {
     const qs = await adminGetQuestions(token)
-    setQuestions(qs.questions)
+    setQuestions(qs.questions.map(normQ))
     adminGetStats(token).then(setStats).catch(() => {})
   }
 
@@ -56,6 +59,7 @@ export default function AdminPage() {
       await adminUpdateQuestion(token, q.id, {
         question: q.question, options: q.options, correctAnswer: q.correctAnswer,
         explanation: q.explanation, category: q.category, difficulty: q.difficulty,
+        sourceUrl: (q.sourceUrl || '').trim(),
       })
       setEditing(null); refresh()
     } catch (e) { alert(e.message) }
@@ -121,7 +125,7 @@ export default function AdminPage() {
           <div className="card mt-12" style={{ overflowX: 'auto' }}>
             <table className="admin-table">
               <thead>
-                <tr><th>شناسه</th><th>سؤال</th><th>پاسخ درست</th><th>دسته</th><th>سطح</th><th>وضعیت</th><th>عملیات</th></tr>
+                <tr><th>شناسه</th><th>سؤال</th><th>پاسخ درست</th><th>دسته</th><th>سطح</th><th>منبع</th><th>وضعیت</th><th>عملیات</th></tr>
               </thead>
               <tbody>
                 {questions.map(q => (
@@ -131,6 +135,11 @@ export default function AdminPage() {
                     <td>{q.options[q.correctAnswer]}</td>
                     <td className="small">{q.category}</td>
                     <td className="small">{DIFFICULTY_LABELS[q.difficulty]}</td>
+                    <td className="small">
+                      {q.sourceUrl
+                        ? <a href={q.sourceUrl} target="_blank" rel="noreferrer">منبع</a>
+                        : '—'}
+                    </td>
                     <td>{q.active ? <span className="badge-on">فعال</span> : <span className="badge-off">غیرفعال</span>}</td>
                     <td>
                       <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
@@ -161,11 +170,11 @@ export default function AdminPage() {
           <div className="card mt-12">
             <div className="section-title">برترین بازیکنان</div>
             <table className="admin-table">
-              <thead><tr><th>#</th><th>نام</th><th>Elo</th><th>برد/باخت/مساوی</th><th>نبردها</th><th>امتیاز کل</th></tr></thead>
+              <thead><tr><th>#</th><th>نام</th><th>شماره</th><th>Elo</th><th>برد/باخت/مساوی</th><th>نبردها</th><th>امتیاز کل</th></tr></thead>
               <tbody>
                 {stats.topPlayers.map((p, i) => (
                   <tr key={i}>
-                    <td>{faDigits(i + 1)}</td><td>{p.nickname}</td><td>{faNumber(p.elo)}</td>
+                    <td>{faDigits(i + 1)}</td><td>{p.nickname}</td><td dir="ltr">{p.phone || '—'}</td><td>{faNumber(p.elo)}</td>
                     <td>{faDigits(p.wins)}/{faDigits(p.losses)}/{faDigits(p.draws)}</td>
                     <td>{faDigits(p.matches)}</td><td>{faNumber(p.totalPoints)}</td>
                   </tr>
@@ -227,7 +236,7 @@ function StatCell({ v, k }) {
 }
 
 function blankQuestion() {
-  return { id: '', question: '', options: ['', '', '', ''], correctAnswer: 0, explanation: '', category: CATEGORY_LIST[0], difficulty: 'easy' }
+  return { id: '', question: '', options: ['', '', '', ''], correctAnswer: 0, explanation: '', category: CATEGORY_LIST[0], difficulty: 'easy', sourceUrl: '' }
 }
 
 function QuestionModal({ q, onClose, onSave, title }) {
@@ -242,7 +251,7 @@ function QuestionModal({ q, onClose, onSave, title }) {
         </div>
         {!q.id && (
           <div className="field mt-8">
-            <label className="field-label">شناسه (مثلاً q031)</label>
+            <label className="field-label">شناسه (مثلاً q041)</label>
             <input className="input" dir="ltr" value={draft.id} onChange={e => set({ id: e.target.value })} />
           </div>
         )}
@@ -263,6 +272,8 @@ function QuestionModal({ q, onClose, onSave, title }) {
         ))}
         <label className="field-label mt-8">توضیح</label>
         <textarea className="input" rows={2} value={draft.explanation} onChange={e => set({ explanation: e.target.value })} />
+        <label className="field-label mt-8">منبع بازبینی پاسخ (لینک گنجور یا ویکی‌پدیا)</label>
+        <input className="input" dir="ltr" placeholder="https://ganjoor.net/ferdousi/shahname/..." value={draft.sourceUrl || ''} onChange={e => set({ sourceUrl: e.target.value })} />
         <div className="row mt-12">
           <div style={{ flex: 1 }}>
             <label className="field-label">دسته</label>

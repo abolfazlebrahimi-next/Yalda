@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { normalizePhone, isValidPhone, startOtp, verifyOtp, normalizeCode, otpRetryIn, SMS_READY } from '@/lib/auth'
-import { getIdentity, saveProfile, isSignedIn, fullName } from '@/lib/identity'
+import { getIdentity, saveProfile, isSignedIn, fullName, adoptExistingAccount } from '@/lib/identity'
 import { PRESET_AVATARS, resolveAvatar } from '@/lib/avatars'
 import { Avatar } from '@/components/light'
 import { faDigits } from '@/lib/fa'
@@ -108,10 +108,17 @@ export default function LoginPage() {
     setStep(1)
   }
 
-  const confirmCode = () => {
+  const confirmCode = async () => {
     setError('')
     const res = verifyOtp(phone, code)
     if (!res.ok) { setError(res.error); return }
+    setBusy(true)
+    // same phone = same account: when this number already has a name on the
+    // server, adopt it and skip the name step entirely
+    let adopted = null
+    try { adopted = await adoptExistingAccount(normalizePhone(phone)) } catch { adopted = null }
+    setBusy(false)
+    if (adopted) { setMe(adopted); router.push(next); return }
     setStep(2)
   }
 
@@ -259,7 +266,7 @@ export default function LoginPage() {
               disabled={retryIn > 0}
               onClick={() => {
                 const res = startOtp(phone)
-                if (res.ok) { setDemoCode(res.code); setRetryIn(20); setDigits(['', '', '', '']); setError('') }
+                if (res.ok) { setRetryIn(20); setDigits(['', '', '', '']); setError('') }
               }}
             >
               {retryIn > 0 ? `ارسال دوباره در ${faDigits(retryIn)}` : 'ارسال دوباره'}

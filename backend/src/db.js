@@ -54,7 +54,7 @@ const CONN_OPTS = {
 let pool = null
 
 // ---------- question cache (synchronous reads) ----------
-/** @type {Map<string, {id:string,question:string,options:string[],correctAnswer:number,explanation:string,category:string,difficulty:string,active:number}>} */
+/** @type {Map<string, {id:string,question:string,options:string[],correctAnswer:number,explanation:string,category:string,difficulty:string,sourceUrl:string|null,active:number}>} */
 let questionCache = new Map()
 let activeQuestionIds = []
 
@@ -69,6 +69,7 @@ function rowToQuestion(r) {
     explanation: r.explanation || '',
     category: r.category,
     difficulty: r.difficulty,
+    sourceUrl: r.source_url || null,
     active: r.active,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -77,7 +78,7 @@ function rowToQuestion(r) {
 
 async function reloadQuestions() {
   const [rows] = await pool.query(
-    'SELECT id, question, options, correct_answer, explanation, category, difficulty, active, created_at, updated_at FROM questions'
+    'SELECT id, question, options, correct_answer, explanation, category, difficulty, source_url, active, created_at, updated_at FROM questions'
   )
   const next = new Map()
   const active = []
@@ -171,6 +172,24 @@ async function migrateColumns() {
     await run("ALTER TABLE players ADD COLUMN avatar VARCHAR(32) NOT NULL DEFAULT '' AFTER nickname")
     console.log('[db] migrated: players.avatar column added')
   }
+  // questions.source_url — the verified source page (Ganjoor/Wikipedia) for each
+  // question, shown to the content manager in /admin so a wrong answer can be
+  // checked against the Shahnameh text directly
+  if (!(await hasColumn('questions', 'source_url'))) {
+    await run('ALTER TABLE questions ADD COLUMN source_url VARCHAR(512) NULL AFTER difficulty')
+    console.log('[db] migrated: questions.source_url column added')
+  }
+  // players.phone — the account key: the same phone on any device is ONE player
+  // with ONE nickname in the leaderboard (see resolveAccount)
+  if (!(await hasColumn('players', 'phone'))) {
+    await run('ALTER TABLE players ADD COLUMN phone VARCHAR(16) NULL AFTER nickname')
+    try {
+      await run('ALTER TABLE players ADD KEY idx_players_phone (phone)')
+    } catch (err) {
+      if (err.code !== 'ER_DUP_KEYNAME') throw err
+    }
+    console.log('[db] migrated: players.phone column added')
+  }
 }
 
 async function seedQuestions() {
@@ -182,9 +201,9 @@ async function seedQuestions() {
   await withTransaction(async (tx) => {
     for (const q of list) {
       await tx.run(
-        `INSERT IGNORE INTO questions (id, question, options, correct_answer, explanation, category, difficulty, active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
-        [q.id, q.question, JSON.stringify(q.options), q.correctAnswer, q.explanation || '', q.category || 'عمومی', q.difficulty || 'easy']
+        `INSERT IGNORE INTO questions (id, question, options, correct_answer, explanation, category, difficulty, source_url, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [q.id, q.question, JSON.stringify(q.options), q.correctAnswer, q.explanation || '', q.category || 'عمومی', q.difficulty || 'easy', typeof q.sourceUrl === 'string' ? q.sourceUrl.slice(0, 512) : null]
       )
     }
   })
@@ -241,6 +260,84 @@ async function upsertPlayer(id, nickname, avatar) {
   )
 }
 
+// names the server hands out itself — they never count as a real nickname
+const PLACEHOLDER_NAMES = ['قهرمان بی‌نام', 'قهرمان بی نام', 'مهمان', 'مهمانِ میدان']
+const isPlaceholderName = s => PLACEHOLDER_NAMES.includes(String(s || '').trim())
+
+/**
+ * Account resolution for POST /api/session.
+ *
+ * The phone is the real account: the same phone on any device must end up as
+ * ONE player row with ONE nickname, so a returning player is never asked for a
+ * name again and the leaderboard never shows the same person twice.
+ *
+ *  - phone already bound to another row → that row is the account: fold this
+ *    device's guest stats into it, delete the guest row and hand the canonical
+ *    player back so the client re-keys its local identity (adopted: true).
+ *  - otherwise → upsert this row and bind the phone when given.
+ *
+ * `rename` marks an intentional name change (profile screen); without it the
+ * nickname already stored for the account always wins, so a stale client can
+ * not silently rename the account.
+ * `busy(playerId)` reports a live match/room: in that case the stats merge is
+ * deferred to the next sync so the running match can still write its result.
+ */
+async function resolveAccount({ playerId, nickname = '', avatar, phone = '', rename = false, busy = null }) {
+  const nick = String(nickname || '').trim().replace(/\s+/g, ' ').slice(0, 24)
+  const hasAvatar = typeof avatar === 'string' && avatar.length > 0
+  const ph = String(phone || '').trim()
+
+  const mine = (await query('SELECT * FROM players WHERE id = ?', [playerId]))[0] || null
+  const byPhone = ph
+    ? (await query('SELECT * FROM players WHERE phone = ? AND id <> ? ORDER BY last_seen DESC LIMIT 1', [ph, playerId]))[0] || null
+    : null
+
+  // ---- the phone already belongs to another row → that row is the account ----
+  if (byPhone) {
+    const merged = Boolean(mine && !(typeof busy === 'function' && busy(playerId)))
+    if (merged) {
+      // fold this device's guest stats into the account (Elo keeps the better rating)
+      await run(
+        `UPDATE players SET
+           wins = wins + ?, losses = losses + ?, draws = draws + ?,
+           matches = matches + ?, total_points = total_points + ?,
+           correct_answers = correct_answers + ?, total_answers = total_answers + ?,
+           elo = GREATEST(elo, ?)
+         WHERE id = ?`,
+        [mine.wins, mine.losses, mine.draws, mine.matches, mine.total_points, mine.correct_answers, mine.total_answers, mine.elo, byPhone.id]
+      )
+      await run('DELETE FROM players WHERE id = ?', [playerId])
+    }
+    const incomingNamed = nick && !isPlaceholderName(nick)
+    const storedNamed = !isPlaceholderName(byPhone.nickname)
+    const finalNick = (rename && incomingNamed) || (!storedNamed && incomingNamed)
+      ? nick
+      : byPhone.nickname
+    await run(
+      'UPDATE players SET nickname = ?, avatar = ?, last_seen = CURRENT_TIMESTAMP WHERE id = ?',
+      [finalNick, hasAvatar ? avatar : byPhone.avatar, byPhone.id]
+    )
+    return { player: await playerStats(byPhone.id), adopted: true, deferred: !merged }
+  }
+
+  // ---- no conflicting account: upsert this row and bind the phone ----
+  const storedNamed = Boolean(mine && !isPlaceholderName(mine.nickname))
+  const incomingNamed = nick && !isPlaceholderName(nick)
+  const finalNick = (rename && incomingNamed) || (!storedNamed && incomingNamed)
+    ? nick
+    : (mine ? mine.nickname : (nick || 'قهرمان بی‌نام'))
+  await run(
+    `INSERT INTO players (id, nickname, phone, avatar) VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       nickname = VALUES(nickname),
+       phone = ${ph ? 'VALUES(phone)' : 'phone'},
+       avatar = ${hasAvatar ? 'VALUES(avatar)' : 'avatar'},
+       last_seen = CURRENT_TIMESTAMP`,
+    [playerId, finalNick, ph || null, hasAvatar ? avatar : '']
+  )
+  return { player: await playerStats(playerId), adopted: false, deferred: false }
+}
+
 async function playerStats(id) {
   const rows = await query(
     `SELECT id, nickname, avatar, elo, wins, losses, draws, matches,
@@ -267,5 +364,6 @@ module.exports = {
   activeQuestionsCount,
   // players
   upsertPlayer,
+  resolveAccount,
   playerStats,
 }

@@ -61,16 +61,27 @@ const demoQuestionBank = () => ({
 
 /* ------------------------------------------------------------------ public API */
 
-export function saveNickname(playerId, nickname, avatar) {
-  // avatar is optional: when given, the server stores it so the leaderboard
-  // shows the chosen character instead of the hashed default
-  const body = { playerId, nickname }
-  if (avatar) body.avatar = avatar
+/**
+ * identity/account sync — POST /api/session.
+ * The server owns the account: the same phone on any device resolves to ONE
+ * player with ONE nickname; the response may re-key this device to the
+ * canonical playerId (see identity.js adoptServerPlayer).
+ */
+export function saveSession(payload) {
   return fetch(apiUrl('/api/session'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   }).then(r => r.json()).catch(() => ({}))
+}
+
+/** login flow: does this phone already have an account (name + face)? */
+export async function getAccountByPhone(phone) {
+  try {
+    return await request(`/api/account?phone=${encodeURIComponent(phone)}`)
+  } catch {
+    return { ok: false, offline: true, exists: false, player: null }
+  }
 }
 
 export async function getLeaderboard(page = 1, size = 20) {

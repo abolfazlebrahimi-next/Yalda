@@ -1,18 +1,24 @@
 'use client'
-// app/page.jsx — full-screen onboarding: bento collage → headline → CTAs → nav
+// app/page.jsx — home, fitted to one screen: two equal mode cards + one wide card.
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { getIdentity, isSignedIn, fullName } from '@/lib/identity'
 import { resolveAvatar } from '@/lib/avatars'
-import { TILE_FRIENDS_URI, TILE_SOCIAL_URI } from '@/lib/tile-images'
-import { TabBar, Avatar } from '@/components/light'
-import SocialSheet from '@/components/social-sheet'
+import { TabBar, Avatar, UsersIcon } from '@/components/light'
+
+/** little lightning bolt for the quick-duel badge */
+function BoltIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M13.5 2 4.8 13.2h5.4L9.9 22l8.9-11.4h-5.6z" />
+    </svg>
+  )
+}
 
 export default function LandingPage() {
   const router = useRouter()
   const [me, setMe] = useState(null)
-  const [social, setSocial] = useState(false)
 
   useEffect(() => { setMe(getIdentity()) }, [])
 
@@ -23,75 +29,61 @@ export default function LandingPage() {
   const go = path => router.push(signedIn ? path : `/login?next=${path}`)
 
   return (
-    <main className="home">
-      {/* ---------------- full-bleed collage hero ---------------- */}
-      <section className="collage collage--bleed" aria-label="حالت‌های بازی">
-        <div className="tile tile--hero">
-          <img className="art art--boy" src="/art/hero-boy.webp" alt="" width="501" height="719" />
-          <span className="fun-pill"><i>★</i> بازی‌های جذاب</span>
-          <Link href="/leaderboard" className="collage-dot" aria-label="تالار قهرمانان">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
-              <path d="M8 5.5H5.5A2.5 2.5 0 0 0 8 9M16 5.5h2.5A2.5 2.5 0 0 1 16 9" />
-              <path d="M12 13v3.5M8.5 20h7M10 20l.5-3.5h3l.5 3.5" />
-            </svg>
-          </Link>
-        </div>
-
-        <div className="stack">
-          <a
-            className="tile tile--friends tile--link"
-            href="https://luko.ir"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="چالش با دوستان"
-          >
-            <img className="art art--friends" src={TILE_FRIENDS_URI} alt="" width="240" height="400" />
-            <span className="tile-strip">چالش با دوستان</span>
-          </a>
-          <button
-            type="button"
-            className="tile tile--trophy tile--btn"
-            onClick={() => setSocial(true)}
-            aria-label="ما را در شبکه‌های اجتماعی دنبال کنید"
-          >
-            <img className="art art--trophy" src={TILE_SOCIAL_URI} alt="" width="240" height="400" />
-            <span className="tile-strip">ما را در شبکه‌ها دنبال کنید</span>
-          </button>
-        </div>
-
-        {/* floating brand + account row */}
-        <div className="home-top">
+    <main className="home home--modes">
+      <section className="modes" aria-label="حالت‌های بازی">
+        <div className="modes-top">
           <Link href={signedIn ? '/profile' : '/login'} className="home-user">
-            <Avatar avatar={avatar} size={34} />
+            <Avatar avatar={avatar} size={32} />
             <span>
               <b>{signedIn ? (label || 'پهلوان') : 'ورود / ثبت‌نام'}</b>
               {!signedIn && <i>با شمارهٔ موبایل</i>}
             </span>
           </Link>
+
+          <div className="modes-brand">
+            <img className="modes-logo" src="/art/logo.webp" alt="هفت‌خوان یلدا" width={160} height={160} loading="eager" />
+            <span className="modes-year">شب یلدا ۱۴۰۵</span>
+          </div>
         </div>
+
+        <h1 className="modes-title">هفت‌خوان یلدا</h1>
+
+        <div className="modes-board">
+        <div className="modes-grid">
+          <button
+            type="button"
+            className="mode-card mode-card--duel"
+            onClick={() => go('/duel')}
+            aria-label="نبرد تن‌به‌تن — ورود به نبرد"
+          >
+            <img src="/art/card-duel.webp?v=4" alt="نبرد تن‌به‌تن — رقابت سریع" width={760} height={838} loading="eager" />
+          </button>
+
+          <button
+            type="button"
+            className="mode-card mode-card--family"
+            onClick={() => go('/family')}
+            aria-label="رقابت خانوادگی — ساخت اتاق"
+          >
+            <img src="/art/card-family.webp?v=4" alt="رقابت خانوادگی — با خانواده" width={760} height={838} loading="eager" />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="mode-wide"
+          onClick={() => router.push('/leaderboard')}
+          aria-label="تالار قهرمانان — دیدن جدول رتبه‌ها"
+        >
+          <img className="mode-wide-art" src="/art/podium.webp" alt="" width={1000} height={570} loading="lazy" />
+          <span className="mode-wide-body">
+            <b>تالار قهرمانان</b>
+            <span className="mode-wide-sub">جدول برترین‌های هفت‌خوان یلدا</span>
+          </span>
+        </button>
+        </div>
+
       </section>
-
-      {/* ---------------- copy + actions ---------------- */}
-      <div className="home-body">
-        <h1 className="intro-title">با بازی، دانش و مهارت بساز</h1>
-        <p className="intro-lede">
-          هفت پرسش (هفت‌خوان) در هر نبرد؛ با بازیکنان آنلاین بجنگ یا یک اتاق خانوادگی بساز و
-          رتبه‌ات را در تالار قهرمانان بالا ببر.
-        </p>
-
-        <div className="intro-actions">
-          <button className="lp-btn lp-btn--red lp-btn--full intro-cta" onClick={() => go('/duel')}>
-            شروع بازی
-          </button>
-          <button className="lp-btn lp-btn--outline lp-btn--full intro-cta" onClick={() => go('/family')}>
-            ساخت اتاق خانوادگی
-          </button>
-        </div>
-
-      </div>
-
-      <SocialSheet open={social} onClose={() => setSocial(false)} />
 
       <TabBar active="home" />
     </main>

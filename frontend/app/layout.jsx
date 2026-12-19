@@ -2,10 +2,12 @@ import './globals.css'
 import './design.css'
 import './theme-light.css'
 import './yalda-fixes.css'
+import './talar-royal.css'
+import './home-wide.css'
 import { Snowfall } from '@/components/art'
 
 export const metadata = {
-  title: 'هفت‌خوان یلدا | نبرد قهرمانان — شب یلدا',
+  title: ' هفت خوان یلدا | یلدای لوکو',
   description: 'هفت‌خوان یلدا؛ بازی چندنفره آنلاین شاهنامه برای شب یلدا؛ نبرد تن‌به‌تن و رقابت خانوادگی با پرسش‌های حماسی شاهنامه | بازی. یادگیری. رشد',
   applicationName: 'هفت‌خوان یلدا',
   // the tab icon is the real brand mark: app/icon.png + app/apple-icon.png
@@ -26,6 +28,13 @@ export default function RootLayout({ children }) {
           attributes like cz-shortcut-listen on <body> before React hydrates,
           which otherwise logs a hydration mismatch on every load */}
       <body suppressHydrationWarning>
+        {/* one fixed layer for every page: the velvet never moves while the
+            content scrolls (a fixed div, not background-attachment: fixed,
+            which iOS Safari ignores) */}
+        <div className="velvet-bg" aria-hidden="true">
+          <span className="velvet-bg__fill" />
+          <span className="velvet-bg__art" />
+        </div>
         <Snowfall />
         {children}
       </body>

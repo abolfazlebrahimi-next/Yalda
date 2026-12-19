@@ -1,0 +1,342 @@
+/* ==========================================================================
+   app/talar-royal.css — «تالار قهرمانان» in royal dress.
+   Palette follows the Yalda reference art: near-black maroon hall, red velvet
+   podium with a gold counter-edge, gold ink everywhere, ruby gems.
+   Imported last (after yalda-fixes.css) so every rule here wins the cascade;
+   page-scoped with body:has(.lb-page) to never leak into other screens.
+   ========================================================================== */
+
+/* ------------------------------------------------ the night backdrop */
+body:has(.lb-page) .velvet-bg {
+  background-color: #170307;
+  background-image:
+    radial-gradient(110% 55% at 50% 0%, rgba(231, 184, 91, 0.13) 0%, rgba(231, 184, 91, 0) 58%),
+    radial-gradient(85% 45% at 50% 100%, rgba(163, 18, 31, 0.30) 0%, rgba(163, 18, 31, 0) 72%),
+    linear-gradient(180deg, #30080f 0%, #1d050b 55%, #120207 100%);
+}
+
+body:has(.lb-page) .velvet-bg::after {
+  background: radial-gradient(72% 34% at 50% 0%, rgba(231, 184, 91, 0.10) 0%, rgba(231, 184, 91, 0) 62%);
+}
+
+/* the page shell stays see-through so the night shows */
+body:has(.lb-page) .lb-page {
+  background: transparent;
+  /* cream ink everywhere on the hall */
+  --ink-900: #fbf0dd;
+  --ink-700: #f3e3c9;
+  --ink-500: #d9c5aa;
+  --ink-300: #bda98f;
+  --line: rgba(231, 184, 91, 0.26);
+}
+
+/* ------------------------------------------------ the royal hall panel */
+body:has(.lb-page) .lb-card {
+  background:
+    radial-gradient(130% 46% at 50% 0%, rgba(231, 184, 91, 0.13) 0%, rgba(231, 184, 91, 0) 56%),
+    linear-gradient(180deg, #2e070e 0%, #200409 58%, #170307 100%);
+  border: 1px solid rgba(231, 184, 91, 0.55);
+  border-radius: 30px;
+  box-shadow:
+    inset 0 0 0 1px rgba(231, 184, 91, 0.14),
+    inset 0 1px 0 rgba(255, 244, 214, 0.10),
+    0 26px 60px rgba(8, 1, 3, 0.62);
+}
+
+/* ------------------------------------------------ header */
+body:has(.lb-page) .lb-head-title h1 {
+  font-family: 'Nastaliq', var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.8;
+  letter-spacing: 0;
+  margin: 2px 0 0;
+  background: linear-gradient(180deg, #fff4d6 0%, #f2c46c 46%, #c9962f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #f2c46c;
+  filter: drop-shadow(0 3px 9px rgba(24, 5, 9, 0.65));
+}
+
+.royal-divider {
+  display: block;
+  width: 148px;
+  height: 12px;
+  margin: 1px auto 3px;
+  opacity: 0.95;
+}
+
+/* the month wears a small gold pill with a ruby diamond */
+body:has(.lb-page) .royal-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  margin-inline: auto;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #e9cf9d;
+  background: rgba(231, 184, 91, 0.08);
+  border: 1px solid rgba(231, 184, 91, 0.4);
+  border-radius: 999px;
+  padding: 2.5px 11px;
+}
+body:has(.lb-page) .royal-chip i {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: #d2202f;
+  box-shadow: 0 0 4px rgba(210, 32, 47, 0.8);
+}
+
+/* «رتبهٔ تو» becomes a gold medallion */
+body:has(.lb-page) .lb-head-title em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  margin-top: 5px;
+  color: #f5d9a0;
+  background: rgba(231, 184, 91, 0.14);
+  border: 1px solid rgba(231, 184, 91, 0.38);
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+
+/* round header buttons: dark glass with a gold rim */
+body:has(.lb-page) :is(.lb-round, .lb-sheet, .lb-menu) {
+  --ink-900: #fbf0dd;
+  --ink-700: #f3e3c9;
+  --ink-500: #d9c5aa;
+  --ink-300: #bda98f;
+  --line: rgba(231, 184, 91, 0.26);
+}
+body:has(.lb-page) .lb-round {
+  background: rgba(255, 246, 232, 0.06);
+  border: 1px solid rgba(231, 184, 91, 0.5);
+  color: #ffe9c4;
+  box-shadow: 0 6px 16px rgba(8, 1, 3, 0.45);
+}
+body:has(.lb-page) .lb-round.is-on {
+  background: rgba(231, 184, 91, 0.92);
+  border-color: rgba(231, 184, 91, 0.9);
+  color: #2b0911;
+}
+
+/* the sort menu: a royal dark card */
+body:has(.lb-page) .lb-menu {
+  background: linear-gradient(180deg, #2b070d 0%, #1c0408 100%);
+  border: 1px solid rgba(231, 184, 91, 0.5);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(8, 1, 3, 0.65), inset 0 1px 0 rgba(255, 244, 214, 0.08);
+}
+body:has(.lb-page) .lb-menu button { color: #f3e3c9; }
+body:has(.lb-page) .lb-menu button.is-on {
+  background: rgba(231, 184, 91, 0.16);
+  color: #f5d9a0;
+}
+
+/* demo banner in royal gold */
+body:has(.lb-page) .demo-banner {
+  background: rgba(231, 184, 91, 0.08);
+  border: 1px dashed rgba(231, 184, 91, 0.5);
+}
+body:has(.lb-page) .demo-banner b { color: #f5d9a0; }
+body:has(.lb-page) .demo-banner span { color: #d9c5aa; }
+
+/* ------------------------------------------------ the podium stage */
+/* a warm gold spotlight behind the champions */
+body:has(.lb-page) .lb-stage::before {
+  content: '';
+  position: absolute;
+  inset: -6px -12px 0;
+  background: radial-gradient(58% 62% at 50% 82%, rgba(231, 184, 91, 0.13) 0%, rgba(231, 184, 91, 0) 68%);
+  pointer-events: none;
+}
+
+/* the crown of the #1 champion */
+body:has(.lb-page) .royal-crown {
+  width: 50px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 5px 12px rgba(231, 184, 91, 0.4));
+  animation: crown-float 3.6s ease-in-out infinite;
+}
+
+@keyframes crown-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+/* soft glow behind the first face */
+body:has(.lb-page) .lbp--1 .lbp-face {
+  position: relative;
+}
+body:has(.lb-page) .lbp--1 .lbp-face::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 150px;
+  height: 120px;
+  z-index: -1;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(231, 184, 91, 0.26) 0%, rgba(231, 184, 91, 0) 70%);
+}
+
+/* gold rings around the champions' faces */
+body:has(.lb-page) .lbp-av {
+  box-shadow:
+    0 0 0 2.5px #200409,
+    0 0 0 4.5px rgba(231, 184, 91, 0.85),
+    0 10px 22px rgba(8, 1, 3, 0.6);
+}
+body:has(.lb-page) .lbp-face b {
+  color: #fbf0dd;
+  text-shadow: 0 1px 6px rgba(8, 1, 3, 0.6);
+}
+body:has(.lb-page) .lbp-face i { color: #e9cf9d; }
+body:has(.lb-page) .lbp-badge.up {
+  background: rgba(231, 184, 91, 0.16);
+  color: #f2c46c;
+}
+body:has(.lb-page) .lbp-badge.down {
+  background: rgba(196, 48, 63, 0.2);
+  color: #ff9aa5;
+}
+
+/* red velvet steps with a polished gold counter-edge (the reference art) */
+body:has(.lb-page) .lbp--1 .lbp-block,
+body:has(.lb-page) .lbp--2 .lbp-block,
+body:has(.lb-page) .lbp--3 .lbp-block {
+  background:
+    linear-gradient(180deg, rgba(255, 224, 160, 0.20) 0%, rgba(255, 224, 160, 0) 16%),
+    linear-gradient(180deg, #b01626 0%, #8c1020 42%, #5c0a14 100%);
+  box-shadow:
+    inset 0 3px 0 rgba(242, 196, 108, 0.9),
+    inset 0 0 0 1.5px rgba(231, 184, 91, 0.42),
+    0 16px 30px rgba(8, 1, 3, 0.55);
+}
+body:has(.lb-page) .lbp--2 .lbp-block,
+body:has(.lb-page) .lbp--3 .lbp-block {
+  background:
+    linear-gradient(180deg, rgba(255, 224, 160, 0.14) 0%, rgba(255, 224, 160, 0) 16%),
+    linear-gradient(180deg, #9a1220 0%, #760d1a 45%, #4d0a12 100%);
+  box-shadow:
+    inset 0 2.5px 0 rgba(242, 196, 108, 0.75),
+    inset 0 0 0 1.5px rgba(231, 184, 91, 0.34),
+    0 12px 24px rgba(8, 1, 3, 0.5);
+}
+body:has(.lb-page) .lbp--1 .lbp-block { height: 112px; }
+body:has(.lb-page) .lbp--2 .lbp-block { height: 80px; }
+body:has(.lb-page) .lbp--3 .lbp-block { height: 60px; }
+
+/* the sheen of the velvet */
+body:has(.lb-page) .lbp-block::before {
+  background: linear-gradient(180deg, rgba(255, 235, 200, 0.14), rgba(255, 235, 200, 0) 68%);
+}
+
+/* the rank number: gold leaf inside a laurel wreath */
+body:has(.lb-page) .lbp-num {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+body:has(.lb-page) .lbp-num span {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1px;
+  background: linear-gradient(180deg, #fff4d6 0%, #f2c46c 48%, #c9962f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #f2c46c;
+  filter: drop-shadow(0 2px 6px rgba(24, 5, 9, 0.65));
+}
+body:has(.lb-page) .lbp--1 .lbp-num span { font-size: 38px; }
+
+body:has(.lb-page) .laurel {
+  width: 14px;
+  height: 34px;
+  flex: 0 0 auto;
+  opacity: 0.95;
+}
+body:has(.lb-page) .laurel--right { transform: scaleX(-1); }
+body:has(.lb-page) .lbp--1 .laurel { width: 17px; height: 42px; }
+
+/* ------------------------------------------------ the ranking sheet */
+body:has(.lb-page) .lb-sheet {
+  background: linear-gradient(180deg, rgba(40, 6, 11, 0.97) 0%, rgba(22, 3, 7, 0.99) 100%);
+  border-radius: 26px 26px 0 0;
+  box-shadow:
+    inset 0 1.5px 0 rgba(231, 184, 91, 0.5),
+    inset 0 0 34px rgba(8, 1, 3, 0.5);
+}
+
+body:has(.lb-page) .lb-grip {
+  width: 44px;
+  background: rgba(231, 184, 91, 0.55);
+}
+
+/* rows: thin glass cards with a gold hairline */
+body:has(.lb-page) .lb-rows { gap: 7px; }
+body:has(.lb-page) .lbr {
+  background: rgba(255, 246, 232, 0.04);
+  border: 1px solid rgba(231, 184, 91, 0.16);
+  border-radius: 15px;
+  padding: 8px 10px;
+}
+body:has(.lb-page) .lbr.is-me {
+  background: rgba(231, 184, 91, 0.13);
+  border-color: rgba(231, 184, 91, 0.6);
+  box-shadow: 0 0 18px rgba(231, 184, 91, 0.14);
+}
+
+body:has(.lb-page) .lbr-rank { color: #e9cf9d; font-size: 10.5px; }
+
+body:has(.lb-page) .lbr-av {
+  box-shadow:
+    0 0 0 2px #200409,
+    0 0 0 3.5px rgba(231, 184, 91, 0.5),
+    0 6px 14px rgba(8, 1, 3, 0.5);
+}
+
+body:has(.lb-page) .lbr-who b { color: #fbf0dd; }
+body:has(.lb-page) .lbr-who i { color: #bda98f; }
+
+body:has(.lb-page) .lbr-chip.up {
+  background: rgba(231, 184, 91, 0.16);
+  color: #f2c46c;
+}
+body:has(.lb-page) .lbr-chip.down {
+  background: rgba(196, 48, 63, 0.2);
+  color: #ff9aa5;
+}
+body:has(.lb-page) .lbr-chip:not(.up):not(.down) {
+  background: rgba(255, 246, 232, 0.06);
+  color: #bda98f;
+}
+
+/* pager: gold outline buttons */
+body:has(.lb-page) .lb-pager span { color: #bda98f; }
+body:has(.lb-page) .lb-pager .lp-btn--outline {
+  background: rgba(231, 184, 91, 0.08);
+  border: 1.5px solid rgba(231, 184, 91, 0.55);
+  color: #ffe9c4;
+  min-height: 34px;
+}
+body:has(.lb-page) .lb-pager .lp-btn--outline:disabled {
+  opacity: 0.35;
+  border-color: rgba(231, 184, 91, 0.3);
+}
+
+/* empty state */
+body:has(.lb-page) .lb-empty p { color: #d9c5aa; }
+body:has(.lb-page) .lb-empty .lp-btn--red {
+  background: linear-gradient(180deg, #c4303f 0%, #96202d 100%);
+  box-shadow: 0 10px 22px rgba(163, 18, 31, 0.4);
+}

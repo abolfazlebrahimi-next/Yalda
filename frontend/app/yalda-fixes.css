@@ -1,0 +1,118 @@
+/* app/yalda-fixes.css — Yalda round fixes, kept in one place and imported last
+   so the overrides below win the cascade:
+   1) full standing characters on the home collage tiles (no top crop)
+   2) tile label strip moves to the top (characters stand on the floor)
+   3) «بستن» close button on the duel result sheet
+   4) family multi-session manager (نشست‌های من) */
+
+/* ---- 1) home collage tiles: whole character, bottom-anchored ---- */
+.art--friends,
+.art--trophy {
+  height: 92%;
+  width: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* ---- 2) label strip on top of the tile ---- */
+.tile-strip {
+  top: 7px;
+  bottom: auto;
+}
+
+.tile--trophy .tile-strip {
+  background: rgba(90, 58, 8, 0.40);
+}
+
+/* ---- 3) «بستن» — close the final result menu ---- */
+.res-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+/* ---- 4) family: my sessions (multi-session manager) ---- */
+.fam-sessions {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(69, 16, 29, 0.09);
+  box-shadow: 0 10px 24px rgba(26, 27, 24, 0.06);
+}
+
+.fam-sessions .hint { margin: 4px 2px 10px; font-size: 10.5px; }
+
+.fam-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.fam-session {
+  border-radius: 16px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid rgba(69, 16, 29, 0.12);
+}
+
+.fam-session-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fam-session-code {
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  color: var(--brand-red, #c4303f);
+}
+
+.fam-session-role {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(30, 122, 79, 0.12);
+  color: #14603c;
+}
+
+.fam-session-status {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-inline-start: auto;
+  background: rgba(26, 27, 24, 0.07);
+  color: #4b463c;
+}
+.fam-session-status.ok { background: rgba(30, 122, 79, 0.14); color: #14603c; }
+.fam-session-status.play { background: rgba(233, 169, 60, 0.16); color: #8a5b14; }
+.fam-session-status.off { background: rgba(26, 27, 24, 0.08); color: #6d675c; }
+.fam-session-status.wait { opacity: 0.6; }
+
+.fam-session-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.fam-session-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #96202d;
+}
+
+.fam-session-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #45101d;
+}

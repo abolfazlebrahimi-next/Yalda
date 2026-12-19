@@ -155,6 +155,24 @@ async function applySchema() {
   }
 }
 
+/** idempotent column migrations for databases created before this change */
+async function migrateColumns() {
+  const hasColumn = async (table, column) => {
+    const rows = await query(
+      `SELECT COUNT(*) AS c FROM information_schema.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+      [CFG.database, table, column]
+    )
+    return rows[0] ? rows[0].c > 0 : false
+  }
+  // players.avatar — the face the player picked on the profile screen, so the
+  // leaderboard shows the chosen character instead of the hashed default
+  if (!(await hasColumn('players', 'avatar'))) {
+    await run("ALTER TABLE players ADD COLUMN avatar VARCHAR(32) NOT NULL DEFAULT '' AFTER nickname")
+    console.log('[db] migrated: players.avatar column added')
+  }
+}
+
 async function seedQuestions() {
   const [[row]] = await pool.query('SELECT COUNT(*) AS c FROM questions')
   if (row.c > 0) return 0
@@ -182,6 +200,7 @@ async function init() {
   await ensureDatabase()
   pool = mysql.createPool({ ...CONN_OPTS, database: CFG.database, waitForConnections: true, queueLimit: 0 })
   await applySchema()
+  await migrateColumns()
   const seeded = await seedQuestions()
   const cache = await reloadQuestions()
   console.log(`[db] MySQL ready — ${CFG.user}@${CFG.host}:${CFG.port}/${CFG.database} (${cache.active}/${cache.total} active questions${seeded ? `, ${seeded} seeded` : ''})`)
@@ -210,17 +229,21 @@ function correctIndexOf(id) {
 function activeQuestionsCount() { return activeQuestionIds.length }
 
 // ---------- players ----------
-async function upsertPlayer(id, nickname) {
+async function upsertPlayer(id, nickname, avatar) {
+  const hasAvatar = typeof avatar === 'string' && avatar.length > 0
   await run(
-    `INSERT INTO players (id, nickname) VALUES (?, ?)
-     ON DUPLICATE KEY UPDATE nickname = VALUES(nickname), last_seen = CURRENT_TIMESTAMP`,
-    [id, nickname]
+    `INSERT INTO players (id, nickname, avatar) VALUES (?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       nickname = VALUES(nickname),
+       avatar = ${hasAvatar ? 'VALUES(avatar)' : 'avatar'},
+       last_seen = CURRENT_TIMESTAMP`,
+    [id, nickname, hasAvatar ? avatar : '']
   )
 }
 
 async function playerStats(id) {
   const rows = await query(
-    `SELECT id, nickname, elo, wins, losses, draws, matches,
+    `SELECT id, nickname, avatar, elo, wins, losses, draws, matches,
             total_points AS totalPoints, correct_answers AS correctAnswers, total_answers AS totalAnswers
      FROM players WHERE id = ?`,
     [id]

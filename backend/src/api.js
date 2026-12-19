@@ -26,6 +26,8 @@ function requireAdmin(req, res, next) {
 
 const PAGE_SIZE = 20
 const isPlayerId = v => typeof v === 'string' && /^[a-zA-Z0-9-_]{8,64}$/.test(v)
+// avatar ids are the preset slugs from the frontend picker (thinker, friend, …)
+const isAvatarId = v => typeof v === 'string' && /^[a-zA-Z0-9-_]{1,32}$/.test(v)
 
 /** wraps an async route handler so rejections reach the Express error middleware */
 const ah = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
@@ -33,13 +35,14 @@ const ah = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(n
 function createApi(app, engine) {
   // ---- session / identity ----
   app.post('/api/session', ah(async (req, res) => {
-    const { playerId, nickname } = req.body || {}
+    const { playerId, nickname, avatar } = req.body || {}
     if (!isPlayerId(playerId)) {
       return res.status(400).json({ ok: false, error: 'شناسه بازیکن معتبر نیست.' })
     }
     let nick = typeof nickname === 'string' ? nickname.trim().replace(/\s+/g, ' ').slice(0, 24) : ''
     if (!nick) nick = 'قهرمان بی‌نام'
-    await DB.upsertPlayer(playerId, nick)
+    const face = isAvatarId(avatar) ? avatar : undefined // undefined = keep what is stored
+    await DB.upsertPlayer(playerId, nick, face)
     res.json({ ok: true, player: await DB.playerStats(playerId) })
   }))
 
@@ -50,7 +53,7 @@ function createApi(app, engine) {
     const totalRows = await DB.query('SELECT COUNT(*) AS c FROM players WHERE matches > 0')
     const total = totalRows[0] ? totalRows[0].c : 0
     const entries = await DB.query(
-      `SELECT id, nickname, elo, wins, losses, draws, matches,
+      `SELECT id, nickname, avatar, elo, wins, losses, draws, matches,
               total_points AS totalPoints,
               ROUND(100.0 * wins / matches) AS winRate,
               correct_answers AS correctAnswers

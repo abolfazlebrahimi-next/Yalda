@@ -285,7 +285,7 @@ export default function DuelPage() {
       {view === 'loading' && (
         <div className="matchmaking">
           <div className="art-frame">
-            <img src="/art/hero-girl-gamer.webp" alt="" />
+            <img src="/art/av-manijeh.webp" alt="" />
           </div>
           <p className="subtitle">در حال اتصال…</p>
         </div>
@@ -303,7 +303,7 @@ export default function DuelPage() {
       {view === 'queued' && (
         <div className="matchmaking">
           <div className="art-frame">
-            <img src="/art/hero-girl-gamer.webp" alt="" />
+            <img src="/art/av-manijeh.webp" alt="" />
           </div>
           <h1 className="h-display queued-title">در جست‌وجوی حریف…</h1>
           <p className="subtitle queued-sub">
@@ -333,7 +333,7 @@ export default function DuelPage() {
 
       {view === 'battle' && !match && (
         <div className="matchmaking">
-          <div className="art-frame"><img src="/art/hero-girl-gamer.webp" alt="" /></div>
+          <div className="art-frame"><img src="/art/av-manijeh.webp" alt="" /></div>
           <p className="subtitle">حریف پیدا شد! در حال آماده‌سازی میدان…</p>
         </div>
       )}

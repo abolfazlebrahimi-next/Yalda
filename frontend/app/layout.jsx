@@ -7,7 +7,7 @@ import './home-wide.css'
 import { Snowfall } from '@/components/art'
 
 export const metadata = {
-  title: 'هفت‌خوان یلدا | نبرد قهرمانان — شب یلدا',
+  title: ' هفت خوان یلدا | یلدای لوکو',
   description: 'هفت‌خوان یلدا؛ بازی چندنفره آنلاین شاهنامه برای شب یلدا؛ نبرد تن‌به‌تن و رقابت خانوادگی با پرسش‌های حماسی شاهنامه | بازی. یادگیری. رشد',
   applicationName: 'هفت‌خوان یلدا',
   // the tab icon is the real brand mark: app/icon.png + app/apple-icon.png

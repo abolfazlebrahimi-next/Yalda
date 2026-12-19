@@ -147,6 +147,7 @@ function createApi(app, engine) {
          explanation = COALESCE(?, explanation),
          category = COALESCE(?, category),
          difficulty = COALESCE(?, difficulty),
+         source_url = COALESCE(?, source_url),
          active = COALESCE(?, active),
          updated_at = CURRENT_TIMESTAMP
        WHERE id = ?`,
@@ -157,6 +158,7 @@ function createApi(app, engine) {
         q.explanation ?? null,
         q.category ?? null,
         ['easy', 'medium', 'hard'].includes(q.difficulty) ? q.difficulty : null,
+        typeof q.sourceUrl === 'string' ? q.sourceUrl.trim().slice(0, 512) : null,
         typeof q.active === 'boolean' ? (q.active ? 1 : 0) : null,
         id,
       ]
@@ -173,8 +175,8 @@ function createApi(app, engine) {
     if (!q.question || !Array.isArray(q.options) || q.options.length !== 4) return res.status(400).json({ ok: false, error: 'سؤال و ۴ گزینه لازم است.' })
     if (!Number.isInteger(q.correctAnswer) || q.correctAnswer < 0 || q.correctAnswer > 3) return res.status(400).json({ ok: false, error: 'پاسخ درست معتبر نیست.' })
     await DB.run(
-      `INSERT INTO questions (id, question, options, correct_answer, explanation, category, difficulty)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO questions (id, question, options, correct_answer, explanation, category, difficulty, source_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         q.id.slice(0, 24),
         String(q.question).slice(0, 300),
@@ -183,6 +185,7 @@ function createApi(app, engine) {
         String(q.explanation || '').slice(0, 400),
         String(q.category || 'عمومی').slice(0, 40),
         ['easy', 'medium', 'hard'].includes(q.difficulty) ? q.difficulty : 'easy',
+        typeof q.sourceUrl === 'string' && q.sourceUrl.trim() ? q.sourceUrl.trim().slice(0, 512) : null,
       ]
     )
     await DB.reloadQuestions()

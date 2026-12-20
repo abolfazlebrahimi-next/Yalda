@@ -46,7 +46,7 @@ export default function SoundManager() {
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
-    audio.volume = 0.1
+    audio.volume = 0.04
 
     const syncMusic = settings => {
       if (settings.music) {

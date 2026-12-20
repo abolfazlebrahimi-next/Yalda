@@ -1482,13 +1482,15 @@ body:has(.home) .lp-tabs-inner {
 /* Luko partnership: explicit user-requested acknowledgment links. */
 .luko-site-footer {
   position: relative;
-  z-index: 3;
+  z-index: auto;
+  pointer-events: none;
   width: min(100% - 24px, 500px);
   margin: 8px auto 0;
   padding: 14px 12px calc(92px + env(safe-area-inset-bottom));
   text-align: center;
 }
 .luko-site-footer a {
+  pointer-events: auto;
   display: inline-grid;
   gap: 4px;
   color: #72dfc5;
@@ -1573,8 +1575,8 @@ body:has(.lb-prize-overlay) .luko-site-footer { display: none !important; }
   display: grid;
   place-items: center;
   gap: 2px;
-  width: min(100%, 320px);
-  min-height: 48px;
+  width: 100%;
+  min-height: 52px;
   margin: 16px auto 8px;
   border: 1px solid rgba(114,223,197,.48);
   border-radius: 14px;

@@ -154,6 +154,7 @@ export default function LeaderboardPage() {
 
           <div className="lb-head-title">
             <h1>تالار قهرمانان</h1>
+            <a className="lb-luko-link" href="https://luko.ir/" target="_blank" rel="noopener noreferrer">با لوکو آشنا شوید</a>
             <OrnamentDivider />
             <span className="royal-chip"><i />{monthLabel}</span>
             {data?.me && <em>رتبهٔ تو: {faDigits(data.me.rank)} از {faNumber(data.total)}</em>}

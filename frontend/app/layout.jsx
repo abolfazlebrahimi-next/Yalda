@@ -39,6 +39,12 @@ export default function RootLayout({ children }) {
         <Snowfall />
         <SoundManager />
         {children}
+        <footer className="luko-site-footer">
+          <a href="https://luko.ir/" target="_blank" rel="noopener noreferrer" aria-label="هفت‌خوان یلدا، قدرت‌گرفته از لوکو">
+            <span>قدرت‌گرفته از لوکو</span>
+            <span>ساخته‌شده با <b aria-label="عشق">🧡</b> در لوکو</span>
+          </a>
+        </footer>
       </body>
     </html>
   )

@@ -25,6 +25,7 @@ export default function LoginPage() {
   const [retryIn, setRetryIn] = useState(0)
   const [me, setMe] = useState(null)
   const [next, setNext] = useState('/profile')
+  const [showLukoWelcome, setShowLukoWelcome] = useState(false)
 
   const phoneRef = useRef(null)
   const codeRefs = useRef([])
@@ -116,26 +117,27 @@ export default function LoginPage() {
     const p = normalizePhone(phone)
     // 1) this device already signed in with this number → straight in, no name step
     if (me && me.phone === p && (me.firstName || me.nickname)) {
-      const id = saveProfile({ phone: p, firstName: me.firstName || me.nickname, nickname: me.nickname || me.firstName, signedOutAt: 0 })
+      const id = await saveProfile({ phone: p, firstName: me.firstName || me.nickname, nickname: me.nickname || me.firstName, signedOutAt: 0 })
       setBusy(false)
       setMe(id)
-      router.push(next)
+      setShowLukoWelcome(true)
       return
     }
     // 2) the number already owns an account on the server → adopt its name
     let adopted = null
     try { adopted = await adoptExistingAccount(p) } catch { adopted = null }
     setBusy(false)
-    if (adopted) { setMe(adopted); router.push(next); return }
+    if (adopted) { setMe(adopted); setShowLukoWelcome(true); return }
     // 3) a genuinely new player: only now do we ask for a name
     setStep(2)
   }
 
-  const finish = () => {
+  const finish = async () => {
     setError('')
     if (firstName.trim().length < 2) { setError('نام را کامل بنویس.'); return }
     const preset = resolveAvatar(avatarId, me?.playerId)
-    saveProfile({
+    setBusy(true)
+    const id = await saveProfile({
       firstName: firstName.trim(),
       lastName: '',
       nickname: firstName.trim(),
@@ -143,8 +145,9 @@ export default function LoginPage() {
       avatar: preset.id,
       signedOutAt: 0,
     })
-    setBusy(true)
-    router.push(next)
+    setMe(id)
+    setBusy(false)
+    setShowLukoWelcome(true)
   }
 
   const signedIn = Boolean(me && isSignedIn(me))
@@ -326,6 +329,23 @@ export default function LoginPage() {
             {busy ? 'در حال ساخت پروفایل…' : 'ورود به میدان'}
           </button>
         </>
+      )}
+
+      {showLukoWelcome && (
+        <div className="luko-welcome-backdrop" role="presentation">
+          <section className="luko-welcome" role="dialog" aria-modal="true" aria-labelledby="luko-welcome-title">
+            <span className="luko-welcome-mark" aria-hidden="true">L</span>
+            <p className="luko-welcome-kicker">به هفت‌خوان یلدا خوش آمدی</p>
+            <h2 id="luko-welcome-title">با لوکو آشنا شو</h2>
+            <p>لوکو همراهِ این تجربه است؛ برای آشنایی بیشتر می‌توانی به وب‌سایتش سر بزنی.</p>
+            <a className="luko-welcome-link" href="https://luko.ir/" target="_blank" rel="noopener noreferrer">
+              آشنایی با لوکو
+            </a>
+            <button className="luko-welcome-continue" type="button" onClick={() => router.push(next)}>
+              ادامه به بازی
+            </button>
+          </section>
+        </div>
       )}
     </main>
   )

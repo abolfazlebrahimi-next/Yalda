@@ -257,7 +257,6 @@ export default function LeaderboardPage() {
 
           <a className="lb-luko-bottom" href="https://luko.ir/" target="_blank" rel="noopener noreferrer">
             آشنایی با لوکو
-            <span>با لوکو آشنا شوید</span>
           </a>
         </div>
       </section>

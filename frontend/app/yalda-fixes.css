@@ -1553,3 +1553,34 @@ body:has(.home) .lp-tabs-inner {
 }
 .luko-welcome-link { border: 0; background: #72dfc5; color: #163a32; }
 .luko-welcome-continue { margin-top: 9px; border: 1px solid rgba(255,243,222,.2); background: rgba(255,255,255,.05); color: #fff3de; }
+
+/* Fix dialog/footer stacking: the page footer must never cover modal actions. */
+body:has(.sheet-backdrop) .luko-site-footer,
+body:has(.luko-welcome-backdrop) .luko-site-footer,
+body:has(.lb-prize-overlay) .luko-site-footer { display: none !important; }
+.sheet-backdrop { z-index: 1200; overflow-y: auto; overscroll-behavior: contain; }
+.sheet { max-height: calc(100dvh - 20px - env(safe-area-inset-top)); overflow-y: auto; flex: 0 0 auto; }
+.luko-welcome { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
+.luko-welcome-logo {
+  display: block;
+  width: 88px;
+  height: 62px;
+  margin: 0 auto 10px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 14px rgba(0,0,0,.28));
+}
+.lb-luko-bottom {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  width: min(100%, 320px);
+  min-height: 48px;
+  margin: 16px auto 8px;
+  border: 1px solid rgba(114,223,197,.48);
+  border-radius: 14px;
+  background: rgba(114,223,197,.09);
+  color: #8ff0d8;
+  font: 800 13px/1.5 var(--font);
+  text-decoration: none;
+}
+.lb-luko-bottom span { color: rgba(255,243,222,.72); font: 500 10px/1.5 var(--font); }

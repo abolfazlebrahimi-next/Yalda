@@ -334,10 +334,10 @@ export default function LoginPage() {
       {showLukoWelcome && (
         <div className="luko-welcome-backdrop" role="presentation">
           <section className="luko-welcome" role="dialog" aria-modal="true" aria-labelledby="luko-welcome-title">
-            <span className="luko-welcome-mark" aria-hidden="true">L</span>
+            <img className="luko-welcome-logo" src="/art/logo.webp" alt="لوگوی هفت‌خوان یلدا" />
             <p className="luko-welcome-kicker">به هفت‌خوان یلدا خوش آمدی</p>
             <h2 id="luko-welcome-title">با لوکو آشنا شو</h2>
-            <p>لوکو همراهِ این تجربه است؛ برای آشنایی بیشتر می‌توانی به وب‌سایتش سر بزنی.</p>
+            <p>لوکو یادگیری رو به تجربه‌ای تبدیل می‌کنه که کودک دوست داره ادامه‌اش بده؛ با بازی مفاهیم رو تمرین می‌کنه، مهارت‌هاش رو به کار می‌گیره و شما می‌تونید روند یادگیری و پیشرفتش رو دنبال کنید.</p>
             <a className="luko-welcome-link" href="https://luko.ir/" target="_blank" rel="noopener noreferrer">
               آشنایی با لوکو
             </a>

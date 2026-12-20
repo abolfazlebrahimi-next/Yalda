@@ -154,7 +154,6 @@ export default function LeaderboardPage() {
 
           <div className="lb-head-title">
             <h1>تالار قهرمانان</h1>
-            <a className="lb-luko-link" href="https://luko.ir/" target="_blank" rel="noopener noreferrer">با لوکو آشنا شوید</a>
             <OrnamentDivider />
             <span className="royal-chip"><i />{monthLabel}</span>
             {data?.me && <em>رتبهٔ تو: {faDigits(data.me.rank)} از {faNumber(data.total)}</em>}
@@ -255,6 +254,11 @@ export default function LeaderboardPage() {
               <button className="lp-btn lp-btn--outline lp-btn--sm" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>بعدی</button>
             </div>
           )}
+
+          <a className="lb-luko-bottom" href="https://luko.ir/" target="_blank" rel="noopener noreferrer">
+            آشنایی با لوکو
+            <span>با لوکو آشنا شوید</span>
+          </a>
         </div>
       </section>
 

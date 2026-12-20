@@ -226,6 +226,36 @@ async function seedQuestions() {
   return list.length
 }
 
+/** One-time import of the user's 150-question bank; normal restarts won't overwrite admin edits. */
+async function importQuestionBankV1() {
+  const migration = 'question-bank-150-v1'
+  await run(`CREATE TABLE IF NOT EXISTS app_migrations (
+    name VARCHAR(120) NOT NULL PRIMARY KEY,
+    applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`)
+  const applied = await query('SELECT name FROM app_migrations WHERE name = ? LIMIT 1', [migration])
+  if (applied.length) return 0
+  const seed = JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'))
+  const list = Array.isArray(seed) ? seed : seed.questions || []
+  if (!list.length) return 0
+  await withTransaction(async tx => {
+    await tx.run('UPDATE questions SET active = 0')
+    for (const q of list) {
+      await tx.run(
+        `INSERT INTO questions (id, question, options, correct_answer, explanation, category, difficulty, source_url, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+         ON DUPLICATE KEY UPDATE question = VALUES(question), options = VALUES(options),
+           correct_answer = VALUES(correct_answer), explanation = VALUES(explanation),
+           category = VALUES(category), difficulty = VALUES(difficulty), source_url = VALUES(source_url), active = 1`,
+        [q.id, q.question, JSON.stringify(q.options), q.correctAnswer, q.explanation || '', q.category || 'عمومی', q.difficulty || 'easy', typeof q.sourceUrl === 'string' ? q.sourceUrl.slice(0, 512) : null]
+      )
+    }
+    await tx.run('INSERT INTO app_migrations (name) VALUES (?)', [migration])
+  })
+  console.log(`[db] imported user question bank: ${list.length} active questions`)
+  return list.length
+}
+
 /**
  * Connect, make sure the schema exists, seed the question bank and warm the cache.
  * Throws when MySQL is unreachable so the caller can retry.
@@ -236,8 +266,9 @@ async function init() {
   await applySchema()
   await migrateColumns()
   const seeded = await seedQuestions()
+  const imported = await importQuestionBankV1()
   const cache = await reloadQuestions()
-  console.log(`[db] MySQL ready — ${CFG.user}@${CFG.host}:${CFG.port}/${CFG.database} (${cache.active}/${cache.total} active questions${seeded ? `, ${seeded} seeded` : ''})`)
+  console.log(`[db] MySQL ready — ${CFG.user}@${CFG.host}:${CFG.port}/${CFG.database} (${cache.active}/${cache.total} active questions${seeded ? `, ${seeded} seeded` : ''}${imported ? `, ${imported} imported` : ''})`)
   return cache
 }
 

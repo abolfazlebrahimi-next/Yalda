@@ -8,6 +8,7 @@ import { getIdentity, saveProfile, signOut, isSignedIn, fullName, maskPhone } fr
 import { PRESET_AVATARS, resolveAvatar } from '@/lib/avatars'
 import { getLeaderboard } from '@/lib/api'
 import { faDigits, faNumber } from '@/lib/fa'
+import { AUDIO_DEFAULTS, readAudioSettings, writeAudioSettings } from '@/components/sound-manager'
 
 export default function ProfilePage() {
   const router = useRouter()
@@ -17,12 +18,14 @@ export default function ProfilePage() {
   const [firstName, setFirstName] = useState('')
   const [toast, setToast] = useState('')
   const [pop, setPop] = useState(false)
+  const [audioSettings, setAudioSettings] = useState(AUDIO_DEFAULTS)
   const nameRef = useRef(null)
 
   useEffect(() => {
     const id = getIdentity()
     setMe(id)
     setFirstName(id.firstName || id.nickname || '')
+    setAudioSettings(readAudioSettings())
     getLeaderboard(1, 20).then(d => setStats(d?.me || null)).catch(() => setStats(null))
   }, [])
 
@@ -50,6 +53,13 @@ export default function ProfilePage() {
     setPop(true)
     setTimeout(() => setPop(false), 420)
     setToast('چهره به‌روز شد')
+  }
+
+  const toggleAudioSetting = key => {
+    setAudioSettings(current => {
+      const next = writeAudioSettings({ ...current, [key]: !current[key] })
+      return next
+    })
   }
 
   const saveName = async () => {
@@ -128,6 +138,23 @@ export default function ProfilePage() {
               </Link>
             </div>
           )}
+        </section>
+
+        {/* ---------------- audio preferences ---------------- */}
+        <section className="lp-section pf-audio-section">
+          <SectionHead title="تنظیمات صدا" />
+          <div className="pf-audio-card">
+            <button type="button" className="pf-audio-toggle" aria-pressed={audioSettings.music} onClick={() => toggleAudioSetting('music')}>
+              <span className="pf-audio-icon" aria-hidden="true">♫</span>
+              <span className="pf-audio-copy"><b>موسیقی پس‌زمینه</b><small>آوای ابوعطا · صدای کم</small></span>
+              <span className={`pf-audio-switch ${audioSettings.music ? 'is-on' : ''}`} aria-hidden="true"><i /></span>
+            </button>
+            <button type="button" className="pf-audio-toggle" aria-pressed={audioSettings.buttons} onClick={() => toggleAudioSetting('buttons')}>
+              <span className="pf-audio-icon" aria-hidden="true">♪</span>
+              <span className="pf-audio-copy"><b>صدای دکمه‌ها</b><small>صدای کوتاه هنگام لمس دکمه‌ها</small></span>
+              <span className={`pf-audio-switch ${audioSettings.buttons ? 'is-on' : ''}`} aria-hidden="true"><i /></span>
+            </button>
+          </div>
         </section>
 
         {/* ---------------- account ---------------- */}

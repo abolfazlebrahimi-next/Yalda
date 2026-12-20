@@ -5,6 +5,7 @@ import './yalda-fixes.css'
 import './talar-royal.css'
 import './home-wide.css'
 import { Snowfall } from '@/components/art'
+import SoundManager from '@/components/sound-manager'
 
 export const metadata = {
   title: ' هفت خوان یلدا | یلدای لوکو',
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
           <span className="velvet-bg__art" />
         </div>
         <Snowfall />
+        <SoundManager />
         {children}
       </body>
     </html>
